@@ -148,7 +148,7 @@ export const EmojiSuggestion = ({ textareaRef, text, setText, updateEmojiDict }:
                     >
                         {suggestions.map((emoji, index) => (
                             <button
-                                key={emoji.shortcode}
+                                key={emoji.imageURL}
                                 onMouseDown={(e) => {
                                     e.preventDefault()
                                     onConfirm(index)
