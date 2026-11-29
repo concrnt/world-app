@@ -685,9 +685,9 @@ export const EmojiPickerProvider = (props: Props) => {
                                 flexShrink: 0
                             }}
                         >
-                            {displayEmojis.map((emoji, index) => (
+                            {displayEmojis.map((emoji) => (
                                 <button
-                                    key={`${emoji.shortcode}-${index}`}
+                                    key={emoji.imageURL}
                                     onMouseDown={() => selectEmoji(emoji)}
                                     style={
                                         {
@@ -854,7 +854,7 @@ export const EmojiPickerProvider = (props: Props) => {
                                     >
                                         {row.map(({ emoji, span }) => (
                                             <button
-                                                key={emoji.shortcode}
+                                                key={emoji.imageURL}
                                                 onPointerDown={(e) => {
                                                     if (e.button !== 0) return
                                                     e.currentTarget.dataset.press = `${e.pointerId},${e.clientX},${e.clientY}`
