@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import Fuzzysort from 'fuzzysort'
 import { motion } from 'motion/react'
 import { CssVar } from '../types/Theme'
 import { usePersistent } from '../hooks/usePersistent'
@@ -221,21 +222,15 @@ export const EmojiPickerProvider = (props: Props) => {
 
     const search = useCallback(
         (input: string, limit: number = 10): Emoji[] => {
-            if (!input) return []
-            const lower = input.toLowerCase()
-            const results: Emoji[] = []
-            const seen = new Set<string>()
-
-            for (const emoji of allEmojis) {
-                if (results.length >= limit) break
-                const matchShortcode = emoji.shortcode.toLowerCase().includes(lower)
-                const matchKeywords = emoji.keywords?.toLowerCase().includes(lower) ?? false
-                if ((matchShortcode || matchKeywords) && !seen.has(emoji.imageURL)) {
-                    seen.add(emoji.imageURL)
-                    results.push(emoji)
-                }
-            }
+            // threshold は既定(0.5)にしない: 長い shortcode の末尾への部分一致が落ちる
+            const results = Fuzzysort.go(input, allEmojis, {
+                keys: ['shortcode', 'keywords'],
+                threshold: 0,
+                limit: 0
+            }).map((result) => result.obj)
             return results
+                .filter((emoji, index) => results.findIndex((e) => e.imageURL === emoji.imageURL) === index)
+                .slice(0, limit)
         },
         [allEmojis]
     )
