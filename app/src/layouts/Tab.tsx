@@ -36,7 +36,7 @@ export const TabLayout = (props: Props) => {
     useEffect(() => {
         const timer = setTimeout(() => setMountedTabs(new Set(Object.keys(props.tabs))), 2000)
         return () => clearTimeout(timer)
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // oxlint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
     return (

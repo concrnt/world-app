@@ -325,7 +325,7 @@ export const ClientProvider = (props: Props): ReactNode => {
 
     useEffect(() => {
         // 起動時にTauri側のセッションを読みに行く。同期的に走るsetStateは前回のエラー表示のリセットだけ
-        // eslint-disable-next-line react-hooks/set-state-in-effect
+        // oxlint-disable-next-line react/set-state-in-effect
         void reload()
     }, [reload])
 

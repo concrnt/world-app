@@ -107,7 +107,7 @@ export const ProfileView = (props: Props) => {
             if (err instanceof NotFoundError) return null
             throw err
         })
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // oxlint-disable-next-line react-hooks/exhaustive-deps
     }, [client, props.ccid, props.hint, reload])
 
     const profileKey = semantics.profile(props.ccid, props.profileName ?? 'main')

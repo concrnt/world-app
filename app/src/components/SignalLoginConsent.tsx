@@ -75,7 +75,7 @@ export const SignalLoginConsent = (props: Props) => {
             sender.dispose()
         }
         // channelUrl が変わったときだけ張り直す
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // oxlint-disable-next-line react-hooks/exhaustive-deps
     }, [props.channelUrl])
 
     if (completed) {

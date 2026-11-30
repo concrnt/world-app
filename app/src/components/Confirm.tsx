@@ -50,7 +50,7 @@ export const Confirm = (props: Props) => {
             active = false
         }
         // openの立ち上がりでのみ表示する(文言の変化で再表示しない)
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // oxlint-disable-next-line react-hooks/exhaustive-deps
     }, [props.open, needsDom])
 
     if (needsDom) return <DomConfirm {...props} />

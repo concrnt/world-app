@@ -365,7 +365,7 @@ const NewSubkeyModalContent = (props: { client: Client; onClose: () => void; onC
             receiver.dispose()
         }
         // 接続はチャンネルごとに1回。完了したら切る
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // oxlint-disable-next-line react-hooks/exhaustive-deps
     }, [signalURL, done])
 
     const register = async () => {

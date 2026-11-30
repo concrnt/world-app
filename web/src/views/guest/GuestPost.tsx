@@ -119,7 +119,7 @@ export const GuestPostView = (props: Props) => {
 
     useEffect(() => {
         // fetchAssociationsのsetStateはすべてawaitの後で、effect内で同期には走らない(ルールは非同期関数の中も同期扱いする)
-        // eslint-disable-next-line react-hooks/set-state-in-effect
+        // oxlint-disable-next-line react/set-state-in-effect
         void fetchAssociations(tab)
     }, [tab, fetchAssociations])
 

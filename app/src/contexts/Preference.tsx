@@ -131,7 +131,7 @@ export function usePreference<K extends keyof Preference>(
     const set = useCallback(
         (value: Preference[K] | ((old: Preference[K]) => Preference[K])) => {
             if (typeof value === 'function') {
-                // eslint-disable-next-line react-hooks/immutability
+                // oxlint-disable-next-line react/immutability
                 preference[key] = value(preference[key])
             } else {
                 preference[key] = value

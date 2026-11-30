@@ -68,10 +68,10 @@ export const QueryView = (props: Props) => {
 
     useEffect(() => {
         // 照会中表示のsetStateが走るだけで、マウント時に一度きりなので連鎖レンダーにはならない
-        // eslint-disable-next-line react-hooks/set-state-in-effect
+        // oxlint-disable-next-line react/set-state-in-effect
         if (props.autoSubmit && props.initialQuery) void submit(props.initialQuery)
         // マウント時に一度だけ
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // oxlint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
     return (
