@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Text } from '@concrnt/ui'
 import { MdLock } from 'react-icons/md'
-import { Association, ReadAccessRequestAssociationSchema } from '@concrnt/worldlib'
+import type { Association, ReadAccessRequestAssociationSchema } from '@concrnt/worldlib'
 import { useClient } from '../contexts/Client'
 import { CssVar } from '../types/Theme'
 
@@ -23,7 +23,7 @@ export const PrivateContentDoor = (props: Props) => {
 
     useEffect(() => {
         setLoading(true)
-        client
+        void client
             .getOwnReadAccessRequest(props.targetUri)
             .then(setRequest)
             .finally(() => {

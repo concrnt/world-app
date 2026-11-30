@@ -1,4 +1,4 @@
-import { CachedPromise } from '@concrnt/worldlib'
+import type { CachedPromise } from '@concrnt/worldlib'
 import { use, useSyncExternalStore } from 'react'
 
 export function useSubscribe<T>(cachedPromise: CachedPromise<T>): [value: T, reload: () => void] {

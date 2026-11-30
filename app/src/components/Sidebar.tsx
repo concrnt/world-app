@@ -1,4 +1,4 @@
-import { ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useClient } from '../contexts/Client'
@@ -146,7 +146,7 @@ export const Sidebar = (props: Props) => {
                         <ListItem
                             icon={<MdQrCodeScanner size={24} />}
                             onClick={() => {
-                                scan().then((result) => {
+                                void scan().then((result) => {
                                     if (result) props.onScanned?.(result)
                                 })
                             }}

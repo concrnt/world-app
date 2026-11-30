@@ -62,3 +62,7 @@ jobs:
       - name: failure
         if: steps.build.outcome == 'failure'
         run: exit 1
+
+      # 型情報つき lint は依存パッケージの dist/types を読むので build の後に回す
+      - name: Lint
+        run: pnpm lint

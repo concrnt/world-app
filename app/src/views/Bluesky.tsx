@@ -181,7 +181,7 @@ export const Bluesky = () => {
                         }
                     }
 
-                    client.api.commit(document)
+                    void client.api.commit(document)
                 }
             })
     }, [active])
@@ -616,7 +616,7 @@ const RecordRow = ({ name, value }: { name: string; value: string }) => {
             </div>
             <IconButton
                 onClick={() => {
-                    navigator.clipboard.writeText(value)
+                    void navigator.clipboard.writeText(value)
                 }}
             >
                 <MdContentCopy size={20} />

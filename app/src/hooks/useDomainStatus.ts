@@ -1,5 +1,6 @@
 import { useCallback, useSyncExternalStore } from 'react'
-import { DomainStatus, ONLINE_STATUS } from '@concrnt/worldlib'
+import type { DomainStatus } from '@concrnt/worldlib'
+import { ONLINE_STATUS } from '@concrnt/worldlib'
 import { useClient } from '../contexts/Client'
 
 // ドメイン(ホスト)のオンライン状態を購読する。hostを省略すると自ドメイン(投稿先・自分のリソースの置き場)。

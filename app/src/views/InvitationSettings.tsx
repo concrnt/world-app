@@ -2,8 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MdMoreHoriz } from 'react-icons/md'
 import { Button, IconButton, ListItem, Select, Text, TextField, View } from '@concrnt/ui'
-import { Document, SignedDocument } from '@concrnt/client'
-import { InvitationSchema, Schemas, semantics } from '@concrnt/worldlib'
+import type { Document, SignedDocument } from '@concrnt/client'
+import type { InvitationSchema } from '@concrnt/worldlib'
+import { Schemas, semantics } from '@concrnt/worldlib'
 import { useClient } from '../contexts/Client'
 import { TimelinePicker } from '../components/TimelinePicker'
 import { TimelineTag } from '../components/TimelineTag'
@@ -95,7 +96,7 @@ const InvitationForm = () => {
                     </div>
                     <Button
                         onClick={() => {
-                            navigator.clipboard.writeText(link)
+                            void navigator.clipboard.writeText(link)
                             setCopied(true)
                             setTimeout(() => setCopied(false), 2000)
                         }}
@@ -225,7 +226,7 @@ const InvitationForm = () => {
                         key="copyLink"
                         onClick={() => {
                             // 受け手は未登録で、エントリポイントから招待者を解決できるとは限らないのでヒントを付ける
-                            navigator.clipboard.writeText(
+                            void navigator.clipboard.writeText(
                                 `https://concrnt.world/invitation/${client.ccid}/${menu!.split('/').pop()}?hint=${client.entity.domain}`
                             )
                             setMenu(undefined)

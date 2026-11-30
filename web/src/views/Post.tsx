@@ -4,17 +4,15 @@ import { MdAddReaction, MdReply } from 'react-icons/md'
 import { Suspense, startTransition, useCallback, useEffect, useMemo, useReducer, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useClient } from '../contexts/Client'
-import {
-    Association,
+import type {
     LikeAssociationSchema,
     Message,
     ProfileSchema,
     ReactionAssociationSchema,
     ReplyAssociationSchema,
-    RerouteAssociationSchema,
-    Schemas,
-    profilePath
+    RerouteAssociationSchema
 } from '@concrnt/worldlib'
+import { Association, Schemas, profilePath } from '@concrnt/worldlib'
 import { useEmojiPicker } from '../contexts/EmojiPicker'
 import { CssVar } from '../types/Theme'
 import { useNavigate } from 'react-router-dom'
@@ -79,7 +77,8 @@ export const PostView = (props: Props) => {
 
     // メッセージのdistributes取得用
     const messagePromise = useMemo(() => {
-        void messageRevision // キャッシュ破棄後に取り直す
+        // oxlint-disable-next-line no-unused-expressions -- 参照しないと exhaustive-deps が依存を不要と判定する
+        messageRevision // キャッシュ破棄後に取り直す
         return client?.getMessage<any>(props.uri)
     }, [client, props.uri, messageRevision])
 
@@ -177,7 +176,7 @@ export const PostView = (props: Props) => {
     useEffect(() => {
         // fetchAssociationsのsetStateはすべてawaitの後で、effect内で同期には走らない(ルールは非同期関数の中も同期扱いする)
         // eslint-disable-next-line react-hooks/set-state-in-effect
-        fetchAssociations(tab)
+        void fetchAssociations(tab)
     }, [tab, fetchAssociations])
 
     const handleReply = useCallback(async () => {
@@ -194,6 +193,8 @@ export const PostView = (props: Props) => {
         composer.open(communityDestinations, 'reply', msg)
     }, [messagePromise, composer])
 
+    const queryTimeline = useMemo(() => ({ update: refreshMessageCache }), [refreshMessageCache])
+
     return (
         <>
             <View style={props.embedded ? { margin: 0 } : undefined}>
@@ -204,7 +205,7 @@ export const PostView = (props: Props) => {
                             padding: CssVar.space(1)
                         }}
                     >
-                        <QueryTimelineContext.Provider value={{ update: refreshMessageCache }}>
+                        <QueryTimelineContext.Provider value={queryTimeline}>
                             <ErrorBoundary FallbackComponent={RenderError}>
                                 <Suspense fallback={<MessageSkeleton />}>
                                     <MessageContainer uri={props.uri} forceExpanded detail />
@@ -296,7 +297,7 @@ export const PostView = (props: Props) => {
                                             padding: CssVar.space(1)
                                         }}
                                     >
-                                        <QueryTimelineContext.Provider value={{ update: refreshMessageCache }}>
+                                        <QueryTimelineContext.Provider value={queryTimeline}>
                                             <ErrorBoundary FallbackComponent={RenderError}>
                                                 <Suspense fallback={<MessageSkeleton />}>
                                                     <MessageContainer uri={reply.value.targetURI} />
@@ -357,25 +358,23 @@ export const PostView = (props: Props) => {
                                                 await message
                                                     .reaction(client, emoji.shortcode, emoji.imageURL)
                                                     .catch((err) => console.error('Failed to add reaction:', err))
-                                                fetchAssociations('reactions')
+                                                void fetchAssociations('reactions')
                                             })
                                             emojiPicker.close()
                                         }, addReactionAnchor)
                                     }}
-                                    style={
-                                        {
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            gap: CssVar.space(2),
-                                            padding: CssVar.space(2),
-                                            border: `1px solid ${CssVar.divider}`,
-                                            borderRadius: CssVar.round(2),
-                                            cursor: 'pointer',
-                                            color: CssVar.contentText,
-                                            opacity: 0.6,
-                                            anchorName: addReactionAnchor
-                                        } as React.CSSProperties
-                                    }
+                                    style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: CssVar.space(2),
+                                        padding: CssVar.space(2),
+                                        border: `1px solid ${CssVar.divider}`,
+                                        borderRadius: CssVar.round(2),
+                                        cursor: 'pointer',
+                                        color: CssVar.contentText,
+                                        opacity: 0.6,
+                                        anchorName: addReactionAnchor
+                                    }}
                                 >
                                     <MdAddReaction size={18} />
                                     <span style={{ fontSize: '0.95rem' }}>{t('addReaction')}</span>
@@ -486,7 +485,7 @@ const AssociationUserItem = (props: AssociationUserItemProps) => {
 
     useEffect(() => {
         if (!client) return
-        props.association.loadAuthorProfile(client).then((p) => setProfile(p))
+        void props.association.loadAuthorProfile(client).then((p) => setProfile(p))
     }, [props.association, client])
 
     return (

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Checkbox, Divider, Switch, Text } from '@concrnt/ui'
-import { NotFoundError, NotificationSubscription } from '@concrnt/client'
+import type { NotificationSubscription } from '@concrnt/client'
+import { NotFoundError } from '@concrnt/client'
 import { Schemas } from '@concrnt/worldlib'
 import { useClient } from '../contexts/Client'
 import { usePreference } from '../contexts/Preference'
@@ -145,7 +146,7 @@ export const NotificationSettingsView = () => {
                                     const next = checked
                                         ? [...schemas, opt.schema]
                                         : schemas.filter((s) => s !== opt.schema)
-                                    applySchemas(next)
+                                    void applySchemas(next)
                                 }}
                             />
                             <Text>{t(`types.${opt.labelKey}`)}</Text>

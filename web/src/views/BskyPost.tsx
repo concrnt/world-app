@@ -8,7 +8,8 @@ import { useClient } from '../contexts/Client'
 import { PostView } from './Post'
 import { useTranslation } from 'react-i18next'
 import { MdAddReaction, MdMoreHoriz, MdRepeat, MdReply, MdStarOutline } from 'react-icons/md'
-import { BskyPostView, bskyRecordKey, getBskyBridgeInfo } from '../utils/bluesky'
+import type { BskyPostView } from '../utils/bluesky'
+import { bskyRecordKey, getBskyBridgeInfo } from '../utils/bluesky'
 
 interface Props {
     uri: string

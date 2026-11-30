@@ -4,13 +4,12 @@ import Tilt from 'react-parallax-tilt'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate } from 'react-router-dom'
+import type { Document, Entity } from '@concrnt/client'
 import {
     Api,
     ComputeCCID,
     InMemoryAuthProvider,
     InMemoryKVS,
-    Document,
-    Entity,
     LoadIdentity,
     LoadKey,
     NotFoundError,
@@ -18,7 +17,8 @@ import {
 } from '@concrnt/client'
 import { AccountSetup } from './AccountSetup'
 import { Passport } from '@concrnt/ui'
-import { ProfileSchema, semantics } from '@concrnt/worldlib'
+import type { ProfileSchema } from '@concrnt/worldlib'
+import { semantics } from '@concrnt/worldlib'
 import { resourceCache } from '../lib/cache'
 import { useResetPreference } from '../contexts/Preference'
 import { LoadingFull } from '../components/LoadingFull'

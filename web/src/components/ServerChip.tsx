@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { parseCCURI, Server } from '@concrnt/client'
+import type { Server } from '@concrnt/client'
+import { parseCCURI } from '@concrnt/client'
 import { Avatar, Chip, CssVar, Divider, Text } from '@concrnt/ui'
 import { ExternalLink } from './ExternalLink'
 import { useClient } from '../contexts/Client'

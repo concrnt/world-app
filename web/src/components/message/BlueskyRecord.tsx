@@ -1,12 +1,6 @@
 import { Suspense, use, useMemo } from 'react'
-import {
-    BskyPostView,
-    getPostMedias,
-    getPostExternal,
-    bskyPostUrl,
-    bskyPostUrlFromAtUri,
-    resolveBskyPost
-} from '../../utils/bluesky'
+import type { BskyPostView } from '../../utils/bluesky'
+import { getPostMedias, getPostExternal, bskyPostUrl, bskyPostUrlFromAtUri, resolveBskyPost } from '../../utils/bluesky'
 import { MessageLayout } from './MessageLayout'
 import { Avatar, CssVar, Text } from '@concrnt/ui'
 import { ExternalLink } from '../ExternalLink'
@@ -14,7 +8,8 @@ import { TimeDiff } from '../TimeDiff'
 import { useNavigate } from 'react-router-dom'
 import { useClient } from '../../contexts/Client'
 import { MessageSkeleton } from './MessageSkeleton'
-import { AtprotoRecordSchema, Message, RerouteMessageSchema, postPath } from '@concrnt/worldlib'
+import type { AtprotoRecordSchema, Message, RerouteMessageSchema } from '@concrnt/worldlib'
+import { postPath } from '@concrnt/worldlib'
 import { MessageFooter } from './Footer'
 import { RiBlueskyLine } from 'react-icons/ri'
 import { MdOpenInNew } from 'react-icons/md'

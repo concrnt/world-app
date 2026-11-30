@@ -26,7 +26,7 @@ export const Report = (props: Props) => {
                     const owner = parsed.host
                     const entity = await client.api.getEntity(owner)
 
-                    client.api
+                    void client.api
                         .callConcrntApi(
                             entity.value.domain,
                             'net.concrnt.core.abuse',

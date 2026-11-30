@@ -1,8 +1,8 @@
-import { Document, SignedDocument } from '@concrnt/client'
+import type { Document, SignedDocument } from '@concrnt/client'
 import { Schemas } from './schemas'
-import { LikeAssociationSchema, ProfileSchema, ReactionAssociationSchema } from './schemas/'
+import type { LikeAssociationSchema, ProfileSchema, ReactionAssociationSchema } from './schemas/'
 import { User } from './user'
-import { Client } from './client'
+import type { Client } from './client'
 import { Association } from './association'
 import { semantics } from './semantics'
 

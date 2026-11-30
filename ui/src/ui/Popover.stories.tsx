@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 import { useState } from 'react'
-import type { CSSProperties } from 'react'
 import { Popover } from './Popover'
 import { Button } from './Button'
 
@@ -34,7 +33,7 @@ const PopoverDemo = (args: React.ComponentProps<typeof Popover>) => {
     const [open, setOpen] = useState(false)
     return (
         <>
-            <Button onClick={() => setOpen(true)} style={{ anchorName: args.anchor } as CSSProperties}>
+            <Button onClick={() => setOpen(true)} style={{ anchorName: args.anchor }}>
                 Open popover
             </Button>
             <Popover {...args} open={open} onClose={() => setOpen(false)}>

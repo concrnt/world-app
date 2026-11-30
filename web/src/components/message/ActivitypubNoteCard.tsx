@@ -1,5 +1,6 @@
 import { Suspense, use, useMemo } from 'react'
-import { ApObject, resolveApObject } from '../../utils/activitypub'
+import type { ApObject } from '../../utils/activitypub'
+import { resolveApObject } from '../../utils/activitypub'
 import { Avatar, CssVar, Text } from '@concrnt/ui'
 import { GfmRenderer } from '../GfmRenderer'
 import { MfmRenderer } from '../MfmRenderer'

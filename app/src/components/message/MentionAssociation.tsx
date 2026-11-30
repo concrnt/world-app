@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { MessageProps } from './types'
-import { MentionAssociationSchema } from '@concrnt/worldlib'
+import type { MessageProps } from './types'
+import type { MentionAssociationSchema } from '@concrnt/worldlib'
 import { Avatar } from '@concrnt/ui'
 import { useStack } from '../../layouts/Stack'
 import { PostView } from '../../views/Post'

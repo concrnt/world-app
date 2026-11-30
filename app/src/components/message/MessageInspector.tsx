@@ -1,5 +1,6 @@
 import { Codeblock, Text } from '@concrnt/ui'
-import { SignedDocument, ValidateSignature } from '@concrnt/client'
+import type { SignedDocument } from '@concrnt/client'
+import { ValidateSignature } from '@concrnt/client'
 import { type Message } from '@concrnt/worldlib'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, IconButton, Text, TextField } from '@concrnt/ui'
 import { MdContentCopy, MdSave } from 'react-icons/md'
-import { Theme } from '../types/Theme'
+import type { Theme } from '../types/Theme'
 import { Themes } from '../data/themes'
 import { usePreference } from '../contexts/Preference'
 import { useThemeLibrary } from '../contexts/Theme'
@@ -107,7 +107,7 @@ export const ThemeEditor = ({ baseTheme, baseName }: Props) => {
                     </Button>
                     <IconButton
                         onClick={() => {
-                            navigator.clipboard?.writeText(JSON.stringify(savedTheme))
+                            void navigator.clipboard?.writeText(JSON.stringify(savedTheme))
                             setStatus(t('jsonCopied'))
                         }}
                     >

@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useResetPreference } from '../contexts/Preference'
 import { TauriAuthProvider } from '../lib/authProvider'
-import { Api, InMemoryKVS, Document, InMemoryAuthProvider } from '@concrnt/client'
+import type { Document } from '@concrnt/client'
+import { Api, InMemoryKVS, InMemoryAuthProvider } from '@concrnt/client'
 import { useReloadClient } from '../contexts/Client'
 import { getResourceCache } from '../lib/cache'
 import { setupDefaultTimelines } from '../utils/clientSetup'
@@ -27,6 +28,7 @@ interface Props {
 }
 
 export const AccountSetup = (props: Props) => {
+    const [cdate] = useState(() => new Date().toLocaleDateString())
     const { t } = useTranslation('', { keyPrefix: 'views.accountSetup' })
     const reload = useReloadClient()
     const reset = useResetPreference()
@@ -102,7 +104,7 @@ export const AccountSetup = (props: Props) => {
 
             const encodedDoc = btoa(docString).replace('+', '-').replace('/', '_').replace('==', '')
 
-            openUrl(`https://${domain}/register?document=${encodedDoc}&signature=${signature}`, 'inAppBrowser')
+            void openUrl(`https://${domain}/register?document=${encodedDoc}&signature=${signature}`, 'inAppBrowser')
 
             setRegistrationPageOpened(true)
         } catch (err) {
@@ -133,7 +135,7 @@ export const AccountSetup = (props: Props) => {
                                 name={'your name'}
                                 avatar={''}
                                 host={domain}
-                                cdate={new Date().toLocaleDateString()}
+                                cdate={cdate}
                             />
                         </Tilt>
                     </div>
@@ -299,7 +301,7 @@ export const AccountSetup = (props: Props) => {
                                     if (props.onComplete) {
                                         props.onComplete()
                                     } else {
-                                        reload()
+                                        void reload()
                                         console.log('Client reloaded')
                                     }
                                 } catch (err) {

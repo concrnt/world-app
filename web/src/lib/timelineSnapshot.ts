@@ -1,5 +1,6 @@
-import { ChunklineItem, Document, Entity } from '@concrnt/client'
-import { Association, Client, Message, ProfileSchema, Schemas, User } from '@concrnt/worldlib'
+import type { ChunklineItem, Document, Entity } from '@concrnt/client'
+import type { Client, ProfileSchema } from '@concrnt/worldlib'
+import { Association, Message, Schemas, User } from '@concrnt/worldlib'
 import type { WrappedNotification } from '../components/NotificationTimeline'
 
 // Home先頭リストの「表示中の投稿列」を、起動直後に本物の先頭ページが届くまでの間だけ表示するための保存形。
@@ -69,7 +70,7 @@ const fromRaw = (client: Client, raw: MessageSnapshotRaw): Message<any> => {
             author: raw.authorUser.ccid,
             value: { alias: raw.authorUser.alias, domain: raw.authorUser.domain }
         } as unknown as Document<Entity>
-        message.authorUser = new User(client, raw.authorUser.domain, entity, raw.authorUser.profile as ProfileSchema)
+        message.authorUser = new User(client, raw.authorUser.domain, entity, raw.authorUser.profile)
     }
     message.authorProfile = raw.authorProfile
     message.authorProfileName = raw.authorProfileName

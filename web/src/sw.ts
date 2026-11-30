@@ -10,7 +10,7 @@ declare let self: ServiceWorkerGlobalScope
 self.addEventListener('message', (event) => {
     if (event.data && event.data.type === 'SKIP_WAITING') {
         cleanupOutdatedCaches()
-        self.skipWaiting()
+        void self.skipWaiting()
     }
 })
 
@@ -314,7 +314,7 @@ self.addEventListener('notificationclick', (event) => {
             const matchingClient = clientList.find((c) => c.focused) ?? clientList[0]
 
             if (matchingClient) {
-                matchingClient.focus()
+                void matchingClient.focus()
                 matchingClient.postMessage({
                     type: 'navigate',
                     url

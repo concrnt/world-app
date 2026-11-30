@@ -80,7 +80,7 @@ export const WelcomePage = () => {
 
     useEffect(() => {
         document.title = t('pageTitle')
-        let meta = document.querySelector('meta[name="description"]') as HTMLMetaElement | null
+        let meta = document.querySelector<HTMLMetaElement>('meta[name="description"]')
         // index.htmlには静的なdescriptionを置いていない(ゲストビューがReact 19のhoistingで出す)ので
         // 自前で作った場合は離脱時に消し、ゲストルートへ遷移した時に重複させない
         const created = meta === null

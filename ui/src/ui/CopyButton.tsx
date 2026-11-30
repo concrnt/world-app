@@ -74,7 +74,7 @@ export const CopyButton = ({ text, size = 16, style }: Props) => {
             )}
             <IconButton
                 onClick={() => {
-                    navigator.clipboard.writeText(text).then(() => {
+                    void navigator.clipboard.writeText(text).then(() => {
                         setCopied(true)
                         if (timerRef.current !== null) window.clearTimeout(timerRef.current)
                         timerRef.current = window.setTimeout(() => {

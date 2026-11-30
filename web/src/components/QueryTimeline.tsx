@@ -1,7 +1,7 @@
+import type { ReactNode } from 'react'
 import {
     createContext,
     memo,
-    ReactNode,
     Suspense,
     useCallback,
     useContext,
@@ -9,13 +9,15 @@ import {
     useImperativeHandle,
     useReducer,
     useRef,
-    useState
+    useState,
+    useMemo
 } from 'react'
-import { Client } from '@concrnt/worldlib'
-import { ScrollViewProps } from '../types/ScrollView'
+import type { Client } from '@concrnt/worldlib'
+import type { ScrollViewProps } from '../types/ScrollView'
 import { useClient } from '../contexts/Client'
 import { useDomainStatus } from '../hooks/useDomainStatus'
-import { ChunklineItem, QueryTimelineReader, ServerOfflineError } from '@concrnt/client'
+import type { ChunklineItem, QueryTimelineReader } from '@concrnt/client'
+import { ServerOfflineError } from '@concrnt/client'
 import { MessageContainer } from './message'
 import { CssVar, Divider } from '@concrnt/ui'
 import { ErrorBoundary } from 'react-error-boundary'
@@ -204,6 +206,8 @@ const QueryTimelineInner = (props: Props) => {
         }
     }, [hasMoreData, loading])
 
+    const queryTimeline = useMemo(() => ({ update: itemUpdated, remove: itemRemoved }), [itemUpdated, itemRemoved])
+
     return (
         <PullToRefresh positionRef={scrollPositionRef} isFetching={isFetching} onRefresh={onRefresh}>
             <div
@@ -221,7 +225,7 @@ const QueryTimelineInner = (props: Props) => {
                 ref={scrollRef}
             >
                 {props.header}
-                <QueryTimelineContext.Provider value={{ update: itemUpdated, remove: itemRemoved }}>
+                <QueryTimelineContext.Provider value={queryTimeline}>
                     {readerRef.current?.body.map((item) => (
                         <Cell
                             key={item.timestamp.getTime() ?? item.href}

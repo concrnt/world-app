@@ -1,5 +1,6 @@
 import { fetchWithTimeout, renderUriTemplate } from '@concrnt/client'
-import { createContext, ReactNode, useCallback, useContext, useRef } from 'react'
+import type { ReactNode } from 'react'
+import { createContext, useCallback, useContext, useRef, useMemo } from 'react'
 import { useClient } from './Client'
 
 export interface Summary {
@@ -47,7 +48,9 @@ export const UrlSummaryProvider = (props: Props): ReactNode => {
         [client, host]
     )
 
-    return <UrlSummaryContext.Provider value={{ getSummary }}>{props.children}</UrlSummaryContext.Provider>
+    const value = useMemo(() => ({ getSummary }), [getSummary])
+
+    return <UrlSummaryContext.Provider value={value}>{props.children}</UrlSummaryContext.Provider>
 }
 
 export function useUrlSummary(): UrlSummaryState | undefined {

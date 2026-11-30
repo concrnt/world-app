@@ -1,4 +1,5 @@
-import { CSSProperties, ReactNode, useState } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, CssVar } from '@concrnt/ui'
 

@@ -101,7 +101,10 @@ export const MigrationSettingsView = () => {
             const signature = await client.api.authProvider.signMaster(docString)
             const encodedDoc = encodeRegistrationDocument(docString)
 
-            openUrl(`https://${destination}/register?document=${encodedDoc}&signature=${signature}`, 'inAppBrowser')
+            void openUrl(
+                `https://${destination}/register?document=${encodedDoc}&signature=${signature}`,
+                'inAppBrowser'
+            )
             setRegistrationPageOpened(true)
         } catch (err) {
             console.error('failed to open registration page', err)

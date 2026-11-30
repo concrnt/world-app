@@ -67,7 +67,7 @@ export const IDView = () => {
     const navigate = useNavigate()
     const [aliasModalOpen, setAliasModalOpen] = useState(false)
     const [downloadedSlots, setDownloadedSlots] = useState<string[]>([])
-    const [slotVersion, setSlotVersion] = useState(0)
+    const [, setSlotVersion] = useState(0)
     const [subkeyDrawerOpen, setSubkeyDrawerOpen] = useState(false)
     const [registrationDrawerOpen, setRegistrationDrawerOpen] = useState(false)
     const [subkeyCount, setSubkeyCount] = useState<number | null>(null)
@@ -128,7 +128,6 @@ export const IDView = () => {
 
     // 別アカウントでのログイン/新規登録時に退避された旧マスターキー。バックアップDLで回収できる。
     // 削除はDL済みのスロットに限定する(バックアップ無しで鍵を消させないという全体の方針に合わせる)
-    void slotVersion
     const evacuatedSlots = Object.keys(localStorage).filter((key) => key.startsWith('EvacuatedKeys:'))
 
     const downloadEvacuatedSlot = (slotKey: string) => {

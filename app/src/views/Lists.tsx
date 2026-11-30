@@ -5,8 +5,9 @@ import { ErrorBoundary } from 'react-error-boundary'
 import { Header } from '../ui/Header'
 import { View, Text, IconButton, Button, Checkbox, TextField, CCImage } from '@concrnt/ui'
 import { useClient } from '../contexts/Client'
-import { List as ListType, ListSchema, Schemas, semantics, type Timeline } from '@concrnt/worldlib'
-import { Document } from '@concrnt/client'
+import type { List as ListType, ListSchema } from '@concrnt/worldlib'
+import { Schemas, semantics, type Timeline } from '@concrnt/worldlib'
+import type { Document } from '@concrnt/client'
 import { MdPlaylistAdd, MdDragHandle, MdTune, MdOutlineTag } from 'react-icons/md'
 import { useStack } from '../layouts/Stack'
 import { ListView } from './List'
@@ -36,7 +37,7 @@ export const ListsView = () => {
     const listsPromise = useMemo(() => {
         if (!client) return Promise.resolve([])
         const p = client.getLists()
-        p.then((lists) => {
+        void p.then((lists) => {
             console.log('Fetched lists:', lists)
         })
         return p
@@ -152,7 +153,7 @@ const Lists = (props: ListsProps) => {
     }
 
     const persistOrder = (items: ListType[]) => {
-        setListOrder({ ...(listOrder ?? {}), [profile]: items.map((l) => l.uri) })
+        setListOrder({ ...listOrder, [profile]: items.map((l) => l.uri) })
     }
 
     return (
@@ -178,9 +179,9 @@ const Lists = (props: ListsProps) => {
                     pinned={pinnedLists.some((p) => p.uri === list.uri)}
                     onTogglePin={() => {
                         if (pinnedLists.some((p) => p.uri === list.uri)) {
-                            client?.removePin(list.uri)
+                            void client?.removePin(list.uri)
                         } else {
-                            client?.addPin(list.uri)
+                            void client?.addPin(list.uri)
                         }
                     }}
                     onPersist={() => persistOrder(ordered)}

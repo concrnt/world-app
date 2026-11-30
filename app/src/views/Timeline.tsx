@@ -6,11 +6,12 @@ import { RealtimeTimeline } from '../components/RealtimeTimeline'
 import { ComposeFAB } from '../components/ComposeFAB'
 import { PostContextProvider } from '../contexts/PostContext'
 import { TimelineTag } from '../components/TimelineTag'
-import { ScrollViewHandle } from '../types/ScrollView'
+import type { ScrollViewHandle } from '../types/ScrollView'
 import { Drawer } from '../ui/Drawer'
 import { TimelineSettings } from '../components/TimelineSettings'
 import { MdInfo } from 'react-icons/md'
-import { Timeline, isStaticTimelineURI } from '@concrnt/worldlib'
+import type { Timeline } from '@concrnt/worldlib'
+import { isStaticTimelineURI } from '@concrnt/worldlib'
 import { PrivateContentDoor } from '../components/PrivateContentDoor'
 import { useStack } from '../layouts/Stack'
 
@@ -49,7 +50,7 @@ export const TimelineView = (props: Props) => {
     // undefined: ロード中 / null: 取得失敗(静的タイムラインは解決しないので常にnull)
     const timeline = isStatic ? null : fetched?.uri === props.uri ? fetched.timeline : undefined
 
-    const restricted = timeline ? timeline.isRestrictedFor(client!.ccid) : false
+    const restricted = timeline ? timeline.isRestrictedFor(client.ccid) : false
 
     return (
         <PostContextProvider destinations={isStatic ? [] : [props.uri]}>

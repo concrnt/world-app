@@ -5,15 +5,8 @@ import { ErrorBoundary } from 'react-error-boundary'
 
 import { CCImage, List as ListView, ListItem, Skeleton, Text } from '@concrnt/ui'
 import { MdAlternateEmail, MdExpandMore, MdHelpOutline, MdOutlineTag } from 'react-icons/md'
-import {
-    type List,
-    type ListEntry,
-    PinnedListItemClass,
-    type ProfileSchema,
-    Schemas,
-    semantics,
-    profilePath
-} from '@concrnt/worldlib'
+import type { PinnedListItemClass } from '@concrnt/worldlib'
+import { type List, type ListEntry, type ProfileSchema, Schemas, semantics, profilePath } from '@concrnt/worldlib'
 
 import { useClient } from '../contexts/Client'
 import { useSubscribe } from '../hooks/useSubscribe'

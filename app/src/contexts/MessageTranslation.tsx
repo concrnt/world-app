@@ -1,6 +1,8 @@
-import { createContext, ReactNode, useCallback, useContext, useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
+import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { toErrorCode, TranslationErrorCode, TranslationResult, useTranslationService } from './Translation'
+import type { TranslationErrorCode, TranslationResult } from './Translation'
+import { toErrorCode, useTranslationService } from './Translation'
 import { useRenderedBody } from './RenderedBody'
 
 // none: 本文なし(項目を出さない) / native: 翻訳APIで翻訳 / external: Google翻訳を外部で開く

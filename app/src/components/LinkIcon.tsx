@@ -131,7 +131,7 @@ export const LinkIcon = (props: Props) => {
     useEffect(() => {
         if (Brand || !service) return
         let stale = false
-        service.getSummary(props.url).then((summary) => {
+        void service.getSummary(props.url).then((summary) => {
             if (!stale) setFavicon(summary?.icon || undefined)
         })
         return () => {

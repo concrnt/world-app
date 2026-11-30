@@ -37,7 +37,7 @@ export const Tooltip = (props: Props) => {
 
     return (
         <span
-            style={{ display: 'inline-flex', anchorName: anchor } as CSSProperties}
+            style={{ display: 'inline-flex', anchorName: anchor }}
             onMouseEnter={() => {
                 // タッチ環境ではタップのたびにチラつくので出さない
                 if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
@@ -57,25 +57,23 @@ export const Tooltip = (props: Props) => {
             <div
                 ref={ref}
                 popover="manual"
-                style={
-                    {
-                        position: 'fixed',
-                        positionAnchor: anchor,
-                        inset: 'auto',
-                        bottom: `calc(anchor(top) + ${CssVar.space(1)})`,
-                        left: 'anchor(left)',
-                        positionTryFallbacks: 'flip-block, flip-inline',
-                        margin: 0,
-                        border: 'none',
-                        padding: CssVar.space(1),
-                        borderRadius: CssVar.round(1),
-                        backgroundColor: CssVar.contentBackground,
-                        color: CssVar.contentText,
-                        boxShadow: '0 2px 8px rgba(0, 0, 0, 0.2)',
-                        pointerEvents: 'none',
-                        ...props.style
-                    } as CSSProperties
-                }
+                style={{
+                    position: 'fixed',
+                    positionAnchor: anchor,
+                    inset: 'auto',
+                    bottom: `calc(anchor(top) + ${CssVar.space(1)})`,
+                    left: 'anchor(left)',
+                    positionTryFallbacks: 'flip-block, flip-inline',
+                    margin: 0,
+                    border: 'none',
+                    padding: CssVar.space(1),
+                    borderRadius: CssVar.round(1),
+                    backgroundColor: CssVar.contentBackground,
+                    color: CssVar.contentText,
+                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.2)',
+                    pointerEvents: 'none',
+                    ...props.style
+                }}
             >
                 {props.content}
             </div>

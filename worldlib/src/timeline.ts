@@ -1,6 +1,6 @@
-import { CommunityTimelineSchema } from './schemas/'
-import { Client } from './client'
-import { Document, Policy, SignedDocument } from '@concrnt/client'
+import type { CommunityTimelineSchema } from './schemas/'
+import type { Client } from './client'
+import type { Document, Policy, SignedDocument } from '@concrnt/client'
 
 export class Timeline {
     uri: string

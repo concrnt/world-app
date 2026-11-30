@@ -1,6 +1,6 @@
-import { Api } from './api'
-import { Document, SignedDocument } from './model'
-import { TimelineItemWithUpdate } from './timelineReader'
+import type { Api } from './api'
+import type { Document, SignedDocument } from './model'
+import type { TimelineItemWithUpdate } from './timelineReader'
 
 export interface Query {
     schema?: string

@@ -1,4 +1,4 @@
-import { Message, RerouteMessageSchema } from '@concrnt/worldlib'
+import type { Message, RerouteMessageSchema } from '@concrnt/worldlib'
 
 export interface MessageProps<T> {
     message: Message<T>

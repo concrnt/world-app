@@ -1,26 +1,28 @@
-import {
-    Api,
-    type FQDN,
-    TimelineReader,
-    QueryTimelineReader,
+import type {
     Document,
     CCID,
     Server,
-    NotFoundError,
-    Socket,
     AuthProvider,
     KVS,
     SignedDocument,
     FetchOptions,
     QueryResult,
     Acknowledge,
-    Entity,
+    Entity
+} from '@concrnt/client'
+import {
+    Api,
+    type FQDN,
+    TimelineReader,
+    QueryTimelineReader,
+    NotFoundError,
+    Socket,
     InMemoryAuthProvider,
     InMemoryKVS,
     ServerOfflineError,
     CacheMissError
 } from '@concrnt/client'
-import {
+import type {
     ListSchema,
     PinnedListsSchema,
     ProfileSchema,
@@ -274,7 +276,7 @@ export class Client {
                             value: initial,
                             createdAt: new Date()
                         }
-                        this.api.commit(document)
+                        void this.api.commit(document)
                         return initial
                     } else {
                         throw err
@@ -987,7 +989,7 @@ export class Client {
         if (pinned.some((item) => item.uri === uri)) {
             await this.removePin(uri)
         }
-        this.knownCommunities.refresh()
+        void this.knownCommunities.refresh()
     }
 
     async removePin(uri: string): Promise<void> {

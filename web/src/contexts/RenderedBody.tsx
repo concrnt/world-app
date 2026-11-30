@@ -1,4 +1,5 @@
-import { createContext, ReactNode, RefObject, useCallback, useContext, useMemo, useRef, useState } from 'react'
+import type { ReactNode, RefObject } from 'react'
+import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react'
 
 export interface RenderedBodyState {
     // 描画済み本文の要素。RenderedBody(components/message)が付ける

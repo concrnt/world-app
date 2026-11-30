@@ -1,4 +1,5 @@
-import { createContext, ReactNode, useContext, useMemo } from 'react'
+import type { ReactNode } from 'react'
+import { createContext, useContext, useMemo } from 'react'
 import { impactFeedback, notificationFeedback, selectionFeedback } from '@tauri-apps/plugin-haptics'
 import { usePreference } from './Preference'
 

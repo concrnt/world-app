@@ -1,4 +1,5 @@
-import { createContext, ReactNode, useContext, useEffect, useMemo, useRef } from 'react'
+import type { ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef } from 'react'
 
 // 「現在開いているビューのデフォルト投稿先」。
 // リルートやFABなどビュー内のUIはcontextで消費し、

@@ -1,4 +1,5 @@
-import { createContext, ReactNode, useContext } from 'react'
+import type { ReactNode } from 'react'
+import { createContext, useContext } from 'react'
 
 // web にはハプティクスが無いため全て no-op（app 版とインターフェースを揃えるためのミラー）
 interface HapticsState {

@@ -167,7 +167,7 @@ export function emojihash(value: string): string {
 
     for (let index = 0; index < EMOJIHASH_LENGTH; index++) {
         const mixed = mixUint32((seed + Math.imul(index + 1, GOLDEN_GAMMA)) >>> 0)
-        emojis.push(EMOJIHASH_TABLE[mixed % EMOJIHASH_TABLE.length]!)
+        emojis.push(EMOJIHASH_TABLE[mixed % EMOJIHASH_TABLE.length])
     }
 
     return emojis.join('')

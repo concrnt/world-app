@@ -1,5 +1,6 @@
 import { invoke, addPluginListener, type PluginListener } from '@tauri-apps/api/core'
-import { Client, PUSH_VENDOR_ID, Schemas, semantics } from '@concrnt/worldlib'
+import type { Client } from '@concrnt/worldlib'
+import { PUSH_VENDOR_ID, Schemas, semantics } from '@concrnt/worldlib'
 
 export { PUSH_VENDOR_ID }
 

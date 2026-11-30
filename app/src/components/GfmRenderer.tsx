@@ -121,6 +121,7 @@ export const GfmRenderer = (props: GfmRendererProps): ReactNode => {
                                     {children}
                                 </span>
                             ) : (
+                                // oxlint-disable-next-line typescript/no-base-to-string -- code要素のchildrenは文字列で渡される
                                 <Codeblock language={language}>{String(children).replace(/\n$/, '')}</Codeblock>
                             )
                         },
@@ -141,7 +142,7 @@ export const GfmRenderer = (props: GfmRendererProps): ReactNode => {
                                         e.preventDefault()
                                         openMedias([
                                             {
-                                                mediaURL: String(src),
+                                                mediaURL: src,
                                                 mediaType: 'image/*',
                                                 altText: alt
                                             }

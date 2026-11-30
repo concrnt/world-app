@@ -68,7 +68,7 @@ export const QueryView = () => {
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     onKeyDown={(e) => {
-                        if (e.key === 'Enter' && !e.nativeEvent.isComposing) submit(query)
+                        if (e.key === 'Enter' && !e.nativeEvent.isComposing) void submit(query)
                     }}
                     placeholder="cckv:// / CCID / https://concrnt.world/..."
                 />

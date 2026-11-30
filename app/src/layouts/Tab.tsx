@@ -1,4 +1,5 @@
-import { CSSProperties, ReactNode, useEffect, useId, useState } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Tabs, Tab } from '@concrnt/ui'
 import { ActivityProvider } from '../contexts/Activity'
 

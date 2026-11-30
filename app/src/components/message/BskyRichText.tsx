@@ -1,4 +1,5 @@
-import { ReactNode, useMemo } from 'react'
+import type { ReactNode } from 'react'
+import { useMemo } from 'react'
 import { useStack } from '../../layouts/Stack'
 import { BskyView } from '../../views/BskyView'
 import { CssVar, Text } from '@concrnt/ui'

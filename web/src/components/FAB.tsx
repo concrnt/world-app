@@ -1,4 +1,5 @@
-import { CSSProperties, ReactNode, useState, PointerEvent } from 'react'
+import type { CSSProperties, ReactNode, PointerEvent } from 'react'
+import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion } from 'motion/react'
 import { useOverlayAnyOpen } from '@concrnt/ui'

@@ -1,5 +1,6 @@
-import { Document, Policy } from '@concrnt/client'
-import { Schemas, Timeline } from '@concrnt/worldlib'
+import type { Document, Policy } from '@concrnt/client'
+import type { Timeline } from '@concrnt/worldlib'
+import { Schemas } from '@concrnt/worldlib'
 import { Text } from '@concrnt/ui'
 import {
     Button,
@@ -118,10 +119,7 @@ const Inner = (props: InnerProps) => {
                                     <MdSearch size={24} />
                                 </IconButton>
                             )}
-                            <IconButton
-                                onClick={() => setMenuOpen(true)}
-                                style={{ anchorName: menuAnchor } as React.CSSProperties}
-                            >
+                            <IconButton onClick={() => setMenuOpen(true)} style={{ anchorName: menuAnchor }}>
                                 <MdMoreHoriz size={24} />
                             </IconButton>
                         </div>
@@ -163,7 +161,7 @@ const Inner = (props: InnerProps) => {
                         <ListItem
                             key="copyLink"
                             onClick={() => {
-                                navigator.clipboard?.writeText(shareURL)
+                                void navigator.clipboard?.writeText(shareURL)
                                 setLinkCopied(true)
                                 setTimeout(() => {
                                     setLinkCopied(false)
@@ -256,7 +254,7 @@ const TimelineEditor = (props: EditorProps) => {
             createdAt: new Date(),
             policy: policyDraft
         }
-        client.api.commit(document)
+        void client.api.commit(document)
     }
 
     return (
@@ -305,8 +303,8 @@ const TimelineEditor = (props: EditorProps) => {
                 description={t('confirmDeleteTimelineDescription')}
                 confirmText={t('deleteTimeline')}
                 onConfirm={() => {
-                    client.api.delete(props.timeline.uri).then(() => {
-                        client.knownCommunities.refresh()
+                    void client.api.delete(props.timeline.uri).then(() => {
+                        void client.knownCommunities.refresh()
                         props.onDeleted?.()
                     })
                 }}

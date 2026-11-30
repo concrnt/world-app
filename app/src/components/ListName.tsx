@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import { CCImage, Text } from '@concrnt/ui'
-import { PinnedListItemClass } from '@concrnt/worldlib'
+import type { PinnedListItemClass } from '@concrnt/worldlib'
 import { useSubscribe } from '../hooks/useSubscribe'
 
 interface Props {

@@ -13,7 +13,7 @@ export default defineConfig({
             fileName: (format) => (format === 'es' ? 'index.js' : 'index.cjs'),
             cssFileName: 'style'
         },
-        rollupOptions: {
+        rolldownOptions: {
             external: ['react', 'react-dom', 'react/jsx-runtime'],
             output: {
                 globals: {

@@ -1,6 +1,7 @@
 import { invoke } from '@tauri-apps/api/core'
 import { openUrl } from '@tauri-apps/plugin-opener'
-import { ReactNode, useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { type FallbackProps } from 'react-error-boundary'
 import { useTranslation } from 'react-i18next'
 import { deleteAllResourceCaches } from '../lib/cache'
@@ -47,6 +48,7 @@ const KitButton = (props: {
 }
 
 export function EmergencyKit({ error }: FallbackProps): ReactNode {
+    const [crashedAt] = useState(() => new Date().toISOString())
     const errorMessage = error instanceof Error ? error.message : String(error)
     const errorStack = error instanceof Error ? error.stack : undefined
     const { t } = useTranslation('', { keyPrefix: 'emergency' })
@@ -93,7 +95,7 @@ export function EmergencyKit({ error }: FallbackProps): ReactNode {
     }
 
     const report = `# Crash Report
-Time: ${new Date().toISOString()}
+Time: ${crashedAt}
 Error: ${errorMessage}
 Stack: ${errorStack}
 UserAgent: ${navigator.userAgent}
@@ -221,7 +223,7 @@ buildTime: ${buildTime.toLocaleString()}`
                         href="https://discord.gg/M2UbHquT8B"
                         onClick={(e) => {
                             e.preventDefault()
-                            openUrl('https://discord.gg/M2UbHquT8B')
+                            void openUrl('https://discord.gg/M2UbHquT8B')
                         }}
                         style={{ color: uiText, fontWeight: 700, textAlign: 'center' }}
                     >

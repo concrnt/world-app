@@ -61,7 +61,7 @@ function getOrCreate<T>(key: string, fetcher: () => Promise<T>): Entry<T> {
     }
     entry.promise
         .then((data) => {
-            markFulfilled(entry.promise, data)
+            void markFulfilled(entry.promise, data)
             entry.updatedAt = Date.now()
             entry.serialized = safeStringify(data)
         })

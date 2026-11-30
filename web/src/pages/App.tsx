@@ -118,7 +118,7 @@ const MobileShell = () => {
     const unreadCount = useNotificationCounter(client)
     useEffect(() => {
         if (!client) return
-        setAppBadge(unreadCount)
+        void setAppBadge(unreadCount)
     }, [client, unreadCount])
 
     const isTabRoot = TABS.some((tab) => tab.path === location.pathname)

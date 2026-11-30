@@ -37,24 +37,22 @@ export const Popover = (props: Props) => {
                 // light dismiss(外側クリック/Esc)で閉じたときに親のstateへ反映する
                 if (e.newState === 'closed' && props.open) props.onClose()
             }}
-            style={
-                {
-                    position: 'fixed',
-                    positionAnchor: props.anchor,
-                    inset: 'auto',
-                    top: `calc(anchor(bottom) + ${CssVar.space(1)})`,
-                    left: 'anchor(left)',
-                    positionTryFallbacks: 'flip-block, flip-inline',
-                    margin: 0,
-                    border: 'none',
-                    padding: CssVar.space(1),
-                    borderRadius: CssVar.round(1),
-                    backgroundColor: CssVar.contentBackground,
-                    color: CssVar.contentText,
-                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.2)',
-                    ...props.style
-                } as CSSProperties
-            }
+            style={{
+                position: 'fixed',
+                positionAnchor: props.anchor,
+                inset: 'auto',
+                top: `calc(anchor(bottom) + ${CssVar.space(1)})`,
+                left: 'anchor(left)',
+                positionTryFallbacks: 'flip-block, flip-inline',
+                margin: 0,
+                border: 'none',
+                padding: CssVar.space(1),
+                borderRadius: CssVar.round(1),
+                backgroundColor: CssVar.contentBackground,
+                color: CssVar.contentText,
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.2)',
+                ...props.style
+            }}
         >
             {props.children}
         </div>

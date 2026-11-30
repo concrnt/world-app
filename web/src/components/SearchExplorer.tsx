@@ -491,9 +491,7 @@ const SortSelect = <T extends string>(props: SortSelectProps<T>) => {
                 variant="text"
                 endIcon={<MdArrowDropDown size={20} />}
                 // 折り返して崩れないよう1行固定。見出し側を縮めて収める
-                style={
-                    { anchorName: anchor, flexShrink: 0, whiteSpace: 'nowrap', ...props.style } as React.CSSProperties
-                }
+                style={{ anchorName: anchor, flexShrink: 0, whiteSpace: 'nowrap', ...props.style }}
                 onClick={() => setOpen(true)}
             >
                 {current?.label}

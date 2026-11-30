@@ -115,7 +115,7 @@ function createComposer(platform, { blobPending = false, hashPending = false } =
         upload: () => upload(drafts),
         drafts: () => drafts,
         expire() {
-            for (const { callback, delay } of [...timers.values()]) {
+            for (const { callback, delay } of Array.from(timers.values())) {
                 assert.ok(delay > 0 && delay <= 10_000, 'optional preview must finish within 10 seconds')
                 callback()
             }

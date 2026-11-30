@@ -1,4 +1,5 @@
-import { ReactNode, startTransition, Suspense, use, useEffect, useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
+import { startTransition, Suspense, use, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
     Avatar,
@@ -33,11 +34,13 @@ import { QueryTimeline } from '../components/QueryTimeline'
 import { MediaGridTimeline } from '../components/MediaGridTimeline'
 import { usePersistent } from '../hooks/usePersistent'
 import { usePreference } from '../contexts/Preference'
-import { Document, NotFoundError, PermissionError } from '@concrnt/client'
+import type { Document } from '@concrnt/client'
+import { NotFoundError, PermissionError } from '@concrnt/client'
 import { ErrorBoundary } from 'react-error-boundary'
 import { RenderError } from '../components/message/RenderError'
 import { useDomainStatus } from '../hooks/useDomainStatus'
-import { ProfileLinksSchema, ProfileSchema, Schemas, semantics, User, profilePath } from '@concrnt/worldlib'
+import type { ProfileLinksSchema, ProfileSchema } from '@concrnt/worldlib'
+import { Schemas, semantics, User, profilePath } from '@concrnt/worldlib'
 import { CssVar } from '../types/Theme'
 import { AcknowledgeButton } from '../components/AcknowledgeButton'
 import { AcknowledgeList } from '../components/AcknowledgeList'
@@ -322,7 +325,7 @@ const Body = (props: BodyProps) => {
                 <ListItem
                     key="copyLink"
                     onClick={() => {
-                        navigator.clipboard?.writeText(shareURL)
+                        void navigator.clipboard?.writeText(shareURL)
                         setLinkCopied(true)
                         setTimeout(() => {
                             setLinkCopied(false)
@@ -470,7 +473,7 @@ const Body = (props: BodyProps) => {
                                 onClick={() => {
                                     setMenuOpen(true)
                                 }}
-                                style={{ anchorName: menuAnchor } as React.CSSProperties}
+                                style={{ anchorName: menuAnchor }}
                             >
                                 <MdMoreHoriz size={24} />
                             </IconButton>
@@ -761,7 +764,7 @@ const Body = (props: BodyProps) => {
                 onClose={() => setUnblockConfirmOpen(false)}
                 title={t('unblockConfirmTitle')}
                 onConfirm={() => {
-                    client?.unblock(props.ccid)
+                    void client?.unblock(props.ccid)
                 }}
                 description={t('unblockConfirmDescription')}
                 confirmText={t('unblock')}
@@ -771,7 +774,7 @@ const Body = (props: BodyProps) => {
                 onClose={() => setBlockConfirmOpen(false)}
                 title={t('blockConfirmTitle')}
                 onConfirm={() => {
-                    client?.block(props.ccid)
+                    void client?.block(props.ccid)
                 }}
                 description={t('blockConfirmDescription')}
                 confirmText={t('block')}
@@ -782,7 +785,7 @@ const Body = (props: BodyProps) => {
                     onComplete={() => {
                         // TODO: useSubscribeパターンに移行する
                         props.reload()
-                        client.updateProfiles(true)
+                        void client.updateProfiles(true)
                         setProfileEditorOpen(false)
                     }}
                 />

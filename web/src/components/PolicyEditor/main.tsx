@@ -1,4 +1,5 @@
-import { fetchWithTimeout, Policy, PolicyEntry } from '@concrnt/client'
+import type { Policy, PolicyEntry } from '@concrnt/client'
+import { fetchWithTimeout } from '@concrnt/client'
 import { TextField, TextArea, Text, IconButton, CssVar, Button, ToggleGroup } from '@concrnt/ui'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -109,7 +110,7 @@ export const PolicyEditor = (props: Props) => {
                             props.setPolicy({
                                 ...props.policy,
                                 entries: [...(props.policy?.entries || []), newEntry]
-                            } as Policy)
+                            })
                         }}
                     >
                         Add Policy
@@ -125,7 +126,7 @@ const Entry = (props: { entry: PolicyEntry; updateEntry: (entry: PolicyEntry) =>
     const schema = policyJson?.paramSchema
 
     useEffect(() => {
-        fetchWithTimeout(props.entry.url, { method: 'GET' })
+        void fetchWithTimeout(props.entry.url, { method: 'GET' })
             .then((e) => e.json())
             .then((e) => {
                 if (e.versions) {

@@ -1,16 +1,8 @@
-import {
-    Api,
-    ComputeCKID,
-    Document,
-    GenerateIdentity,
-    NotFoundError,
-    PolicyEntry,
-    RepositoryImportResult,
-    Sign
-} from '@concrnt/client'
-import { Client } from './client'
+import type { Api, Document, PolicyEntry, RepositoryImportResult } from '@concrnt/client'
+import { ComputeCKID, GenerateIdentity, NotFoundError, Sign } from '@concrnt/client'
+import type { Client } from './client'
 import { semantics } from './semantics'
-import { ProfileSchema } from './schemas/'
+import type { ProfileSchema } from './schemas/'
 
 export interface MigrationPreparation {
     lines: string[] // import対象の行(再署名済み含む)。dumpの時系列順を保持する

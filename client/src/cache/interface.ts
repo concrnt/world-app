@@ -1,5 +1,5 @@
 export interface KVS {
-    set<T>(key: string, value: T): Promise<void>
+    set(key: string, value: unknown): Promise<void>
     get<T>(key: string): Promise<KVSEntry<T> | null>
     invalidate(key: string): Promise<void>
     clear(): Promise<void>

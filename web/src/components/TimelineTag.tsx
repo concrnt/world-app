@@ -2,7 +2,8 @@ import { Suspense, use, useMemo } from 'react'
 import { Skeleton, Text } from '@concrnt/ui'
 import { useClient } from '../contexts/Client'
 import { MdOutlineTag } from 'react-icons/md'
-import { Timeline, isStaticTimelineURI, staticTimelineLabel } from '@concrnt/worldlib'
+import type { Timeline } from '@concrnt/worldlib'
+import { isStaticTimelineURI, staticTimelineLabel } from '@concrnt/worldlib'
 
 interface Props {
     uri: string

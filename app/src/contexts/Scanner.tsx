@@ -90,7 +90,7 @@ export const ScannerProvider = (props: Props) => {
     }, [])
 
     const close = useCallback(() => {
-        cancel().then(() => {
+        void cancel().then(() => {
             flushSync(() => setMode('idle'))
         })
     }, [])

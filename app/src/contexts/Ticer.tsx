@@ -1,4 +1,5 @@
-import { createContext, ReactNode, useContext, useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 
 const TickerContext = createContext<Date>(new Date())
 
@@ -8,7 +9,7 @@ export interface TickerProviderProps {
 }
 
 export default function TickerProvider(props: TickerProviderProps): ReactNode {
-    const [clock, setClock] = useState<Date>(new Date())
+    const [clock, setClock] = useState<Date>(() => new Date())
     useEffect(() => {
         const timer = setInterval(() => {
             setClock(new Date())

@@ -1,4 +1,5 @@
-import { ReactNode, useMemo } from 'react'
+import type { ReactNode } from 'react'
+import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CssVar, Text } from '@concrnt/ui'
 import { ExternalLink } from '../ExternalLink'

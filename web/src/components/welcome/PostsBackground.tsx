@@ -1,4 +1,5 @@
-import { CSSProperties, useEffect, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CssVar } from '../../types/Theme'
 import { DummyMessage } from './DummyMessage'

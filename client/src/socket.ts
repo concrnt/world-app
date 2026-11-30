@@ -1,9 +1,8 @@
-import { Api } from './api'
-import { RealtimeEvent } from './model'
+import type { Api } from './api'
+import type { RealtimeEvent } from './model'
 import { renderUriTemplate } from './util'
 import { liveSockets, recordRealtime } from './realtimeDiagnostics'
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const WS = typeof window === 'undefined' ? require('ws') : window.WebSocket
 
 export class Socket {

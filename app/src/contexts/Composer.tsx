@@ -1,7 +1,7 @@
 import { Composer } from '../components/Composer'
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Message } from '@concrnt/worldlib'
+import type { Message } from '@concrnt/worldlib'
 import { AnimatePresence, motion } from 'motion/react'
 import { Button, Divider, useTheme } from '@concrnt/ui'
 import { useClient } from './Client'

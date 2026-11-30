@@ -1,4 +1,4 @@
-import { Association, ProfileSchema } from '@concrnt/worldlib'
+import type { Association, ProfileSchema } from '@concrnt/worldlib'
 import { Avatar } from '@concrnt/ui'
 import { useEffect, useState } from 'react'
 import { useClient } from '../../contexts/Client'
@@ -15,7 +15,7 @@ export const AssociationUserRow = (props: Props) => {
 
     useEffect(() => {
         if (!client) return
-        props.association.loadAuthorProfile(client).then((p) => setProfile(p))
+        void props.association.loadAuthorProfile(client).then((p) => setProfile(p))
     }, [props.association, client])
 
     return (

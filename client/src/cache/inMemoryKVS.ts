@@ -1,9 +1,9 @@
-import { KVS, KVSEntry } from './interface'
+import type { KVS, KVSEntry } from './interface'
 
 export class InMemoryKVS implements KVS {
     private store: Map<string, any> = new Map()
 
-    async set<T>(key: string, value: T): Promise<void> {
+    async set(key: string, value: unknown): Promise<void> {
         this.store.set(key, { data: value, timestamp: Date.now() })
     }
 

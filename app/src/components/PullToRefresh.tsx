@@ -1,5 +1,6 @@
-import { RefObject, useEffect, useEffectEvent, useRef, useState } from 'react'
-import { ReactNode } from 'react'
+import type { RefObject } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { MdArrowDownward, MdSync } from 'react-icons/md'
 import styles from './PullToRefresh.module.css'
 
@@ -42,7 +43,7 @@ export const PullToRefresh = (props: Props): ReactNode => {
                 setPtrEnabled(false)
                 return
             }
-            props.onRefresh().then(() => {
+            void props.onRefresh().then(() => {
                 setPtrEnabled(false)
             })
         }

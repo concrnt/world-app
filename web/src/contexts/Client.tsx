@@ -1,19 +1,18 @@
-import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Client, migrateLegacyProfilePolicies, semantics } from '@concrnt/worldlib'
+import type { Document, Entity, SignedDocument } from '@concrnt/client'
 import {
     Api,
     ComputeCKID,
-    Document,
-    Entity,
     ErrorCodeRegistrationNotFound,
     GenerateIdentity,
     InMemoryAuthProvider,
     InMemoryKVS,
     NotFoundError,
-    ServerOfflineError,
-    SignedDocument
+    ServerOfflineError
 } from '@concrnt/client'
 import { Button, migrateTheme } from '@concrnt/ui'
 import { setupDefaultTimelines } from '../utils/clientSetup'
@@ -280,7 +279,7 @@ export const ClientProvider = (props: Props): ReactNode => {
                                     if (name in customThemes || !v1theme || typeof v1theme !== 'object') continue
                                     const saved = await saveCustomTheme(
                                         client,
-                                        migrateTheme({ ...v1theme, meta: { ...(v1theme.meta ?? {}), name } })
+                                        migrateTheme({ ...v1theme, meta: { ...v1theme.meta, name } })
                                     )
                                     customThemes[name] = saved
                                 }
@@ -407,7 +406,7 @@ export const ClientProvider = (props: Props): ReactNode => {
                     setSubkeyInvalid(subkeyIsInvalid)
                     setClient(client)
                     if (verifyAfterPaint) {
-                        verifyInBackground(client)
+                        void verifyInBackground(client)
                     }
                 } catch (err) {
                     console.error('Failed to create client', err)
@@ -457,7 +456,7 @@ export const ClientProvider = (props: Props): ReactNode => {
     useEffect(() => {
         // 起動時に保存済みの鍵からclientを組み立てる。同期的に走るsetStateは前回のエラー表示のリセットだけ
         // eslint-disable-next-line react-hooks/set-state-in-effect
-        reload()
+        void reload()
     }, [reload])
 
     useEffect(() => {
@@ -471,9 +470,9 @@ export const ClientProvider = (props: Props): ReactNode => {
             if (online === lastOnline) return
             lastOnline = online
             if (!online) return
-            client.refreshFreshResources()
+            void client.refreshFreshResources()
             if (!verifiedRef.current) {
-                verifyInBackground(client)
+                void verifyInBackground(client)
             }
         }
         client.subscribeDomainStatus(onDomainStatusChanged)
@@ -485,7 +484,7 @@ export const ClientProvider = (props: Props): ReactNode => {
             if (client.currentProfile !== 'main' && !(client.currentProfile in client.profiles)) {
                 console.log(`Profile ${client.currentProfile} no longer exists. Falling back to main`)
                 localStorage.removeItem('SelectedProfile')
-                reload()
+                void reload()
             }
         }
         client.subscribeProfilesUpdated(onProfilesUpdated)
@@ -499,10 +498,10 @@ export const ClientProvider = (props: Props): ReactNode => {
         // オフラインになったら自ドメインをプローブする(失敗して遷移が発火し、リクエストが発生しない
         // アイドル状態でもバナーが表示される)
         const onBrowserOnline = () => {
-            client.probeOfflineDomains()
+            void client.probeOfflineDomains()
         }
         const onBrowserOffline = () => {
-            client.probeDomain(client.api.defaultHost)
+            void client.probeDomain(client.api.defaultHost)
         }
         window.addEventListener('online', onBrowserOnline)
         window.addEventListener('offline', onBrowserOffline)
@@ -513,11 +512,11 @@ export const ClientProvider = (props: Props): ReactNode => {
         // 復帰時はオフライン中のドメインをbackoff待ちせず即プローブする(成功すれば遷移側がrefreshする)
         const onVisibilityChange = () => {
             if (document.visibilityState !== 'visible') return
-            client.probeOfflineDomains()
-            if (client.isOnline) client.refreshFreshResources()
+            void client.probeOfflineDomains()
+            if (client.isOnline) void client.refreshFreshResources()
         }
         document.addEventListener('visibilitychange', onVisibilityChange)
-        client.refreshFreshResources()
+        void client.refreshFreshResources()
 
         return () => {
             client.unsubscribeDomainStatus(onDomainStatusChanged)
@@ -593,7 +592,7 @@ export const ClientProvider = (props: Props): ReactNode => {
                 <Button
                     onClick={() => {
                         setNotFoundOn(null)
-                        reload()
+                        void reload()
                     }}
                 >
                     {t('retry')}
@@ -630,7 +629,7 @@ export const ClientProvider = (props: Props): ReactNode => {
                 <Button
                     onClick={() => {
                         setSetupError(null)
-                        reload()
+                        void reload()
                     }}
                 >
                     {t('retry')}
@@ -701,7 +700,7 @@ export function useClient(): ClientContextState {
     return useContext(ClientContext)
 }
 
-export function useReloadClient(): () => void {
+export function useReloadClient(): () => Promise<void> {
     return useContext(ReloadClientContext)
 }
 

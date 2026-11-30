@@ -1,4 +1,5 @@
-import { createContext, ReactNode, useContext, useState } from 'react'
+import type { ReactNode } from 'react'
+import { createContext, useContext, useState, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Text, View } from '@concrnt/ui'
 import { Drawer } from '../ui/Drawer'
@@ -15,8 +16,10 @@ export const GuestNoticeProvider = (props: { children: ReactNode }) => {
     const { client } = useClient()
     const [open, setOpen] = useState(false)
 
+    const openRegister = useCallback(() => setOpen(true), [])
+
     return (
-        <GuestRegisterContext.Provider value={() => setOpen(true)}>
+        <GuestRegisterContext.Provider value={openRegister}>
             {props.children}
             <Drawer open={open} onClose={() => setOpen(false)}>
                 {open && (

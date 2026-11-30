@@ -1,4 +1,5 @@
-import { Message, RerouteMessageSchema, Schemas, profilePath } from '@concrnt/worldlib'
+import type { Message, RerouteMessageSchema } from '@concrnt/worldlib'
+import { Schemas, profilePath } from '@concrnt/worldlib'
 import { TimelineTag } from '../TimelineTag'
 import { useNavigate } from 'react-router-dom'
 import { useMemo } from 'react'

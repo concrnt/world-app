@@ -1,5 +1,6 @@
-import { Document, Policy } from '@concrnt/client'
-import { Schemas, Timeline } from '@concrnt/worldlib'
+import type { Document, Policy } from '@concrnt/client'
+import type { Timeline } from '@concrnt/worldlib'
+import { Schemas } from '@concrnt/worldlib'
 import { Text } from '@concrnt/ui'
 import { Button, CCWallpaper, CssVar, IconButton, ListItem, Select, Tab, Tabs, TextField } from '@concrnt/ui'
 import { Confirm } from './Confirm'
@@ -216,7 +217,7 @@ const TimelineEditor = (props: EditorProps) => {
             createdAt: new Date(),
             policy: policyDraft
         }
-        client.api.commit(document)
+        void client.api.commit(document)
     }
 
     return (
@@ -265,8 +266,8 @@ const TimelineEditor = (props: EditorProps) => {
                 description={t('confirmDeleteTimelineDescription')}
                 confirmText={t('deleteTimeline')}
                 onConfirm={() => {
-                    client.api.delete(props.timeline.uri).then(() => {
-                        client.knownCommunities.refresh()
+                    void client.api.delete(props.timeline.uri).then(() => {
+                        void client.knownCommunities.refresh()
                         props.onDeleted?.()
                     })
                 }}

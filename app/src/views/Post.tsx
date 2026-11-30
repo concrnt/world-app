@@ -6,16 +6,15 @@ import { MdReply, MdAddReaction } from 'react-icons/md'
 import { Suspense, startTransition, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useClient } from '../contexts/Client'
-import {
-    Association,
+import type {
     LikeAssociationSchema,
     Message,
     ProfileSchema,
     ReactionAssociationSchema,
     ReplyAssociationSchema,
-    RerouteAssociationSchema,
-    Schemas
+    RerouteAssociationSchema
 } from '@concrnt/worldlib'
+import { Association, Schemas } from '@concrnt/worldlib'
 import { useEmojiPicker } from '../contexts/EmojiPicker'
 import { useHaptics } from '../contexts/Haptics'
 import { CssVar } from '../types/Theme'
@@ -76,7 +75,8 @@ export const PostView = (props: Props) => {
 
     // メッセージのdistributes取得用
     const messagePromise = useMemo(() => {
-        void messageRevision // キャッシュ破棄後に取り直す
+        // oxlint-disable-next-line no-unused-expressions -- 参照しないと exhaustive-deps が依存を不要と判定する
+        messageRevision // キャッシュ破棄後に取り直す
         return client?.getMessage<any>(props.uri)
     }, [client, props.uri, messageRevision])
 
@@ -123,7 +123,7 @@ export const PostView = (props: Props) => {
                     const initial = pendingReaction.current
                     pendingReaction.current = null
                     if (initial && counts[initial]) {
-                        fetchReactionMembers(initial)
+                        void fetchReactionMembers(initial)
                     } else {
                         setSelectedReaction(null)
                         setReactionMembers([])
@@ -161,7 +161,7 @@ export const PostView = (props: Props) => {
     )
 
     useEffect(() => {
-        fetchAssociations(tab)
+        void fetchAssociations(tab)
     }, [tab, fetchAssociations])
 
     const handleReply = useCallback(async () => {
@@ -177,6 +177,8 @@ export const PostView = (props: Props) => {
         // 候補は省略してknownCommunities全体にする(投稿先は元メッセージの配信先に限らない)
         composer.open(communityDestinations, 'reply', msg)
     }, [messagePromise, composer])
+
+    const queryTimeline = useMemo(() => ({ update: refreshMessageCache }), [refreshMessageCache])
 
     return (
         <>
@@ -194,7 +196,7 @@ export const PostView = (props: Props) => {
                             padding: CssVar.space(1)
                         }}
                     >
-                        <QueryTimelineContext.Provider value={{ update: refreshMessageCache }}>
+                        <QueryTimelineContext.Provider value={queryTimeline}>
                             <ErrorBoundary FallbackComponent={RenderError}>
                                 <Suspense fallback={<MessageSkeleton />}>
                                     <MessageContainer uri={props.uri} forceExpanded detail />
@@ -268,7 +270,7 @@ export const PostView = (props: Props) => {
                                             padding: CssVar.space(1)
                                         }}
                                     >
-                                        <QueryTimelineContext.Provider value={{ update: refreshMessageCache }}>
+                                        <QueryTimelineContext.Provider value={queryTimeline}>
                                             <ErrorBoundary FallbackComponent={RenderError}>
                                                 <Suspense fallback={<MessageSkeleton />}>
                                                     <MessageContainer uri={reply.value.targetURI} />
@@ -344,7 +346,7 @@ export const PostView = (props: Props) => {
                                                 await message
                                                     .reaction(client, emoji.shortcode, emoji.imageURL)
                                                     .catch((err) => console.error('Failed to add reaction:', err))
-                                                fetchAssociations('reactions')
+                                                void fetchAssociations('reactions')
                                             })
                                             emojiPicker.close()
                                         })
@@ -475,7 +477,7 @@ const AssociationUserItem = (props: AssociationUserItemProps) => {
 
     useEffect(() => {
         if (!client) return
-        props.association.loadAuthorProfile(client).then((p) => setProfile(p))
+        void props.association.loadAuthorProfile(client).then((p) => setProfile(p))
     }, [props.association, client])
 
     return (

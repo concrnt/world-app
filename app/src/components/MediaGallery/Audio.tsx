@@ -1,4 +1,4 @@
-import { Media } from './main'
+import type { Media } from './main'
 import { useAudioPlayer } from '../../contexts/AudioPlayer'
 import { MdPlayCircle, MdStop } from 'react-icons/md'
 

@@ -7,8 +7,10 @@ import { useNavigation } from '../contexts/Navigation'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useClient } from '../contexts/Client'
-import { NotFoundError, Document } from '@concrnt/client'
-import { Schemas, ApFollowSchema, safeHttpUrl } from '@concrnt/worldlib'
+import type { Document } from '@concrnt/client'
+import { NotFoundError } from '@concrnt/client'
+import type { ApFollowSchema } from '@concrnt/worldlib'
+import { Schemas, safeHttpUrl } from '@concrnt/worldlib'
 import { ApObject, apFollowKey, resolveApObject } from '../utils/activitypub'
 import { useMediaProxy } from '../contexts/MediaProxy'
 import { ActivitypubNote } from '../components/message/ActivitypubNote'
@@ -135,7 +137,7 @@ export const ApPerson = ({ person }: Props) => {
         setNext(null)
         if (person.outbox) {
             setOutboxState('loading')
-            loadPosts(person.outbox, true)
+            void loadPosts(person.outbox, true)
         } else {
             setOutboxState('done')
         }
@@ -147,7 +149,7 @@ export const ApPerson = ({ person }: Props) => {
         const el = scrollRef.current
         if (!el || !next || loadingRef.current) return
         if (el.scrollHeight - el.clientHeight < 500) {
-            loadPosts(next, false)
+            void loadPosts(next, false)
         }
     }, [items, next])
 
@@ -173,7 +175,7 @@ export const ApPerson = ({ person }: Props) => {
                 onScroll={(e) => {
                     const el = e.currentTarget
                     if (el.scrollHeight - el.scrollTop - el.clientHeight < 500 && next && !loadingRef.current) {
-                        loadPosts(next, false)
+                        void loadPosts(next, false)
                     }
                 }}
             >
@@ -212,7 +214,7 @@ export const ApPerson = ({ person }: Props) => {
                         </div>
                     </CCWallpaper>
                     <Avatar
-                        ccid={person.id?.toString() ?? ''}
+                        ccid={person.id ?? ''}
                         style={{
                             width: `100px`,
                             height: `100px`,

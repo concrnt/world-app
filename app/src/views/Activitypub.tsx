@@ -130,7 +130,7 @@ export const Activitypub = () => {
                 // follows直下の作成・更新・削除権をサービスアカウントに渡す
                 client.api.getDocument(apFollowsKey(client.ccid)).catch((err) => {
                     if (!(err instanceof NotFoundError)) return
-                    client.api.commit({
+                    void client.api.commit({
                         kind: 'record' as const,
                         key: apFollowsKey(client.ccid),
                         author: client.ccid,
@@ -202,7 +202,7 @@ export const Activitypub = () => {
                     .catch((err) => {
                         if (err instanceof NotFoundError) {
                             console.log('Inbox not found. creating...')
-                            client.api.commit({
+                            void client.api.commit({
                                 kind: 'record' as const,
                                 key: inboxUri,
                                 author: client.ccid,

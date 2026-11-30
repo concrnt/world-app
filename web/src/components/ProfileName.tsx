@@ -1,5 +1,5 @@
-import { Document } from '@concrnt/client'
-import { ProfileSchema } from '@concrnt/worldlib'
+import type { Document } from '@concrnt/client'
+import type { ProfileSchema } from '@concrnt/worldlib'
 import { isRestrictedProfile } from '../utils/policy'
 
 import { MdLock } from 'react-icons/md'
@@ -26,11 +26,7 @@ export const ProfileName = (props: Props) => {
             }}
         >
             {props.document.value.username ?? 'Anonymous'}
-            {restriction === undefined ? (
-                <LuShieldQuestion size={20} />
-            ) : restriction === true ? (
-                <MdLock size={20} />
-            ) : null}
+            {restriction === undefined ? <LuShieldQuestion size={20} /> : restriction ? <MdLock size={20} /> : null}
         </span>
     )
 }

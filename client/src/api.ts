@@ -1,5 +1,5 @@
-import { KVS } from './cache'
-import { AuthProvider } from './auth'
+import type { KVS } from './cache'
+import type { AuthProvider } from './auth'
 import {
     fetchWithTimeout,
     makeUrlSafe,
@@ -9,10 +9,12 @@ import {
     TimeoutError,
     NetworkError
 } from './util'
-import { CSID, FQDN, IsCCID, IsCSID, Document, SignedDocument, Entity } from './model'
+import type { CSID, FQDN, Document, SignedDocument, Entity } from './model'
+import { IsCCID, IsCSID } from './model'
 import { parseCCURI } from './core'
-import { ChunklineItem } from './chunkline'
-import { CheckJwtIsValid, JwtPayload } from './crypto'
+import type { ChunklineItem } from './chunkline'
+import type { JwtPayload } from './crypto'
+import { CheckJwtIsValid } from './crypto'
 
 export class ServerOfflineError extends Error {
     // 失敗した接続先。UI側はこのホストの復帰を購読して再試行する
@@ -50,11 +52,7 @@ export class NotFoundError extends Error {
     }
 }
 
-export class PermissionError extends Error {
-    constructor(msg: string) {
-        super(msg)
-    }
-}
+export class PermissionError extends Error {}
 
 export interface ApiResponse<T> {
     content: T
@@ -224,7 +222,7 @@ export class Api {
         if (token && CheckJwtIsValid(token)) {
             return token
         }
-        if (!this.tokenPromises[tokenKey]) {
+        if (!(tokenKey in this.tokenPromises)) {
             this.tokenPromises[tokenKey] = this.generateApiToken(remote, opts).finally(() => {
                 delete this.tokenPromises[tokenKey]
             })
@@ -343,10 +341,9 @@ export class Api {
         if (opts?.useMasterkey || this.authProvider.canSignSub()) {
             try {
                 const authHeaders = await this.getHeaders(fetchHost, opts)
-                init.headers = {
-                    ...init.headers,
-                    ...authHeaders
-                }
+                const headers = new Headers(init.headers)
+                for (const [key, value] of Object.entries(authHeaders)) headers.set(key, value)
+                init.headers = headers
             } catch (e) {
                 // useMasterkey明示時は無認証で送っても意味がないので失敗させる
                 if (opts?.useMasterkey) throw e
@@ -367,10 +364,9 @@ export class Api {
                 return Promise.reject(new ServerOfflineError(fetchHost))
             }
 
-            init.headers = {
-                Accept: 'application/json',
-                ...init.headers
-            }
+            const headers = new Headers(init.headers)
+            if (!headers.has('Accept')) headers.set('Accept', 'application/json')
+            init.headers = headers
 
             // 一過性の失敗は確認プローブが通れば一度だけ再試行する。GET以外(commit等)は二重送信になるので再試行しない
             const retryable = !init.method || init.method === 'GET'
@@ -422,7 +418,7 @@ export class Api {
                         if (
                             err instanceof TimeoutError ||
                             err instanceof NetworkError ||
-                            ['ENOTFOUND', 'ECONNREFUSED'].includes((err.cause as any)?.code)
+                            ['ENOTFOUND', 'ECONNREFUSED'].includes(err.cause?.code)
                         ) {
                             if (retried) {
                                 // 再試行後の失敗はプローブ直後なので確認せずそのまま記録する(ループ防止)
@@ -569,7 +565,7 @@ export class Api {
                                 if (
                                     err instanceof TimeoutError ||
                                     err instanceof NetworkError ||
-                                    ['ENOTFOUND', 'ECONNREFUSED'].includes((err.cause as any)?.code)
+                                    ['ENOTFOUND', 'ECONNREFUSED'].includes(err.cause?.code)
                                 ) {
                                     if (retried) {
                                         // 再試行後の失敗はプローブ直後なので確認せずそのまま記録する(ループ防止)
@@ -1005,7 +1001,7 @@ export class Api {
             body: JSON.stringify(signedDoc)
         })
             .then((sd) => {
-                if (document.key) this.cache.invalidate(document.key)
+                if (document.key) void this.cache.invalidate(document.key)
                 return sd
             })
             .catch((error) => {
@@ -1040,7 +1036,7 @@ export class Api {
         await this.commit(documentObj, domain)
         // deleteドキュメントにはkeyが無いのでcommit側のinvalidateは効かない。
         // range記法(末尾の* / /*)は素のキーに落としてから無効化する
-        this.cache.invalidate(uri.replace(/\/?\*$/, ''))
+        void this.cache.invalidate(uri.replace(/\/?\*$/, ''))
     }
 
     // ---

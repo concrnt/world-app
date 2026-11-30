@@ -1,10 +1,11 @@
-import { Association, Message, ReactionAssociationSchema, RerouteMessageSchema, Schemas } from '@concrnt/worldlib'
-import { Document } from '@concrnt/client'
+import type { Message, ReactionAssociationSchema, RerouteMessageSchema } from '@concrnt/worldlib'
+import { Association, Schemas } from '@concrnt/worldlib'
+import type { Document } from '@concrnt/client'
 import { useClient } from '../../contexts/Client'
 import { CssVar } from '../../types/Theme'
 import { useHaptics } from '../../contexts/Haptics'
 import { startTransition } from 'react'
-import { ReactionState } from './Footer'
+import type { ReactionState } from './Footer'
 import { ButtonBase, CCImage } from '@concrnt/ui'
 import { useStack } from '../../layouts/Stack'
 import { PostView } from '../../views/Post'
@@ -107,7 +108,7 @@ export const MessageReactions = (props: Props) => {
                         return []
                     })
 
-                if (sds.length == 0) return
+                if (sds.length === 0) return
                 const doc = JSON.parse(sds[0].document) as Document<ReactionAssociationSchema>
                 const shortcode = doc.value.shortcode
 
@@ -134,7 +135,7 @@ export const MessageReactions = (props: Props) => {
                         key={imageUrl}
                         onClick={(e) => {
                             e.stopPropagation()
-                            handleReactionClick(imageUrl)
+                            void handleReactionClick(imageUrl)
                         }}
                         onLongPress={() => {
                             hapticLight()

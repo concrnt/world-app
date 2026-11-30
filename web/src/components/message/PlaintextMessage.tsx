@@ -1,5 +1,6 @@
-import { MessageProps } from './types'
-import { PlaintextMessageSchema, postPath, profilePath } from '@concrnt/worldlib'
+import type { MessageProps } from './types'
+import type { PlaintextMessageSchema } from '@concrnt/worldlib'
+import { postPath, profilePath } from '@concrnt/worldlib'
 
 import { Avatar, CssVar } from '@concrnt/ui'
 

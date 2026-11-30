@@ -19,7 +19,7 @@ export class CachedPromise<T> {
                 (value) => {
                     // 解決後はReactのuse()が同期的に読めるようstatus/valueを付ける(push()と同じ)。
                     // これが無いと、解決済みでも初めてuse()する度に一度サスペンドして描画パスがやり直しになる
-                    Object.assign(promise, { status: 'fulfilled', value })
+                    void Object.assign(promise, { status: 'fulfilled', value })
                     if (this.promise === promise) {
                         this.rejectedHost = undefined
                         this.settled = { value }
@@ -75,7 +75,7 @@ export class CachedPromise<T> {
         const promise = Promise.resolve(value)
         // Reactのuse()はstatus付きthenableを同期的に読み取れる。
         // これが無いとsnapshot差し替えで一瞬suspendしてSuspenseフォールバックがちらつく
-        Object.assign(promise, { status: 'fulfilled', value })
+        void Object.assign(promise, { status: 'fulfilled', value })
         this.promise = promise
         this.rejectedHost = undefined
         this.settled = { value }
@@ -96,7 +96,7 @@ export class CachedPromise<T> {
     reload() {
         this.promise = null
         this.rejectedHost = undefined
-        this.value()
+        void this.value()
         for (const callback of this.subscriptions) {
             callback()
         }

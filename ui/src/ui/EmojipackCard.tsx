@@ -13,7 +13,7 @@ export interface EmojipackLite {
 
 interface Props {
     pack: EmojipackLite
-    onClick?: (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => void
+    onClick?: (event: React.MouseEvent<HTMLDivElement>) => void
     action?: ReactNode
 }
 

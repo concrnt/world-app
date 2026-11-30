@@ -1,4 +1,5 @@
-import { createContext, ReactNode, useCallback, useContext, useEffect, useLayoutEffect, useMemo } from 'react'
+import type { ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo } from 'react'
 import { usePersistent } from '../hooks/usePersistent'
 import { useClient } from './Client'
 import { semantics } from '@concrnt/worldlib'
@@ -131,7 +132,7 @@ export function usePreference<K extends keyof Preference>(
         (value: Preference[K] | ((old: Preference[K]) => Preference[K])) => {
             if (typeof value === 'function') {
                 // eslint-disable-next-line react-hooks/immutability
-                preference[key] = (value as (old: Preference[K]) => Preference[K])(preference[key])
+                preference[key] = value(preference[key])
             } else {
                 preference[key] = value
             }

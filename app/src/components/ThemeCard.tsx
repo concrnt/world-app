@@ -1,9 +1,9 @@
-import { Theme } from '../types/Theme'
+import type { Theme } from '../types/Theme'
 import { ConcrntLogo, Text } from '@concrnt/ui'
 
 interface Props {
     theme: Theme
-    onClick?: (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => void
+    onClick?: (event: React.MouseEvent<HTMLDivElement>) => void
 }
 
 export const ThemeCard = (props: Props) => {

@@ -1,0 +1,78 @@
+{
+    "$schema": "./node_modules/oxlint/configuration_schema.json",
+    "plugins": ["typescript", "unicorn", "oxc", "react", "import", "promise"],
+    "options": {
+        "typeAware": true,
+        "reportUnusedDisableDirectives": "error"
+    },
+    "categories": {
+        "correctness": "error",
+        "suspicious": "error",
+        "perf": "error"
+    },
+    "ignorePatterns": ["worldlib/src/schemas/**", "worldlib/collectSchemas.ts", "src-tauri/**", "plugins/**/api-iife.js"],
+    "rules": {
+        "eqeqeq": ["error", "always", { "null": "ignore" }],
+        "typescript/consistent-type-imports": "error",
+        "typescript/no-deprecated": [
+            "error",
+            { "allow": [{ "from": "package", "name": "WebkitBoxOrient", "package": "csstype" }] }
+        ],
+        "typescript/no-misused-promises": ["error", { "checksVoidReturn": { "attributes": false } }],
+        "typescript/no-floating-promises": [
+            "error",
+            { "allowForKnownSafeCalls": [{ "from": "package", "name": "NavigateFunction", "package": "react-router" }] }
+        ],
+        "typescript/switch-exhaustiveness-check": ["error", { "considerDefaultExhaustiveForUnions": true }],
+        "no-unused-vars": [
+            "error",
+            {
+                "argsIgnorePattern": "^_",
+                "varsIgnorePattern": "^_",
+                "caughtErrors": "all",
+                "caughtErrorsIgnorePattern": "^_"
+            }
+        ],
+
+        "import/no-unassigned-import": ["error", { "allow": ["**/*.css", "**/i18n"] }],
+        "react/no-unstable-nested-components": ["error", { "allowAsProps": true }],
+
+        "react-hooks/exhaustive-deps": "warn",
+        "react/set-state-in-effect": "warn",
+
+        "import/no-named-as-default": "off",
+        "import/no-named-as-default-member": "off",
+        "no-await-in-loop": "off",
+        "no-shadow": "off",
+        "no-underscore-dangle": "off",
+        "oxc/no-map-spread": "off",
+        "promise/always-return": "off",
+        "promise/no-callback-in-promise": "off",
+        "react/capitalized-calls": "off",
+        "react/exhaustive-effect-dependencies": "off",
+        "react/iframe-missing-sandbox": "off",
+        "react/memo-dependencies": "off",
+        "react/no-array-index-key": "off",
+        "react/preserve-manual-memoization": "off",
+        "react/react-in-jsx-scope": "off",
+        "react/refs": "off",
+        "react/use-memo": "off",
+        "typescript/await-thenable": "off",
+        "typescript/consistent-return": "off",
+        "typescript/no-unnecessary-boolean-literal-compare": "off",
+        "typescript/no-unsafe-class-instance-assignment": "off",
+        "typescript/no-unsafe-type-assertion": "off",
+        "unicorn/consistent-function-scoping": "off",
+        "unicorn/no-array-reverse": "off",
+        "unicorn/no-array-sort": "off",
+        "unicorn/prefer-add-event-listener": "off",
+        "unicorn/require-module-specifiers": "off",
+        "unicorn/require-post-message-target-origin": "off"
+    },
+    "overrides": [
+        {
+            "files": ["tests/**"],
+            "rules": { "typescript/no-floating-promises": "off" }
+        }
+    ]
+}

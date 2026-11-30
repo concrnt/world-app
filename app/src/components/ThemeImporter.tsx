@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Text, TextArea, migrateTheme } from '@concrnt/ui'
-import { Theme, CssVar } from '../types/Theme'
+import type { Theme } from '../types/Theme'
+import { CssVar } from '../types/Theme'
 import { useThemeLibrary } from '../contexts/Theme'
 
 // Tolerant JSON extraction: pasted text often carries leading/trailing junk

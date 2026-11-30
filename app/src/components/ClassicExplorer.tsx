@@ -1,9 +1,10 @@
-import { CommunityTimelineSchema, Schemas, semantics } from '@concrnt/worldlib'
+import type { CommunityTimelineSchema } from '@concrnt/worldlib'
+import { Schemas, semantics } from '@concrnt/worldlib'
 import { Suspense, useDeferredValue, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useClient } from '../contexts/Client'
 import { TimelineCard } from './TimelineCard'
-import { Document, Server } from '@concrnt/client'
+import type { Document, Server } from '@concrnt/client'
 import { Avatar, Chip, CssVar, Text } from '@concrnt/ui'
 import { useResource } from '../hooks/useResource'
 

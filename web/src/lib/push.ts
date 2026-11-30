@@ -1,4 +1,5 @@
-import { Client, PUSH_VENDOR_ID, Schemas, semantics } from '@concrnt/worldlib'
+import type { Client } from '@concrnt/worldlib'
+import { PUSH_VENDOR_ID, Schemas, semantics } from '@concrnt/worldlib'
 import i18n from '../i18n'
 
 export { PUSH_VENDOR_ID }

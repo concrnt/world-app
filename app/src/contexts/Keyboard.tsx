@@ -1,5 +1,7 @@
-import { createContext, ReactNode, useContext, useEffect, useState } from 'react'
-import { addPluginListener, PluginListener } from '@tauri-apps/api/core'
+import type { ReactNode } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
+import type { PluginListener } from '@tauri-apps/api/core'
+import { addPluginListener } from '@tauri-apps/api/core'
 
 export interface KeyboardState {
     visible: boolean
@@ -34,7 +36,7 @@ export const KeyboardProvider = (props: Props) => {
         })
             .then((l) => {
                 if (unmounted) {
-                    l.unregister()
+                    void l.unregister()
                     return
                 }
                 listener = l
@@ -54,7 +56,7 @@ export const KeyboardProvider = (props: Props) => {
 
         return () => {
             unmounted = true
-            listener?.unregister()
+            void listener?.unregister()
             fallbackCleanup?.()
         }
     }, [])

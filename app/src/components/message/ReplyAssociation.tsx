@@ -1,5 +1,5 @@
-import { MessageProps } from './types'
-import { ReplyAssociationSchema } from '@concrnt/worldlib'
+import type { MessageProps } from './types'
+import type { ReplyAssociationSchema } from '@concrnt/worldlib'
 import { MessageContainer } from './main'
 
 export const ReplyAssociation = (props: MessageProps<ReplyAssociationSchema>) => {

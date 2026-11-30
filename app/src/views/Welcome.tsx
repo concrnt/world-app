@@ -5,22 +5,15 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AccountSetup } from '../views/AccountSetup'
 import { AccountImport } from '../views/AccountImport'
-import {
-    Api,
-    InMemoryKVS,
-    Document,
-    Entity,
-    InMemoryAuthProvider,
-    NotFoundError,
-    parseCCURI,
-    ServerOfflineError,
-    SignedDocument
-} from '@concrnt/client'
+import type { Document, Entity, SignedDocument } from '@concrnt/client'
+import { Api, InMemoryKVS, InMemoryAuthProvider, NotFoundError, parseCCURI, ServerOfflineError } from '@concrnt/client'
 import { Passport } from '@concrnt/ui'
-import { Client, ProfileSchema, semantics } from '@concrnt/worldlib'
+import type { ProfileSchema } from '@concrnt/worldlib'
+import { Client, semantics } from '@concrnt/worldlib'
 import { TauriAuthProvider } from '../lib/authProvider'
 import { getResourceCache } from '../lib/cache'
-import { AccountSummary, listAccounts, performAccountSwitch } from '../lib/accounts'
+import type { AccountSummary } from '../lib/accounts'
+import { listAccounts, performAccountSwitch } from '../lib/accounts'
 import { AccountListItem } from '../components/AccountListItem'
 import { useResetPreference } from '../contexts/Preference'
 import { LoadingFull } from '../components/LoadingFull'
@@ -665,7 +658,7 @@ const StoredAccounts = (props: { accounts: AccountSummary[] }) => {
                     showCCID
                     onClick={() => {
                         if (account.isActive) return
-                        performAccountSwitch(account.ccid)
+                        void performAccountSwitch(account.ccid)
                     }}
                 />
             ))}

@@ -1,5 +1,6 @@
 import { IsCCID, NotFoundError, parseCCURI, type Document } from '@concrnt/client'
-import { Client, Schemas, isStaticTimelineURI, parseWebPath, semantics } from '@concrnt/worldlib'
+import type { Client } from '@concrnt/worldlib'
+import { Schemas, isStaticTimelineURI, parseWebPath, semantics } from '@concrnt/worldlib'
 
 // 照会(Query)の入力を「何として開くか」に解決する。
 // https://concrnt.world/ の共有URL(v2のルート)はパスから直接対象を決める(ネットワーク不要)。

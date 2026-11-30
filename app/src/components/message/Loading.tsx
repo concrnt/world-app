@@ -1,5 +1,5 @@
 import { ConcrntLogo, CssVar, Text } from '@concrnt/ui'
-import { ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 interface Props {
     message: string

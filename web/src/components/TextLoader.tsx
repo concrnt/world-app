@@ -1,4 +1,5 @@
-import { ReactNode, Suspense, use } from 'react'
+import type { ReactNode } from 'react'
+import { Suspense, use } from 'react'
 import { Text } from '@concrnt/ui'
 
 interface Props {
