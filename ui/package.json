@@ -37,7 +37,7 @@
     "@types/react-syntax-highlighter": "^15.5.13",
     "@vitejs/plugin-react": "^6.3.0",
     "storybook": "^10.6.9",
-    "typescript": "~5.9.3",
+    "typescript": "~7.0.2",
     "vite": "^8.4.0"
   },
   "dependencies": {
