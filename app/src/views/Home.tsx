@@ -256,7 +256,7 @@ const HomeMain = ({
         if (selectedTabUri === '' && sortedPins.length > 0) {
             setSelectedTabUri(sortedPins[0].uri)
         }
-    }, [selectedTabUri])
+    }, [selectedTabUri, sortedPins, setSelectedTabUri])
 
     return (
         <>

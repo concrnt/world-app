@@ -27,6 +27,7 @@ export const TabLayout = (props: Props) => {
     // すぐ発火してしまうので固定の猶予にする
     const [mountedTabs, setMountedTabs] = useState<Set<string>>(() => new Set([props.selectedTab]))
     useEffect(() => {
+        // oxlint-disable-next-line react/set-state-in-effect -- 一度表示したタブをマウントしたまま保つための蓄積で、selectedTab からは導出できない
         setMountedTabs((prev) => {
             if (prev.has(props.selectedTab)) return prev
             return new Set([...prev, props.selectedTab])

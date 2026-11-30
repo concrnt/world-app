@@ -129,6 +129,7 @@ export const ApPerson = ({ person }: Props) => {
 
     useEffect(() => {
         updateFollowed()
+        // oxlint-disable-next-line react/set-state-in-effect -- 表示対象が変わったら前の人の状態を消してから取り直す
         setFollowedBy(false)
         updateFollowedBy()
         sessionRef.current++
@@ -141,6 +142,7 @@ export const ApPerson = ({ person }: Props) => {
         } else {
             setOutboxState('done')
         }
+        // oxlint-disable-next-line react-hooks/exhaustive-deps -- 表示対象が変わったときだけ初期化する(関数は毎レンダー作り直される)
     }, [person.id])
 
     // 投稿は折りたたまれるため1ページでコンテナが埋まらないことがあり、
@@ -151,6 +153,7 @@ export const ApPerson = ({ person }: Props) => {
         if (el.scrollHeight - el.clientHeight < 500) {
             void loadPosts(next, false)
         }
+        // oxlint-disable-next-line react-hooks/exhaustive-deps -- loadPosts は毎レンダー作り直されるので依存に入れない
     }, [items, next])
 
     // リモートのActorが申告するプロフィールURL。http(s)以外は開くボタン自体を出さない

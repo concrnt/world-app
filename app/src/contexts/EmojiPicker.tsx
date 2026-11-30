@@ -383,6 +383,7 @@ export const EmojiPickerProvider = (props: Props) => {
     const rows = useMemo(() => {
         return packEmojiRows(displayEmojis, COLS)
         // aspectTick はキャッシュ更新の再計算用
+        // oxlint-disable-next-line react-hooks/exhaustive-deps -- aspectTick は縦横比の計測結果が増えたときに行を組み直すためのトリガー
     }, [displayEmojis, aspectTick])
 
     // ---- Context value ----

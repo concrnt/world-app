@@ -560,6 +560,7 @@ export const ClientProvider = (props: Props): ReactNode => {
             switchError,
             dismissSwitchError
         }
+        // oxlint-disable-next-line react-hooks/exhaustive-deps -- profilesVersion / serverVersion は client の中身が変わったことを consumer に伝えるためのトリガー
     }, [
         client,
         reload,

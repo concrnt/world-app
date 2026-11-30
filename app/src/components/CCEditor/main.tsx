@@ -68,6 +68,7 @@ export const CCEditor = (props: Props) => {
             .catch(() => {
                 setSchema(undefined)
             })
+        // oxlint-disable-next-line react-hooks/exhaustive-deps -- スキーマの取得は URL が変わったときだけ(value を依存に入れると入力のたびに取り直す)
     }, [props.schemaURL])
 
     return (

@@ -582,6 +582,7 @@ const RecoveryView = (props: {
         return () => {
             clearTimeout(timer)
         }
+        // oxlint-disable-next-line react-hooks/exhaustive-deps -- 照会は domain の入力に対してだけ行う(コールバックの作り直しでは再照会しない)
     }, [domain])
 
     return (

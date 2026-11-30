@@ -49,6 +49,7 @@ export const BskyAppPasswords = (props: Props) => {
     // ドロワーが開くたびにマウントされるので、その都度最新を取る
     useEffect(() => {
         load()
+        // oxlint-disable-next-line react-hooks/exhaustive-deps -- マウント時に一度だけ取る(load は毎レンダー作り直される)
     }, [])
 
     const create = () => {

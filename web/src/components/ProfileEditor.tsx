@@ -78,7 +78,7 @@ export const ProfileEditor = (props: Props) => {
             }
         })
         void Promise.allSettled([loadProfile, loadLinks]).then(() => setLoading(false))
-    }, [client, props.targetURI])
+    }, [client, props.targetURI, props.noLoading])
 
     if (loading) {
         return <div>{t('loadingProfile')}</div>

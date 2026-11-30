@@ -95,7 +95,7 @@ export const Activitypub = () => {
         )
             .then((arr) => setInboxListed(arr.some((items) => items.includes(inboxUri))))
             .catch(() => {})
-    }, [pinnedLists, subscriptionOpen])
+    }, [pinnedLists, subscriptionOpen, inboxUri])
 
     useEffect(() => {
         client.api
@@ -216,6 +216,7 @@ export const Activitypub = () => {
             .catch((err) => {
                 console.log(err)
             })
+        // oxlint-disable-next-line react-hooks/exhaustive-deps -- マウント時に一度だけ。再実行すると設定と inbox を初期化する commit が重複する
     }, [])
 
     const repairInboxPolicy = async (): Promise<void> => {

@@ -167,6 +167,7 @@ export const ProfileView = (props: Props) => {
                 }
                 return tmp
             })
+        // oxlint-disable-next-line react-hooks/exhaustive-deps -- reload はプロフィールを取り直すためのトリガー
     }, [client, props.ccid, props.profileName, props.hint, reload])
 
     return (

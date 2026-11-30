@@ -41,6 +41,7 @@ export const ListsView = () => {
             console.log('Fetched lists:', lists)
         })
         return p
+        // oxlint-disable-next-line react-hooks/exhaustive-deps -- updater はリストを取り直すためのトリガー
     }, [client, updater])
 
     return (

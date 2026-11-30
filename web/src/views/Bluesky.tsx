@@ -122,6 +122,7 @@ export const Bluesky = () => {
 
     useEffect(() => {
         updateInfo()
+        // oxlint-disable-next-line react-hooks/exhaustive-deps -- マウント時に一度だけ取る(updateInfo は毎レンダー作り直される)
     }, [])
 
     const active = info?.entity?.status === 'active'
@@ -184,6 +185,7 @@ export const Bluesky = () => {
                     void client.api.commit(document)
                 }
             })
+        // oxlint-disable-next-line react-hooks/exhaustive-deps -- 有効になったときに一度だけ。再実行すると初期化の commit が重複する
     }, [active])
 
     const repairInboxPolicy = async (): Promise<void> => {

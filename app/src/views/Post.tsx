@@ -161,6 +161,7 @@ export const PostView = (props: Props) => {
     )
 
     useEffect(() => {
+        // oxlint-disable-next-line react/set-state-in-effect -- fetchAssociations の setState はすべて await の後で、effect 内で同期には走らない
         void fetchAssociations(tab)
     }, [tab, fetchAssociations])
 

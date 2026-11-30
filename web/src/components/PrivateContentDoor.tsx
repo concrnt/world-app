@@ -22,6 +22,7 @@ export const PrivateContentDoor = (props: Props) => {
     const [working, setWorking] = useState(false)
 
     useEffect(() => {
+        // oxlint-disable-next-line react/set-state-in-effect -- 対象が変わって取り直す間はローディング表示に戻す
         setLoading(true)
         void client
             .getOwnReadAccessRequest(props.targetUri)

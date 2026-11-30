@@ -56,7 +56,7 @@ export const WelcomeView = () => {
     const authProvider = useMemo(() => {
         if (!masterKey && !subKey) return null
         return new InMemoryAuthProvider(masterKey, subKey)
-    }, [updater, masterKey, subKey])
+    }, [masterKey, subKey])
 
     const existingCCID = useMemo(() => {
         return authProvider?.getCCID()
@@ -128,7 +128,7 @@ export const WelcomeView = () => {
         load().catch((e) => {
             console.error('Unexpected error while preparing account view', e)
         })
-    }, [updater, resolver, existingCCID, authProvider])
+    }, [updater, resolver, existingCCID, authProvider, masterKey, subKey])
 
     const reload = () => {
         setUpdater((prev) => prev + 1)
@@ -318,6 +318,7 @@ const RecoveryView = (props: {
         return () => {
             clearTimeout(timer)
         }
+        // oxlint-disable-next-line react-hooks/exhaustive-deps -- 照会は domain の入力に対してだけ行う(コールバックの作り直しでは再照会しない)
     }, [domain])
 
     return (

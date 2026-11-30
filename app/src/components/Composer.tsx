@@ -105,6 +105,7 @@ export const Composer = (props: Props) => {
 
     // 投稿先リストが切り替わったときにデフォルトプロフィールを追従させる
     useEffect(() => {
+        // oxlint-disable-next-line react/set-state-in-effect -- ユーザーが選び直せる state なので派生値にできず、既定値の変更にだけ追従させる
         setSelectedProfile(props.initialProfile ?? client?.currentProfile ?? 'main')
     }, [props.initialProfile, client?.currentProfile])
 
@@ -139,6 +140,7 @@ export const Composer = (props: Props) => {
     } | null>(null)
 
     useEffect(() => {
+        // oxlint-disable-next-line react/set-state-in-effect -- エディタを閉じたあと(index が -1)に編集中のファイルを片付ける
         if (mediaEditorFile !== null && mediaEditorIndex === -1) setMediaEditorFile(null)
     }, [mediaEditorFile, mediaEditorIndex])
 

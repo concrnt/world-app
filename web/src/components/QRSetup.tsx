@@ -207,6 +207,7 @@ export const QRSetup = () => {
         return () => {
             receiver.dispose()
         }
+        // oxlint-disable-next-line react-hooks/exhaustive-deps -- 受信セッションは signalURL ごとに 1 つ。依存を増やすとログイン途中で張り直される
     }, [signalURL])
 
     return (
