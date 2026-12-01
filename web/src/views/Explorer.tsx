@@ -71,14 +71,21 @@ export const ExplorerView = () => {
                             : undefined
                     }
                     right={
-                        <Button
-                            variant="text"
+                        <div
+                            style={{
+                                width: '100%',
+                                height: '100%',
+                                display: 'flex',
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                                cursor: 'pointer'
+                            }}
                             onClick={() => {
                                 setCreatorOpen(true)
                             }}
                         >
-                            <MdAdd size={22} />
-                        </Button>
+                            <MdAdd size={24} />
+                        </div>
                     }
                 >
                     {classicMode ? 'Explorer (Classic)' : 'Explorer'}
