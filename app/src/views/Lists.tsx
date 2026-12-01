@@ -3,7 +3,7 @@ import { Reorder, useDragControls, motion } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 import { ErrorBoundary } from 'react-error-boundary'
 import { Header } from '../ui/Header'
-import { View, Text, IconButton, Button, Checkbox, TextField, CCImage } from '@concrnt/ui'
+import { View, Text, IconButton, Button, Checkbox, TextField, CCImage, Skeleton } from '@concrnt/ui'
 import { useClient } from '../contexts/Client'
 import type { List as ListType, ListSchema } from '@concrnt/worldlib'
 import { Schemas, semantics, type Timeline } from '@concrnt/worldlib'
@@ -56,7 +56,40 @@ export const ListsView = () => {
                         overflowY: 'auto'
                     }}
                 >
-                    <Suspense fallback={<Text>Loading...</Text>}>
+                    <Suspense
+                        fallback={
+                            // <Lists>のReorder.Group / ListRowと同じ余白・枠・行の高さで組み、置き換わったときにレイアウトシフトが起きないようにする
+                            <div
+                                style={{
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    gap: CssVar.space(2),
+                                    padding: CssVar.space(2),
+                                    boxSizing: 'border-box',
+                                    width: '100%'
+                                }}
+                            >
+                                {['7rem', '5rem', '9rem', '6rem'].map((width) => (
+                                    <div
+                                        key={width}
+                                        style={{
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            gap: CssVar.space(2),
+                                            padding: CssVar.space(2),
+                                            border: `1px solid ${CssVar.divider}`,
+                                            borderRadius: CssVar.round(1)
+                                        }}
+                                    >
+                                        <div style={{ display: 'flex', alignItems: 'center', height: '32px' }}>
+                                            <Skeleton width={width} height="1rem" />
+                                        </div>
+                                        <Skeleton width="5rem" height="24px" style={{ borderRadius: '16px' }} />
+                                    </div>
+                                ))}
+                            </div>
+                        }
+                    >
                         <Lists
                             listsPromise={listsPromise}
                             onOpenSettings={(uri, onEntriesChanged) => {
@@ -346,13 +379,7 @@ const ListRow = ({ list, pinned, onTogglePin, onPersist, onOpenSettings }: ListR
                         </div>
                     )}
                 >
-                    <Suspense
-                        fallback={
-                            <Text variant="caption" style={{ margin: 0 }}>
-                                Loading...
-                            </Text>
-                        }
-                    >
+                    <Suspense fallback={<Skeleton width="5rem" height="24px" style={{ borderRadius: '16px' }} />}>
                         <ListCommunities
                             list={list}
                             emptyLabel={t('noCommunities')}
@@ -407,7 +434,7 @@ const CommunityChip = (props: { href: string; unavailableLabel: string }) => {
     const timelinePromise = useMemo(() => client.getTimeline(props.href), [client, props.href])
 
     return (
-        <Suspense fallback={null}>
+        <Suspense fallback={<Skeleton width="5rem" height="24px" style={{ borderRadius: '16px' }} />}>
             <CommunityChipInner
                 href={props.href}
                 unavailableLabel={props.unavailableLabel}
