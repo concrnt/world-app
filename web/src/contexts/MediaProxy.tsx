@@ -1,6 +1,8 @@
 import { renderUriTemplate } from '@concrnt/client'
-import { CCImageProps, CCImageProvider } from '@concrnt/ui'
-import { createContext, ReactNode, useCallback, useContext } from 'react'
+import type { CCImageProps } from '@concrnt/ui'
+import { CCImageProvider } from '@concrnt/ui'
+import type { ReactNode } from 'react'
+import { createContext, useCallback, useContext, useMemo } from 'react'
 import { useClient } from './Client'
 
 export interface GetImageURLOptions {
@@ -64,8 +66,10 @@ export const MediaProxyProvider = (props: Props): ReactNode => {
         [client]
     )
 
+    const value = useMemo(() => ({ getImageURL }), [getImageURL])
+
     return (
-        <MediaProxyContext.Provider value={{ getImageURL }}>
+        <MediaProxyContext.Provider value={value}>
             <CCImageProvider component={ProxiedImage}>{props.children}</CCImageProvider>
         </MediaProxyContext.Provider>
     )

@@ -41,16 +41,14 @@ export const UserPicker = (props: Props) => {
 
     return (
         <div
-            style={
-                {
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    gap: '8px',
-                    position: 'relative',
-                    alignItems: 'center',
-                    anchorName: dropdownAnchor
-                } as React.CSSProperties
-            }
+            style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: '8px',
+                position: 'relative',
+                alignItems: 'center',
+                anchorName: dropdownAnchor
+            }}
         >
             {props.selected.map((sel) => {
                 return (

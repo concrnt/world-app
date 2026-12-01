@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { useClient } from '../../contexts/Client'
 import { useStack } from '../../layouts/Stack'
-import { MessageProps } from './types'
-import { MarkdownMessageSchema } from '@concrnt/worldlib'
+import type { MessageProps } from './types'
+import type { MarkdownMessageSchema } from '@concrnt/worldlib'
 
 import { ProfileView } from '../../views/Profile'
 import { PostView } from '../../views/Post'
@@ -88,7 +88,7 @@ export const OnelineMessage = (props: MessageProps<MarkdownMessageSchema>) => {
                         description={t('components.messageActions.confirmDeleteDescription', { keyPrefix: '' })}
                         confirmText={t('components.messageActions.delete', { keyPrefix: '' })}
                         onConfirm={() => {
-                            client.api.delete(message.uri).then(() => hapticSuccess())
+                            void client.api.delete(message.uri).then(() => hapticSuccess())
                         }}
                     />
                 </>

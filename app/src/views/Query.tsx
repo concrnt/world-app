@@ -68,10 +68,10 @@ export const QueryView = (props: Props) => {
 
     useEffect(() => {
         // 照会中表示のsetStateが走るだけで、マウント時に一度きりなので連鎖レンダーにはならない
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        if (props.autoSubmit && props.initialQuery) submit(props.initialQuery)
+        // oxlint-disable-next-line react/set-state-in-effect
+        if (props.autoSubmit && props.initialQuery) void submit(props.initialQuery)
         // マウント時に一度だけ
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // oxlint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
     return (
@@ -89,7 +89,7 @@ export const QueryView = (props: Props) => {
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     onKeyDown={(e) => {
-                        if (e.key === 'Enter' && !e.nativeEvent.isComposing) submit(query)
+                        if (e.key === 'Enter' && !e.nativeEvent.isComposing) void submit(query)
                     }}
                     placeholder="cckv:// / CCID / https://concrnt.world/..."
                 />

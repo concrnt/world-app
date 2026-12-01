@@ -6,7 +6,7 @@ import { Button, CssVar, Text } from '@concrnt/ui'
 import Form from '@rjsf/core'
 import validator from '@rjsf/validator-ajv8'
 import { TextWidget } from './TextWidget'
-import { WidgetProps } from '@rjsf/utils'
+import type { WidgetProps } from '@rjsf/utils'
 import { TextareaWidget } from './TextAreaWidget'
 import { SelectWidget } from './SelectWidget'
 import { CheckboxWidget } from './CheckboxWidget'
@@ -68,6 +68,7 @@ export const CCEditor = (props: Props) => {
             .catch(() => {
                 setSchema(undefined)
             })
+        // oxlint-disable-next-line react-hooks/exhaustive-deps -- スキーマの取得は URL が変わったときだけ(value を依存に入れると入力のたびに取り直す)
     }, [props.schemaURL])
 
     return (

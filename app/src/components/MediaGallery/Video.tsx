@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { IconButton } from '@concrnt/ui'
-import { Media } from './main'
+import type { Media } from './main'
 import { HlsVideo } from '../HlsVideo'
 import { MdFullscreen, MdPlayCircle } from 'react-icons/md'
 

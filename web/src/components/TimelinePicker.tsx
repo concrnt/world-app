@@ -76,16 +76,14 @@ export const TimelinePicker = (props: Props) => {
 
     return (
         <div
-            style={
-                {
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    gap: '8px',
-                    position: 'relative',
-                    alignItems: 'center',
-                    anchorName: dropdownAnchor
-                } as React.CSSProperties
-            }
+            style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: '8px',
+                position: 'relative',
+                alignItems: 'center',
+                anchorName: dropdownAnchor
+            }}
         >
             {/* 投稿元を持たない用途(招待のタイムライン選択など)では自分のチップを出さない */}
             {props.setSelectedProfile && (
@@ -118,13 +116,11 @@ export const TimelinePicker = (props: Props) => {
                             }}
                         />
                     }
-                    style={
-                        {
-                            textDecoration: props.postHome === false ? 'line-through' : 'none',
-                            opacity: props.postHome === false ? 0.5 : 1,
-                            anchorName: profileAnchor
-                        } as React.CSSProperties
-                    }
+                    style={{
+                        textDecoration: props.postHome === false ? 'line-through' : 'none',
+                        opacity: props.postHome === false ? 0.5 : 1,
+                        anchorName: profileAnchor
+                    }}
                 >
                     {profileUsername}
                 </Chip>

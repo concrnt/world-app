@@ -1,4 +1,3 @@
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const WS = typeof window === 'undefined' ? require('ws') : window.WebSocket
 
 export interface SignalLoginInitRequest {
@@ -47,7 +46,7 @@ export class SignalLoginReceiver {
     ckid: string | null = null
 
     ws: WebSocket | null = null
-    ticker: NodeJS.Timeout | null = null
+    ticker: ReturnType<typeof setInterval> | null = null
 
     constructor(
         channelURL: string,

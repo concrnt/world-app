@@ -1,4 +1,4 @@
-import { Server } from './api'
+import type { Server } from './api'
 import { parse } from 'uri-template'
 
 // 到達できなかったURLをurlフィールドで持つ(RenderError等がホストを取り出してそのドメインの復帰を購読する)

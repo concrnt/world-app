@@ -1,10 +1,9 @@
 import { Composer } from '../components/Composer'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Message } from '@concrnt/worldlib'
+import type { Message } from '@concrnt/worldlib'
 import { AnimatePresence, motion } from 'motion/react'
 import { Button, Divider, useTheme, useOverlayStack } from '@concrnt/ui'
-import { useClient } from './Client'
 import { CssVar } from '../types/Theme'
 import { useIsMobile } from '../hooks/useIsMobile'
 import { useKeyboard } from './Keyboard'
@@ -26,7 +25,6 @@ const ComposerContext = createContext<ComposerContextState>({
 })
 
 export const ComposerProvider = (props: Props) => {
-    const { client } = useClient()
     const isMobile = useIsMobile()
 
     const [showComposer, setShowComposer] = useState(false)
@@ -46,7 +44,7 @@ export const ComposerProvider = (props: Props) => {
             setProfile(profile)
             setShowComposer(true)
         },
-        [client]
+        []
     )
 
     const close = useCallback(() => {

@@ -1,6 +1,6 @@
 import { useStack } from '../../layouts/Stack'
-import { MessageProps } from './types'
-import { ReplyMessageSchema } from '@concrnt/worldlib'
+import type { MessageProps } from './types'
+import type { ReplyMessageSchema } from '@concrnt/worldlib'
 
 import { ProfileView } from '../../views/Profile'
 import { PostView } from '../../views/Post'

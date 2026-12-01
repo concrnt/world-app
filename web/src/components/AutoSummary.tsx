@@ -1,4 +1,5 @@
-import { ReactNode, useMemo } from 'react'
+import type { ReactNode } from 'react'
+import { useMemo } from 'react'
 import type { Summary } from '../contexts/UrlSummary'
 import { useRenderedBody } from '../contexts/RenderedBody'
 import { UrlSummaryCard } from './UrlSummaryCard'

@@ -1,4 +1,5 @@
-import { Message, RerouteMessageSchema, Schemas } from '@concrnt/worldlib'
+import type { Message, RerouteMessageSchema } from '@concrnt/worldlib'
+import { Schemas } from '@concrnt/worldlib'
 import { TimelineTag } from '../TimelineTag'
 import { useStack } from '../../layouts/Stack'
 import { TimelineView } from '../../views/Timeline'

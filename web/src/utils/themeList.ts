@@ -1,12 +1,13 @@
 import { CDID, type Document } from '@concrnt/client'
-import { Client, type ListSchema, Schemas, semantics } from '@concrnt/worldlib'
+import type { Client } from '@concrnt/worldlib'
+import { type ListSchema, Schemas, semantics } from '@concrnt/worldlib'
 import type { Theme } from '../types/Theme'
 
 export const THEME_SCHEMA = 'https://schema.concrnt.world/s/theme.json'
 
 export const themeDocumentUri = (client: Client, title: string) => {
     const hash = CDID.newFromStringX(title)
-    return `${semantics.themes(client.ccid)}/${hash}`
+    return `${semantics.themes(client.ccid)}/${hash.toString()}`
 }
 
 export const ensureThemeList = async (client: Client): Promise<void> => {

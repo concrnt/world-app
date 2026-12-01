@@ -154,7 +154,7 @@ const Search = ({ query }: { query: string }): ReactNode => {
                     params.append('q', query)
                     const url = `https://www.google.com/search?${params.toString()}`
                     // 第2引数なし = システム既定ブラウザ(inAppBrowserではない)
-                    openUrl(url)
+                    void openUrl(url)
                 }}
                 style={{
                     flexShrink: 0,

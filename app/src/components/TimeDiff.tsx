@@ -1,4 +1,4 @@
-import { ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { humanReadableTimeDiff } from '../utils/humanReadableTimeDiff'
 import { useTicker } from '../contexts/Ticer'
 import { Text } from '@concrnt/ui'

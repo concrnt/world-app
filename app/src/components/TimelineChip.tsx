@@ -3,7 +3,8 @@ import { Suspense, use, useMemo, type CSSProperties } from 'react'
 import { MdTag } from 'react-icons/md'
 
 import { Chip } from '@concrnt/ui'
-import { semantics, Timeline } from '@concrnt/worldlib'
+import type { Timeline } from '@concrnt/worldlib'
+import { semantics } from '@concrnt/worldlib'
 
 import { useClient } from '../contexts/Client'
 import { useStack } from '../layouts/Stack'

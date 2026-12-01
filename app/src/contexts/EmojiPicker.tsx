@@ -208,7 +208,7 @@ export const EmojiPickerProvider = (props: Props) => {
     useEffect(() => {
         let unmounted = false
 
-        Promise.all(emojiPackageURLs.map((url) => loadEmojiPackage(url))).then((packages) => {
+        void Promise.all(emojiPackageURLs.map((url) => loadEmojiPackage(url))).then((packages) => {
             if (unmounted) return
             setEmojiPackages(packages.filter((pkg): pkg is EmojiPackage => pkg !== null))
         })
@@ -383,6 +383,7 @@ export const EmojiPickerProvider = (props: Props) => {
     const rows = useMemo(() => {
         return packEmojiRows(displayEmojis, COLS)
         // aspectTick はキャッシュ更新の再計算用
+        // oxlint-disable-next-line react-hooks/exhaustive-deps -- aspectTick は縦横比の計測結果が増えたときに行を組み直すためのトリガー
     }, [displayEmojis, aspectTick])
 
     // ---- Context value ----
@@ -689,24 +690,22 @@ export const EmojiPickerProvider = (props: Props) => {
                                 <button
                                     key={emoji.imageURL}
                                     onMouseDown={() => selectEmoji(emoji)}
-                                    style={
-                                        {
-                                            display: 'flex',
-                                            justifyContent: 'center',
-                                            alignItems: 'center',
-                                            border: 'none',
-                                            background: 'transparent',
-                                            borderRadius: CssVar.round(0.5),
-                                            cursor: 'pointer',
-                                            width: '48px',
-                                            height: '48px',
-                                            padding: 0,
-                                            flexShrink: 0,
-                                            WebkitTapHighlightColor: 'transparent',
-                                            contentVisibility: 'auto',
-                                            containIntrinsicSize: '48px 48px'
-                                        } as React.CSSProperties
-                                    }
+                                    style={{
+                                        display: 'flex',
+                                        justifyContent: 'center',
+                                        alignItems: 'center',
+                                        border: 'none',
+                                        background: 'transparent',
+                                        borderRadius: CssVar.round(0.5),
+                                        cursor: 'pointer',
+                                        width: '48px',
+                                        height: '48px',
+                                        padding: 0,
+                                        flexShrink: 0,
+                                        WebkitTapHighlightColor: 'transparent',
+                                        contentVisibility: 'auto',
+                                        containIntrinsicSize: '48px 48px'
+                                    }}
                                 >
                                     <CCImage
                                         src={emoji.imageURL}
@@ -843,14 +842,12 @@ export const EmojiPickerProvider = (props: Props) => {
                                 rows.map((row, rowIndex) => (
                                     <div
                                         key={rowIndex}
-                                        style={
-                                            {
-                                                display: 'grid',
-                                                gridTemplateColumns: `repeat(${COLS}, 1fr)`,
-                                                contentVisibility: 'auto',
-                                                containIntrinsicHeight: '44px'
-                                            } as React.CSSProperties
-                                        }
+                                        style={{
+                                            display: 'grid',
+                                            gridTemplateColumns: `repeat(${COLS}, 1fr)`,
+                                            contentVisibility: 'auto',
+                                            containIntrinsicHeight: '44px'
+                                        }}
                                     >
                                         {row.map(({ emoji, span }) => (
                                             <button
@@ -939,7 +936,7 @@ const TabButton = (props: { selected?: boolean; onClick?: () => void; children: 
                 position: 'relative',
                 minWidth: '36px',
                 minHeight: '36px',
-                padding: `${CssVar.space(1)}`,
+                padding: CssVar.space(1),
                 border: 'none',
                 background: props.selected ? `rgb(from ${CssVar.contentText} r g b / 0.12)` : 'transparent',
                 borderRadius: CssVar.round(0.5),

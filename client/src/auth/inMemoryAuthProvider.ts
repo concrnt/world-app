@@ -1,4 +1,4 @@
-import { AuthProvider } from './interface'
+import type { AuthProvider } from './interface'
 import { ComputeCCID, LoadKey, Sign, LoadSubKey } from '../crypto'
 
 export class InMemoryAuthProvider implements AuthProvider {

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Document } from '@concrnt/client'
+import type { Document } from '@concrnt/client'
 import { Button, CopyButton, HorizontalLayout, Text, TextField } from '@concrnt/ui'
 import { useClient } from '../contexts/Client'
 import { CssVar } from '../types/Theme'
@@ -43,7 +43,7 @@ export const AliasSetupModalContent = (props: Props) => {
         try {
             await client.api.commit(document, undefined, { useMasterkey: true })
             setDone(true)
-            reload()
+            void reload()
         } catch (err) {
             const message = err instanceof Error ? err.message : String(err)
             if (message.includes('alias ownership verification failed')) {

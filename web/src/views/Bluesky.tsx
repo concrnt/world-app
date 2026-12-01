@@ -122,6 +122,7 @@ export const Bluesky = () => {
 
     useEffect(() => {
         updateInfo()
+        // oxlint-disable-next-line react-hooks/exhaustive-deps -- マウント時に一度だけ取る(updateInfo は毎レンダー作り直される)
     }, [])
 
     const active = info?.entity?.status === 'active'
@@ -181,9 +182,10 @@ export const Bluesky = () => {
                         }
                     }
 
-                    client.api.commit(document)
+                    void client.api.commit(document)
                 }
             })
+        // oxlint-disable-next-line react-hooks/exhaustive-deps -- 有効になったときに一度だけ。再実行すると初期化の commit が重複する
     }, [active])
 
     const repairInboxPolicy = async (): Promise<void> => {
@@ -616,7 +618,7 @@ const RecordRow = ({ name, value }: { name: string; value: string }) => {
             </div>
             <IconButton
                 onClick={() => {
-                    navigator.clipboard.writeText(value)
+                    void navigator.clipboard.writeText(value)
                 }}
             >
                 <MdContentCopy size={20} />

@@ -1,6 +1,7 @@
 import { useClient } from '../contexts/Client'
 import { Avatar, CssVar, IconButton, ListItem, Modal, Select, Text } from '@concrnt/ui'
-import { ReactNode, useState } from 'react'
+import type { ReactNode } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Drawer } from '../ui/Drawer'
 import { ProfileEditor } from './ProfileEditor'
@@ -11,7 +12,8 @@ import { ProfileName } from './ProfileName'
 import { AccountListItem } from './AccountListItem'
 import { AddAccountDrawer } from './AddAccountDrawer'
 import { ResetSessionModalContent } from './ResetSessionButton'
-import { AccountSummary, listAccounts, performAccountSwitch } from '../lib/accounts'
+import type { AccountSummary } from '../lib/accounts'
+import { listAccounts, performAccountSwitch } from '../lib/accounts'
 
 export const SwitchAccountButton = (): ReactNode => {
     const { t } = useTranslation('', { keyPrefix: 'components.switchAccountButton' })
@@ -34,7 +36,7 @@ export const SwitchAccountButton = (): ReactNode => {
                     setAccounts(null)
                     return
                 }
-                performAccountSwitch(account.ccid)
+                void performAccountSwitch(account.ccid)
             }}
             onDelete={() => {
                 setResetTarget(account.ccid)
@@ -70,7 +72,7 @@ export const SwitchAccountButton = (): ReactNode => {
                     }
                     onClick={() => {
                         console.log('Switching account to', key)
-                        reload(key)
+                        void reload(key)
                         setMenuOpen(false)
                     }}
                 >
@@ -106,7 +108,7 @@ export const SwitchAccountButton = (): ReactNode => {
                 key={'$switchAccount'}
                 icon={<MdManageAccounts size={24} />}
                 onClick={() => {
-                    listAccounts()
+                    void listAccounts()
                         .catch(() => [])
                         .then((accountList) => {
                             setAccounts(accountList)

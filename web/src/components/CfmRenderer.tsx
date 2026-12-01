@@ -37,7 +37,7 @@ const ThemeCodeBlock = ({ body, lang }: { body: string; lang: string }): ReactNo
                     <IconButton
                         onClick={(e) => {
                             e.stopPropagation()
-                            importTheme(theme)
+                            void importTheme(theme)
                         }}
                         style={{ color: theme.content.text }}
                     >
@@ -104,7 +104,7 @@ const EmojiPackBlock = ({ url }: { url: string }): ReactNode => {
                     disabled={added}
                     onClick={(e) => {
                         e.stopPropagation()
-                        picker.addEmojiPackage(url)
+                        void picker.addEmojiPackage(url)
                     }}
                     style={{ color: CssVar.contentText, opacity: added ? 0.4 : 1 }}
                 >
@@ -288,7 +288,7 @@ const RenderAst = ({ ast, emojis, imageNodes, oneline }: RenderAstProps): ReactN
                             }}
                             onClick={(e) => {
                                 e.stopPropagation()
-                                navigator.clipboard.writeText(ast.body)
+                                void navigator.clipboard.writeText(ast.body)
                             }}
                         />
                     </>

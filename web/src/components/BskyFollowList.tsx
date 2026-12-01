@@ -1,12 +1,15 @@
 import { Suspense, use, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Avatar, Button, Tab, Tabs, Text } from '@concrnt/ui'
-import { NotFoundError, Document } from '@concrnt/client'
-import { Schemas, AtprotoFollowSchema } from '@concrnt/worldlib'
+import type { Document } from '@concrnt/client'
+import { NotFoundError } from '@concrnt/client'
+import type { AtprotoFollowSchema } from '@concrnt/worldlib'
+import { Schemas } from '@concrnt/worldlib'
 import { useClient } from '../contexts/Client'
 import { useMediaProxy } from '../contexts/MediaProxy'
 import { CssVar } from '../types/Theme'
-import { BskyProfile, followKey } from '../utils/bluesky'
+import type { BskyProfile } from '../utils/bluesky'
+import { followKey } from '../utils/bluesky'
 import { useNavigate } from 'react-router-dom'
 
 // atprotoブリッジのfollowing/followers APIはcc-requester認証で自分のentityを引く自分専用APIのため、

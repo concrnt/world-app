@@ -91,7 +91,7 @@ export const ThemeSettingsView = () => {
                                         <IconButton
                                             onClick={(e) => {
                                                 e.stopPropagation()
-                                                navigator.clipboard?.writeText(JSON.stringify(theme))
+                                                void navigator.clipboard?.writeText(JSON.stringify(theme))
                                             }}
                                         >
                                             <MdContentCopy size={18} />

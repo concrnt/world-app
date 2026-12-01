@@ -28,8 +28,9 @@ import { MdHome } from 'react-icons/md'
 import { MdExplore } from 'react-icons/md'
 import { MdNotifications } from 'react-icons/md'
 import { MdContacts } from 'react-icons/md'
-import { StackLayout, StackLayoutRef } from '../layouts/Stack'
-import { ScrollViewHandle } from '../types/ScrollView'
+import type { StackLayoutRef } from '../layouts/Stack'
+import { StackLayout } from '../layouts/Stack'
+import type { ScrollViewHandle } from '../types/ScrollView'
 import { CssVar } from '../types/Theme'
 import { Badge, useTheme } from '@concrnt/ui'
 import { useNotificationCounter } from '../hooks/useNotificationCounter'
@@ -49,7 +50,7 @@ export const MainView = () => {
     const unreadCount = useNotificationCounter(client)
     useEffect(() => {
         if (!client) return
-        setAppBadge(unreadCount)
+        void setAppBadge(unreadCount)
     }, [client, unreadCount])
 
     // ゲストのホーム以外のタブは案内のビューにする。TabLayoutは裏のタブも先読みでマウントするので本来の中身は置かない

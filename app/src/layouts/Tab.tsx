@@ -1,4 +1,5 @@
-import { CSSProperties, ReactNode, useEffect, useId, useState } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Tabs, Tab } from '@concrnt/ui'
 import { ActivityProvider } from '../contexts/Activity'
 
@@ -26,6 +27,7 @@ export const TabLayout = (props: Props) => {
     // すぐ発火してしまうので固定の猶予にする
     const [mountedTabs, setMountedTabs] = useState<Set<string>>(() => new Set([props.selectedTab]))
     useEffect(() => {
+        // oxlint-disable-next-line react/set-state-in-effect -- 一度表示したタブをマウントしたまま保つための蓄積で、selectedTab からは導出できない
         setMountedTabs((prev) => {
             if (prev.has(props.selectedTab)) return prev
             return new Set([...prev, props.selectedTab])
@@ -34,7 +36,7 @@ export const TabLayout = (props: Props) => {
     useEffect(() => {
         const timer = setTimeout(() => setMountedTabs(new Set(Object.keys(props.tabs))), 2000)
         return () => clearTimeout(timer)
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // oxlint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
     return (

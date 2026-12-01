@@ -1,4 +1,4 @@
-import { Client, Timeline } from '@concrnt/worldlib'
+import type { Client, Timeline } from '@concrnt/worldlib'
 import { fetchSearch } from '../components/SearchExplorer'
 
 // 投稿先候補(TimelinePicker)の検索プロバイダー。

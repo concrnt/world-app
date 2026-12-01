@@ -204,7 +204,7 @@ const SubkeyRow = (props: { entry: SubkeyEntry; current: boolean; canSignMaster:
                 onClick={() => {
                     const subkey = loadStoredSubkey()
                     if (subkey) {
-                        navigator.clipboard.writeText(subkey)
+                        void navigator.clipboard.writeText(subkey)
                         setCopied(true)
                         setTimeout(() => setCopied(false), 2000)
                     }
@@ -302,7 +302,7 @@ const SubkeyRow = (props: { entry: SubkeyEntry; current: boolean; canSignMaster:
                     <IconButton
                         title={t('menu')}
                         onClick={() => setMenuOpen(true)}
-                        style={{ flexShrink: 0, anchorName: menuAnchor } as React.CSSProperties}
+                        style={{ flexShrink: 0, anchorName: menuAnchor }}
                     >
                         <MdMoreHoriz size={20} />
                     </IconButton>
@@ -365,7 +365,7 @@ const NewSubkeyModalContent = (props: { client: Client; onClose: () => void; onC
             receiver.dispose()
         }
         // 接続はチャンネルごとに1回。完了したら切る
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // oxlint-disable-next-line react-hooks/exhaustive-deps
     }, [signalURL, done])
 
     const register = async () => {

@@ -1,5 +1,6 @@
 import { Button, CssVar, Divider, Tab, Tabs, Text } from '@concrnt/ui'
-import { ApObject, apNoteKey, getApBridgeInfo } from '../utils/activitypub'
+import type { ApObject } from '../utils/activitypub'
+import { apNoteKey, getApBridgeInfo } from '../utils/activitypub'
 import { ActivitypubNote } from '../components/message/ActivitypubNote'
 import { Suspense, useEffect, useState } from 'react'
 import { MessageSkeleton } from '../components/message/MessageSkeleton'

@@ -3,11 +3,11 @@ import { ExternalLink } from '../components/ExternalLink'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useResetPreference } from '../contexts/Preference'
+import type { Document } from '@concrnt/client'
 import {
     Api,
     ComputeCCID,
     ComputeCKID,
-    Document,
     GenerateIdentity,
     InMemoryAuthProvider,
     InMemoryKVS,
@@ -77,6 +77,7 @@ const storeWebSession = (domain: string, ccid: string, masterKey: string, mnemon
 }
 
 export const AccountSetup = (props: Props) => {
+    const [cdate] = useState(() => new Date().toLocaleDateString())
     const { t } = useTranslation('', { keyPrefix: 'views.accountSetup' })
     const reload = useReloadClient()
     const reset = useResetPreference()
@@ -227,7 +228,7 @@ export const AccountSetup = (props: Props) => {
                                 name={'...'}
                                 avatar={''}
                                 host={domain || 'TBD'}
-                                cdate={new Date().toLocaleDateString()}
+                                cdate={cdate}
                             />
                         </Tilt>
                     </div>

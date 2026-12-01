@@ -12,27 +12,28 @@ import {
     useMemo
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ScrollViewProps } from '../types/ScrollView'
+import type { ScrollViewProps } from '../types/ScrollView'
 import { useClient } from '../contexts/Client'
 import { usePreference } from '../contexts/Preference'
 import { useDomainStatus } from '../hooks/useDomainStatus'
-import { QueryTimelineReader } from '@concrnt/client'
-import {
+import type { QueryTimelineReader } from '@concrnt/client'
+import type {
     Client,
     Message,
-    Schemas,
     ReactionAssociationSchema,
     LikeAssociationSchema,
     FollowAckSchema,
     AtprotoFollowNotifySchema,
     ReadAccessRequestAssociationSchema
 } from '@concrnt/worldlib'
+import { Schemas } from '@concrnt/worldlib'
 import { MessageContainer, MessageSnapshotContext } from './message'
-import { NotificationSnapshot } from '../lib/timelineSnapshot'
+import type { NotificationSnapshot } from '../lib/timelineSnapshot'
 import { QueryTimelineContext } from './QueryTimeline'
 import { CCImage, Avatar, Button, CssVar, Divider, Skeleton, Text } from '@concrnt/ui'
 import { CfmRenderer } from './CfmRenderer'
-import { BskyProfile, resolveBskyActor } from '../utils/bluesky'
+import type { BskyProfile } from '../utils/bluesky'
+import { resolveBskyActor } from '../utils/bluesky'
 import { MessageSkeleton } from './message/MessageSkeleton'
 import { Loading } from './message/Loading'
 import { RenderError } from './message/RenderError'
@@ -1089,8 +1090,10 @@ const NormalNotification = (props: { href: string; source?: string }) => {
         [client]
     )
 
+    const queryTimeline = useMemo(() => ({ update: refreshMessageCache }), [refreshMessageCache])
+
     return (
-        <QueryTimelineContext.Provider value={{ update: refreshMessageCache }}>
+        <QueryTimelineContext.Provider value={queryTimeline}>
             <Suspense fallback={<MessageSkeleton />}>
                 <MessageContainer uri={props.href} source={props.source} />
             </Suspense>

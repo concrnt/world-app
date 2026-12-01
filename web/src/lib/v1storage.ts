@@ -131,7 +131,7 @@ export const migrateV1Storage = (): void => {
 
         // v1固有キーと、v1スキーマが混入すると実害のある共有キーを削除。
         // preferenceはv1形のままだとcckvへ書き戻されてしまう(v2側設定はcckvから再同期される)
-        const v1Keys = [
+        const v1Keys = new Set([
             'Identity',
             'theme',
             'preference',
@@ -145,9 +145,9 @@ export const migrateV1Storage = (): void => {
             'migrator-dest-fqdn',
             'noloadsettings',
             'lastQuickFix'
-        ]
+        ])
         for (const key of Object.keys(localStorage)) {
-            if (v1Keys.includes(key) || key.startsWith('emojiPackage:')) {
+            if (v1Keys.has(key) || key.startsWith('emojiPackage:')) {
                 localStorage.removeItem(key)
             }
         }

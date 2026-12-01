@@ -1,7 +1,7 @@
 import { Suspense, use, useMemo, type CSSProperties } from 'react'
 
 import { Avatar, Skeleton } from '@concrnt/ui'
-import { User } from '@concrnt/worldlib'
+import type { User } from '@concrnt/worldlib'
 
 import { useClient } from '../contexts/Client'
 

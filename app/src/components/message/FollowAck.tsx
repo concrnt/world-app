@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { MessageProps } from './types'
-import { FollowAckSchema, User } from '@concrnt/worldlib'
+import type { MessageProps } from './types'
+import type { FollowAckSchema, User } from '@concrnt/worldlib'
 import { Avatar } from '@concrnt/ui'
 import { useStack } from '../../layouts/Stack'
 import { ProfileView } from '../../views/Profile'
@@ -22,7 +22,7 @@ export const FollowAck = (props: MessageProps<FollowAckSchema>) => {
     const [followee, setFollowee] = useState<User | null>(null)
     useEffect(() => {
         if (!client || !message.associate) return
-        client.getUser(message.associate).then(setFollowee)
+        void client.getUser(message.associate).then(setFollowee)
     }, [client, message.associate])
 
     return (

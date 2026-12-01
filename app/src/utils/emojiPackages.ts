@@ -1,5 +1,6 @@
 import type { Document } from '@concrnt/client'
-import { Client, List, type ListSchema, Schemas, semantics } from '@concrnt/worldlib'
+import type { Client } from '@concrnt/worldlib'
+import { List, type ListSchema, Schemas, semantics } from '@concrnt/worldlib'
 
 export const TWEMOJI_URL =
     'https://gist.githubusercontent.com/totegamma/6e1a047f54960f6bb7b946064664d793/raw/twemoji.json'

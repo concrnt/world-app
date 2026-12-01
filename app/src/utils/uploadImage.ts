@@ -1,4 +1,4 @@
-import { Client } from '@concrnt/worldlib'
+import type { Client } from '@concrnt/worldlib'
 
 interface PreSignResponse {
     content: {

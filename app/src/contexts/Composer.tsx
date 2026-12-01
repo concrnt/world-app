@@ -1,10 +1,9 @@
 import { Composer } from '../components/Composer'
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Message } from '@concrnt/worldlib'
+import type { Message } from '@concrnt/worldlib'
 import { AnimatePresence, motion } from 'motion/react'
 import { Button, Divider, useTheme } from '@concrnt/ui'
-import { useClient } from './Client'
 import { CssVar } from '../types/Theme'
 import { useKeyboard } from './Keyboard'
 
@@ -25,8 +24,6 @@ const ComposerContext = createContext<ComposerContextState>({
 })
 
 export const ComposerProvider = (props: Props) => {
-    const { client } = useClient()
-
     const [showComposer, setShowComposer] = useState(false)
     const [destinations, setDestinations] = useState<string[]>([])
     // open()時の投稿先を覚えておき、Composerの「デフォルトに戻す」の復帰先にする
@@ -44,7 +41,7 @@ export const ComposerProvider = (props: Props) => {
             setProfile(profile)
             setShowComposer(true)
         },
-        [client]
+        []
     )
 
     const close = useCallback(() => {

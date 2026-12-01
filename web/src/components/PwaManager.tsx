@@ -23,7 +23,7 @@ export const PwaManager = () => {
             if (!registration) return
             setInterval(
                 () => {
-                    registration.update()
+                    void registration.update()
                 },
                 10 * 60 * 1000
             )
@@ -83,7 +83,7 @@ export const PwaManager = () => {
                 variant="text"
                 style={{ color: '#ffffff', minHeight: 0, padding: '2px 8px' }}
                 onClick={() => {
-                    updateServiceWorker(true)
+                    void updateServiceWorker(true)
                 }}
             >
                 {t('update')}

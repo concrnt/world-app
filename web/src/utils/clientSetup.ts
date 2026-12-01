@@ -1,5 +1,7 @@
-import { Document, NotFoundError, Policy } from '@concrnt/client'
-import { Client, Schemas, semantics } from '@concrnt/worldlib'
+import type { Document, Policy } from '@concrnt/client'
+import { NotFoundError } from '@concrnt/client'
+import type { Client } from '@concrnt/worldlib'
+import { Schemas, semantics } from '@concrnt/worldlib'
 
 const ensureTimeline = async (client: Client, key: string, policy?: Policy): Promise<void> => {
     await client.api.getDocument(key).catch(async (err) => {

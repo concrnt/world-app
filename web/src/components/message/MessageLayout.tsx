@@ -1,5 +1,6 @@
-import { ReactNode } from 'react'
-import { Message, postPath, profilePath } from '@concrnt/worldlib'
+import type { ReactNode } from 'react'
+import type { Message } from '@concrnt/worldlib'
+import { postPath, profilePath } from '@concrnt/worldlib'
 import { Timestamp } from './Timestamp'
 
 interface Props {

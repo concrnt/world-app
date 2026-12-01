@@ -1,15 +1,17 @@
 import { Suspense, use, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Avatar, Button, Chip, Confirm, IconButton, ListItem, Tab, Tabs, Text, useAnchor } from '@concrnt/ui'
-import type { CSSProperties } from 'react'
 import { MdMoreHoriz } from 'react-icons/md'
 import { Select } from './Select'
-import { NotFoundError, Document } from '@concrnt/client'
-import { Schemas, ApFollowSchema } from '@concrnt/worldlib'
+import type { Document } from '@concrnt/client'
+import { NotFoundError } from '@concrnt/client'
+import type { ApFollowSchema } from '@concrnt/worldlib'
+import { Schemas } from '@concrnt/worldlib'
 import { useClient } from '../contexts/Client'
 import { useMediaProxy } from '../contexts/MediaProxy'
 import { CssVar } from '../types/Theme'
-import { ApObject, apFollowKey, resolveApObject } from '../utils/activitypub'
+import type { ApObject } from '../utils/activitypub'
+import { apFollowKey, resolveApObject } from '../utils/activitypub'
 import { useNavigate } from 'react-router-dom'
 
 // ブリッジのfollowing/followers APIはcc-requester認証で自分のentityを引く自分専用APIのため、
@@ -335,7 +337,7 @@ const ActorRow = (props: { kind: 'following' | 'followers'; entry: Entry; onNavi
                             e.stopPropagation()
                             setMenuOpen(true)
                         }}
-                        style={{ flexShrink: 0, anchorName: menuAnchor } as CSSProperties}
+                        style={{ flexShrink: 0, anchorName: menuAnchor }}
                     >
                         <MdMoreHoriz size={18} />
                     </IconButton>

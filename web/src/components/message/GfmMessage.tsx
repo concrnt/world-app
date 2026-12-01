@@ -1,5 +1,6 @@
-import { MessageProps } from './types'
-import { GfmMessageSchema, postPath, profilePath } from '@concrnt/worldlib'
+import type { MessageProps } from './types'
+import type { GfmMessageSchema } from '@concrnt/worldlib'
+import { postPath, profilePath } from '@concrnt/worldlib'
 
 import { Avatar, CssVar } from '@concrnt/ui'
 import { GfmRenderer } from '../GfmRenderer'

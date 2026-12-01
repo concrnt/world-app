@@ -1,5 +1,5 @@
+import type { ReactNode } from 'react'
 import {
-    ReactNode,
     startTransition,
     Suspense,
     useEffect,
@@ -10,7 +10,7 @@ import {
     useState
 } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { ScrollViewHandle, ScrollViewProps, ScrollViewRef } from '../types/ScrollView'
+import type { ScrollViewHandle, ScrollViewProps, ScrollViewRef } from '../types/ScrollView'
 
 import { useClient } from '../contexts/Client'
 import { useDomainStatus } from '../hooks/useDomainStatus'
@@ -27,9 +27,11 @@ import { RealtimeTimeline } from '../components/RealtimeTimeline'
 import { TimelineSkeleton } from '../components/TimelineSkeleton'
 
 import { MdTune } from 'react-icons/md'
-import { PinnedListItemClass, semantics, List } from '@concrnt/worldlib'
-import { ChunklineItem } from '@concrnt/client'
-import { loadTimelineSnapshot, saveTimelineSnapshot, TimelineSnapshot } from '../lib/timelineSnapshot'
+import type { PinnedListItemClass, List } from '@concrnt/worldlib'
+import { semantics } from '@concrnt/worldlib'
+import type { ChunklineItem } from '@concrnt/client'
+import type { TimelineSnapshot } from '../lib/timelineSnapshot'
+import { loadTimelineSnapshot, saveTimelineSnapshot } from '../lib/timelineSnapshot'
 import { CssVar } from '../types/Theme'
 import { ListName } from '../components/ListName'
 import { ProfileEditor } from '../components/ProfileEditor'
@@ -73,7 +75,7 @@ export const HomeView = (props: ScrollViewProps) => {
     const [timelineSnapshot, setTimelineSnapshot] = useState<TimelineSnapshot | null | undefined>(undefined)
     useEffect(() => {
         let isCancelled = false
-        loadTimelineSnapshot(client)
+        void loadTimelineSnapshot(client)
             .then(async (snapshot) => {
                 if (snapshot) {
                     const pins = await client.pinnedLists.value().catch(() => [])
@@ -109,7 +111,7 @@ export const HomeView = (props: ScrollViewProps) => {
         if (!homeStatus.online) return
         if (profileSetupOpened.current) return
         let isCancelled = false
-        client.refreshFreshResources().then(() => {
+        void client.refreshFreshResources().then(() => {
             if (isCancelled || profileSetupOpened.current) return
             if (!(client.currentProfile in client.profiles)) {
                 profileSetupOpened.current = true

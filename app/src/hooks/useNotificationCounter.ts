@@ -1,4 +1,4 @@
-import { Client } from '@concrnt/worldlib'
+import type { Client } from '@concrnt/worldlib'
 import { useEffect, useSyncExternalStore } from 'react'
 import { usePreference } from '../contexts/Preference'
 

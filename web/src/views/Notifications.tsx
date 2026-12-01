@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { NotificationTimeline, WrappedNotification } from '../components/NotificationTimeline'
-import { loadNotificationSnapshot, NotificationSnapshot, saveNotificationSnapshot } from '../lib/timelineSnapshot'
+import type { WrappedNotification } from '../components/NotificationTimeline'
+import { NotificationTimeline } from '../components/NotificationTimeline'
+import type { NotificationSnapshot } from '../lib/timelineSnapshot'
+import { loadNotificationSnapshot, saveNotificationSnapshot } from '../lib/timelineSnapshot'
 import { NotificationFilter } from '../components/NotificationFilter'
 import { useClient } from '../contexts/Client'
 import { semantics } from '@concrnt/worldlib'
-import { ScrollViewHandle } from '../types/ScrollView'
+import type { ScrollViewHandle } from '../types/ScrollView'
 import { View } from '../components/View'
 import { Header } from '../components/Header'
 import { setAppBadge } from '../lib/push'
@@ -22,7 +24,7 @@ export const NotificationsView = () => {
     useEffect(() => {
         if (!client) return
         let isCancelled = false
-        loadNotificationSnapshot(client)
+        void loadNotificationSnapshot(client)
             .catch(() => null)
             .then((snapshot) => {
                 if (!isCancelled) setNotificationSnapshot(snapshot)
@@ -50,8 +52,8 @@ export const NotificationsView = () => {
     // 通知画面に居続けている間は再マウントされないので、手動のpull-to-refreshでも同じクリアを呼ぶ
     const clearUnread = useCallback(() => {
         if (!client || document.visibilityState !== 'visible') return
-        client.resetNotificationCounter()
-        setAppBadge(0)
+        void client.resetNotificationCounter()
+        void setAppBadge(0)
     }, [client])
     useEffect(() => {
         if (!client) return

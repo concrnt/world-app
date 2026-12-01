@@ -4,9 +4,12 @@ import { useNavigation } from '../contexts/Navigation'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useClient } from '../contexts/Client'
-import { NotFoundError, Document } from '@concrnt/client'
-import { Schemas, AtprotoFollowSchema } from '@concrnt/worldlib'
-import { BskyAuthorFeed, BskyFeedItem, BskyProfile, bskyProfileUrl, followKey } from '../utils/bluesky'
+import type { Document } from '@concrnt/client'
+import { NotFoundError } from '@concrnt/client'
+import type { AtprotoFollowSchema } from '@concrnt/worldlib'
+import { Schemas } from '@concrnt/worldlib'
+import type { BskyAuthorFeed, BskyFeedItem, BskyProfile } from '../utils/bluesky'
+import { bskyProfileUrl, followKey } from '../utils/bluesky'
 import { BlueskyRecord } from '../components/message/BlueskyRecord'
 import { MessageSkeleton } from '../components/message/MessageSkeleton'
 import { MdRepeat } from 'react-icons/md'
@@ -84,14 +87,16 @@ export const BskyPerson = ({ person }: Props) => {
         updateFollowed()
         sessionRef.current++
         loadingRef.current = false
+        // oxlint-disable-next-line react/set-state-in-effect -- 表示対象が変わったら前の人の状態を消してから取り直す
         setItems([])
         setCursor(null)
         if (feedSupported) {
             setFeedState('loading')
-            loadPosts(null, true)
+            void loadPosts(null, true)
         } else {
             setFeedState('done')
         }
+        // oxlint-disable-next-line react-hooks/exhaustive-deps -- 表示対象が変わったときだけ初期化する(関数は毎レンダー作り直される)
     }, [person.did])
 
     // 投稿は折りたたまれるため1ページでコンテナが埋まらないことがあり、
@@ -100,8 +105,9 @@ export const BskyPerson = ({ person }: Props) => {
         const el = scrollRef.current
         if (!el || !cursor || loadingRef.current) return
         if (el.scrollHeight - el.clientHeight < 500) {
-            loadPosts(cursor, false)
+            void loadPosts(cursor, false)
         }
+        // oxlint-disable-next-line react-hooks/exhaustive-deps -- loadPosts は毎レンダー作り直されるので依存に入れない
     }, [items, cursor])
 
     return (
@@ -116,7 +122,7 @@ export const BskyPerson = ({ person }: Props) => {
                 onScroll={(e) => {
                     const el = e.currentTarget
                     if (el.scrollHeight - el.scrollTop - el.clientHeight < 500 && cursor && !loadingRef.current) {
-                        loadPosts(cursor, false)
+                        void loadPosts(cursor, false)
                     }
                 }}
             >

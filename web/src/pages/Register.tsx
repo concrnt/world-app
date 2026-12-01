@@ -313,7 +313,7 @@ const RegisterFieldTemplate = (props: FieldProps) => {
 const TextWidget = (props: WidgetProps) => {
     const { id, value, required, disabled, readonly, autofocus, placeholder, onChange, onBlur, onFocus, options } =
         props
-    const inputType = (options.inputType as string | undefined) ?? 'text'
+    const inputType = options.inputType ?? 'text'
 
     return (
         <input

@@ -1,5 +1,5 @@
-import { Document } from '@concrnt/client'
-import { CommunityTimelineSchema } from '@concrnt/worldlib'
+import type { Document } from '@concrnt/client'
+import type { CommunityTimelineSchema } from '@concrnt/worldlib'
 import { CCWallpaper, Text, IconButton } from '@concrnt/ui'
 
 import { MdPlaylistAdd } from 'react-icons/md'

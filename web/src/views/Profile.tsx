@@ -1,4 +1,5 @@
-import { ReactNode, startTransition, Suspense, use, useEffect, useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
+import { startTransition, Suspense, use, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
     Avatar,
@@ -19,6 +20,8 @@ import {
 } from '@concrnt/ui'
 import { CfmRenderer } from '../components/CfmRenderer'
 import { View } from '../components/View'
+import { Header } from '../components/Header'
+import type { ScrollViewHandle } from '../types/ScrollView'
 import { useClient } from '../contexts/Client'
 
 import { MdMoreHoriz, MdSearch, MdClose } from 'react-icons/md'
@@ -33,11 +36,13 @@ import { QueryTimeline } from '../components/QueryTimeline'
 import { MediaGridTimeline } from '../components/MediaGridTimeline'
 import { usePersistent } from '../hooks/usePersistent'
 import { usePreference } from '../contexts/Preference'
-import { Document, NotFoundError, PermissionError } from '@concrnt/client'
+import type { Document } from '@concrnt/client'
+import { NotFoundError, PermissionError } from '@concrnt/client'
 import { ErrorBoundary } from 'react-error-boundary'
 import { RenderError } from '../components/message/RenderError'
 import { useDomainStatus } from '../hooks/useDomainStatus'
-import { ProfileLinksSchema, ProfileSchema, Schemas, semantics, User, profilePath } from '@concrnt/worldlib'
+import type { ProfileLinksSchema, ProfileSchema } from '@concrnt/worldlib'
+import { Schemas, semantics, User, profilePath } from '@concrnt/worldlib'
 import { CssVar } from '../types/Theme'
 import { AcknowledgeButton } from '../components/AcknowledgeButton'
 import { AcknowledgeList } from '../components/AcknowledgeList'
@@ -104,7 +109,7 @@ export const ProfileView = (props: Props) => {
             if (err instanceof NotFoundError) return null
             throw err
         })
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // oxlint-disable-next-line react-hooks/exhaustive-deps
     }, [client, props.ccid, props.hint, reload])
 
     const profileKey = semantics.profile(props.ccid, props.profileName ?? 'main')
@@ -159,6 +164,7 @@ export const ProfileView = (props: Props) => {
                 }
                 return tmp
             })
+        // oxlint-disable-next-line react-hooks/exhaustive-deps -- reload はプロフィールを取り直すためのトリガー
     }, [client, props.ccid, props.profileName, props.hint, reload])
 
     return (
@@ -263,6 +269,23 @@ const Body = (props: BodyProps) => {
     const isMobile = useIsMobile()
     const [linkCopied, setLinkCopied] = useState(false)
 
+    const scrollRef = useRef<ScrollViewHandle>(null)
+    const frameRef = useRef<HTMLDivElement>(null)
+    const [showHeader, setShowHeader] = useState(false)
+    // タブ切替でタイムラインごと作り直され名前の要素も入れ替わるので、effectではなくcallback refで張り直す
+    const nameRef = useCallback((el: HTMLDivElement | null) => {
+        if (!el) return
+        // 画面が低いと名前が最初から下にはみ出して見えないことがあるので、上へ抜けたときだけ出す
+        const observer = new IntersectionObserver(([entry]) =>
+            setShowHeader(
+                !entry.isIntersecting &&
+                    entry.boundingClientRect.top < (frameRef.current?.getBoundingClientRect().top ?? 0)
+            )
+        )
+        observer.observe(el)
+        return () => observer.disconnect()
+    }, [])
+
     // シェア/QR用URLはデプロイ先ホストに関わらずconcrnt.world固定(OGP対応がconcrnt.worldのみのため)。
     // QRには解決用の ?hint=<ドメイン> を付ける(読み取り側がユーザーの所在ドメインを知らなくても開けるように)
     const shareURL = 'https://concrnt.world' + profilePath(props.ccid, props.profileName, props.user.alias)
@@ -322,7 +345,7 @@ const Body = (props: BodyProps) => {
                 <ListItem
                     key="copyLink"
                     onClick={() => {
-                        navigator.clipboard?.writeText(shareURL)
+                        void navigator.clipboard?.writeText(shareURL)
                         setLinkCopied(true)
                         setTimeout(() => {
                             setLinkCopied(false)
@@ -470,7 +493,8 @@ const Body = (props: BodyProps) => {
                                 onClick={() => {
                                     setMenuOpen(true)
                                 }}
-                                style={{ anchorName: menuAnchor } as React.CSSProperties}
+                                // 同じanchor-nameが2つあると後ろの要素が勝つので、見えている側のボタンだけに付ける
+                                style={{ anchorName: showHeader ? undefined : menuAnchor }}
                             >
                                 <MdMoreHoriz size={24} />
                             </IconButton>
@@ -563,16 +587,18 @@ const Body = (props: BodyProps) => {
                     )}
                 </div>
                 <div>
-                    <Text
-                        variant="h6"
-                        style={{
-                            fontWeight: 'bold',
-                            fontSize: '1.2rem',
-                            textDecoration: isBlocking ? 'line-through' : undefined
-                        }}
-                    >
-                        <ProfileName document={profile} />
-                    </Text>
+                    <div ref={nameRef}>
+                        <Text
+                            variant="h6"
+                            style={{
+                                fontWeight: 'bold',
+                                fontSize: '1.2rem',
+                                textDecoration: isBlocking ? 'line-through' : undefined
+                            }}
+                        >
+                            <ProfileName document={profile} />
+                        </Text>
+                    </div>
                     <Text
                         style={{
                             display: 'flex',
@@ -707,11 +733,90 @@ const Body = (props: BodyProps) => {
     return (
         <>
             <title>{`${profile.value.username ?? props.ccid} - Concrnt`}</title>
-            {tab === 'media' && mediaView === 'grid' ? (
-                <MediaGridTimeline prefix={target.prefix} query={target.query} header={header} />
-            ) : (
-                <QueryTimeline prefix={target.prefix} query={target.query} header={header} />
-            )}
+            <div
+                ref={frameRef}
+                style={{
+                    position: 'relative',
+                    flex: 1,
+                    minHeight: 0,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    overflow: 'hidden'
+                }}
+            >
+                {/* 流し込むと出入りのたびにタイムラインがヘッダーの高さだけずれるので、上に重ねる */}
+                <div
+                    data-testid="profile-sticky-header"
+                    style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        zIndex: 1,
+                        transform: showHeader ? undefined : 'translateY(-100%)',
+                        visibility: showHeader ? 'visible' : 'hidden',
+                        transition: 'transform 0.2s, visibility 0.2s'
+                    }}
+                >
+                    <Header
+                        onTitleTap={() => scrollRef.current?.scrollToTop()}
+                        right={
+                            // Headerのrightは40px幅固定でボタン2つは収まらないので、右寄せにして左へはみ出させる
+                            <div
+                                style={{
+                                    height: '100%',
+                                    display: 'flex',
+                                    justifyContent: 'flex-end',
+                                    alignItems: 'center',
+                                    gap: CssVar.space(1)
+                                }}
+                            >
+                                {client.server.layer === 'concrnt-mainnet' && (
+                                    <IconButton
+                                        title={t('searchPosts')}
+                                        style={{ color: 'inherit', flexShrink: 0 }}
+                                        onClick={() => {
+                                            navigate(
+                                                '/explorer?q=' +
+                                                    encodeURIComponent(
+                                                        'in:' +
+                                                            semantics.homeTimeline(
+                                                                props.ccid,
+                                                                props.profileName ?? 'main'
+                                                            )
+                                                    )
+                                            )
+                                        }}
+                                    >
+                                        <MdSearch size={24} />
+                                    </IconButton>
+                                )}
+                                {selectOptions.length > 0 && (
+                                    <IconButton
+                                        style={{
+                                            color: 'inherit',
+                                            flexShrink: 0,
+                                            anchorName: showHeader ? menuAnchor : undefined
+                                        }}
+                                        onClick={() => {
+                                            setMenuOpen(true)
+                                        }}
+                                    >
+                                        <MdMoreHoriz size={24} />
+                                    </IconButton>
+                                )}
+                            </div>
+                        }
+                    >
+                        <span>{profile.value.username ?? 'Anonymous'}</span>
+                    </Header>
+                </div>
+                {tab === 'media' && mediaView === 'grid' ? (
+                    <MediaGridTimeline ref={scrollRef} prefix={target.prefix} query={target.query} header={header} />
+                ) : (
+                    <QueryTimeline ref={scrollRef} prefix={target.prefix} query={target.query} header={header} />
+                )}
+            </div>
             <Select open={menuOpen} onClose={() => setMenuOpen(false)} options={selectOptions} anchor={menuAnchor} />
             <OverlaySurface open={qrOpen} onClose={() => setQrOpen(false)}>
                 {/* Modal(CenterDialog)は幅80vw・top30%固定で1:1.618のカードが収まらないため、全画面の独自レイアウト */}
@@ -761,7 +866,7 @@ const Body = (props: BodyProps) => {
                 onClose={() => setUnblockConfirmOpen(false)}
                 title={t('unblockConfirmTitle')}
                 onConfirm={() => {
-                    client?.unblock(props.ccid)
+                    void client?.unblock(props.ccid)
                 }}
                 description={t('unblockConfirmDescription')}
                 confirmText={t('unblock')}
@@ -771,7 +876,7 @@ const Body = (props: BodyProps) => {
                 onClose={() => setBlockConfirmOpen(false)}
                 title={t('blockConfirmTitle')}
                 onConfirm={() => {
-                    client?.block(props.ccid)
+                    void client?.block(props.ccid)
                 }}
                 description={t('blockConfirmDescription')}
                 confirmText={t('block')}
@@ -782,7 +887,7 @@ const Body = (props: BodyProps) => {
                     onComplete={() => {
                         // TODO: useSubscribeパターンに移行する
                         props.reload()
-                        client.updateProfiles(true)
+                        void client.updateProfiles(true)
                         setProfileEditorOpen(false)
                     }}
                 />

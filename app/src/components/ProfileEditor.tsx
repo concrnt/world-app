@@ -2,13 +2,14 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Reorder, useDragControls } from 'motion/react'
 import { MdAdd, MdClose, MdDragHandle } from 'react-icons/md'
-import { Document } from '@concrnt/client'
+import type { Document } from '@concrnt/client'
 import { Avatar, Button, IconButton, CCWallpaper, Switch, Text, TextArea, TextField } from '@concrnt/ui'
 import { useClient } from '../contexts/Client'
 import { CssVar } from '../types/Theme'
 import { uploadImage } from '../utils/uploadImage'
 import { useImageCropper } from '../contexts/ImageCropper'
-import { ProfileLinksSchema, ProfileSchema, safeHttpUrl, Schemas } from '@concrnt/worldlib'
+import type { ProfileLinksSchema, ProfileSchema } from '@concrnt/worldlib'
+import { safeHttpUrl, Schemas } from '@concrnt/worldlib'
 import { UserPicker } from './UserPicker'
 import { useMediaProxy } from '../contexts/MediaProxy'
 
@@ -61,7 +62,7 @@ export const ProfileEditor = (props: Props) => {
                 setAvatar(doc.value.avatar ?? '')
                 setBanner(doc.value.banner ?? '')
 
-                if (doc.policy?.entries?.length == 1) {
+                if (doc.policy?.entries?.length === 1) {
                     const policy = doc.policy.entries[0]
                     if (policy.url === 'https://policy.concrnt.world/t/restrict-readers.json') {
                         setRestricted(true)
@@ -76,8 +77,8 @@ export const ProfileEditor = (props: Props) => {
                 }
             }
         })
-        Promise.allSettled([loadProfile, loadLinks]).then(() => setLoading(false))
-    }, [client, props.targetURI])
+        void Promise.allSettled([loadProfile, loadLinks]).then(() => setLoading(false))
+    }, [client, props.targetURI, props.noLoading])
 
     if (loading) {
         return <div>{t('loadingProfile')}</div>
@@ -161,7 +162,7 @@ export const ProfileEditor = (props: Props) => {
                             await client.api.delete(props.targetURI + '/links')
                         }
                         console.log('Profile updated')
-                        client.updateProfiles(true)
+                        void client.updateProfiles(true)
                         props.onComplete?.()
                     }}
                 >

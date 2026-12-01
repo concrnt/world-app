@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Api, Document, InMemoryAuthProvider, InMemoryKVS } from '@concrnt/client'
-import { ProfileSchema, semantics } from '@concrnt/worldlib'
+import type { Document } from '@concrnt/client'
+import { Api, InMemoryAuthProvider, InMemoryKVS } from '@concrnt/client'
+import type { ProfileSchema } from '@concrnt/worldlib'
+import { semantics } from '@concrnt/worldlib'
 import { Avatar, CssVar, IconButton, ListItem, Text } from '@concrnt/ui'
 import { MdCheck, MdDeleteOutline } from 'react-icons/md'
-import { AccountSummary } from '../lib/accounts'
+import type { AccountSummary } from '../lib/accounts'
 
 interface Props {
     account: AccountSummary

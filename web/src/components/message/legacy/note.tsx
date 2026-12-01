@@ -1,4 +1,4 @@
-import { MessageProps } from '../types'
+import type { MessageProps } from '../types'
 
 import { Avatar } from '@concrnt/ui'
 import { CfmRenderer } from '../../CfmRenderer'

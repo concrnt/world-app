@@ -5,7 +5,8 @@ import { MdAlternateEmail } from 'react-icons/md'
 import { IoIosCloseCircle } from 'react-icons/io'
 
 import { Avatar, Chip } from '@concrnt/ui'
-import { User, profilePath } from '@concrnt/worldlib'
+import type { User } from '@concrnt/worldlib'
+import { profilePath } from '@concrnt/worldlib'
 
 import { useClient } from '../contexts/Client'
 

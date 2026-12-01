@@ -1,4 +1,5 @@
-import { ReactNode, useEffect } from 'react'
+import type { ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { type FallbackProps } from 'react-error-boundary'
 import { useTranslation } from 'react-i18next'
 
@@ -44,6 +45,7 @@ const KitButton = (props: {
 }
 
 export function EmergencyKit({ error }: FallbackProps): ReactNode {
+    const [crashedAt] = useState(() => new Date().toISOString())
     const errorMessage = error instanceof Error ? error.message : String(error)
     const errorStack = error instanceof Error ? error.stack : undefined
     const { t } = useTranslation('', { keyPrefix: 'emergency' })
@@ -110,7 +112,7 @@ export function EmergencyKit({ error }: FallbackProps): ReactNode {
     }
 
     const report = `# Crash Report
-Time: ${new Date().toISOString()}
+Time: ${crashedAt}
 Error: ${errorMessage}
 Stack: ${errorStack}
 UserAgent: ${navigator.userAgent}

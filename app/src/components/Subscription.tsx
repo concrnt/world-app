@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { CCImage, Checkbox, Text, List, ListItem } from '@concrnt/ui'
 import { CssVar } from '../types/Theme'
 import { useSubscribe } from '../hooks/useSubscribe'
-import { PinnedListItemClass } from '@concrnt/worldlib'
-import { List as ListType } from '@concrnt/worldlib'
+import type { PinnedListItemClass } from '@concrnt/worldlib'
+import type { List as ListType } from '@concrnt/worldlib'
 
 export const Subscription = ({ target }: { target: string }) => {
     const { t } = useTranslation('', { keyPrefix: 'components.subscription' })
@@ -68,10 +68,10 @@ const Item = ({ list, target }: { list: ListType; target: string }) => {
                         if (!client) return
                         if (checked) {
                             // add
-                            list.addItem(client, target)
+                            void list.addItem(client, target)
                         } else {
                             // remove
-                            list.removeItem(client, target)
+                            void list.removeItem(client, target)
                         }
                     }}
                 />

@@ -1,6 +1,7 @@
 import { useClient } from '../contexts/Client'
 import { Avatar, CssVar, IconButton, ListItem, Text, useAnchor } from '@concrnt/ui'
-import { ReactNode, useState } from 'react'
+import type { ReactNode } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Drawer } from './Drawer'
 import { Select } from './Select'
@@ -35,7 +36,7 @@ export const SwitchAccountButton = (): ReactNode => {
                     }
                     onClick={() => {
                         console.log('Switching account to', key)
-                        reload(key)
+                        void reload(key)
                         setMenuOpen(false)
                     }}
                 >
@@ -75,7 +76,7 @@ export const SwitchAccountButton = (): ReactNode => {
                     if (!client) return
                     setMenuOpen(true)
                 }}
-                style={{ anchorName: menuAnchor } as React.CSSProperties}
+                style={{ anchorName: menuAnchor }}
             >
                 <HiSwitchHorizontal size={20} color={CssVar.backdropText} />
             </IconButton>

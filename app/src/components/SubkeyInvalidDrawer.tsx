@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'motion/react'
 import { Button, CssVar, Text } from '@concrnt/ui'
-import { Client, semantics } from '@concrnt/worldlib'
+import type { Client } from '@concrnt/worldlib'
+import { semantics } from '@concrnt/worldlib'
 
 interface Props {
     client: Client

@@ -6,21 +6,21 @@ export async function getItem(key: string): Promise<string | null> {
   }).then((r) => (r.password ? r.password : null));
 }
 
-export async function saveItem(key: string, password: string): Promise<any | null> {
+export async function saveItem(key: string, password: string): Promise<any> {
   return await invoke('plugin:keychain|save_item', {
 		key,
 		password
   });
 }
 
-export async function updateItem(key: string, password: string): Promise<any | null> {
+export async function updateItem(key: string, password: string): Promise<any> {
   return await invoke('plugin:keychain|update_item', {
 		key,
 		password
   });
 }
 
-export async function removeItem(key: string): Promise<any | null> {
+export async function removeItem(key: string): Promise<any> {
   return await invoke('plugin:keychain|remove_item', {
 		key,
   });

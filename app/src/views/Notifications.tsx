@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { View } from '@concrnt/ui'
 import { Header } from '../ui/Header'
-import { NotificationTimeline, WrappedNotification } from '../components/NotificationTimeline'
-import { loadNotificationSnapshot, NotificationSnapshot, saveNotificationSnapshot } from '../lib/timelineSnapshot'
+import type { WrappedNotification } from '../components/NotificationTimeline'
+import { NotificationTimeline } from '../components/NotificationTimeline'
+import type { NotificationSnapshot } from '../lib/timelineSnapshot'
+import { loadNotificationSnapshot, saveNotificationSnapshot } from '../lib/timelineSnapshot'
 import { NotificationFilter } from '../components/NotificationFilter'
 import { useClient } from '../contexts/Client'
 import { semantics } from '@concrnt/worldlib'
-import { ScrollViewHandle } from '../types/ScrollView'
+import type { ScrollViewHandle } from '../types/ScrollView'
 import { useActivity } from '../contexts/Activity'
 import { setAppBadge } from '../lib/push'
 
@@ -23,7 +25,7 @@ export const NotificationsView = () => {
     useEffect(() => {
         if (!client) return
         let isCancelled = false
-        loadNotificationSnapshot(client)
+        void loadNotificationSnapshot(client)
             .catch(() => null)
             .then((snapshot) => {
                 if (!isCancelled) setNotificationSnapshot(snapshot)
@@ -52,8 +54,8 @@ export const NotificationsView = () => {
     const activity = useActivity()
     const clearUnread = useCallback(() => {
         if (!client || document.visibilityState !== 'visible') return
-        client.resetNotificationCounter()
-        setAppBadge(0)
+        void client.resetNotificationCounter()
+        void setAppBadge(0)
     }, [client])
     useEffect(() => {
         if (!client || activity !== 'visible') return

@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { useClient } from '../../contexts/Client'
-import { MessageProps } from './types'
-import { MarkdownMessageSchema, postPath, profilePath } from '@concrnt/worldlib'
+import type { MessageProps } from './types'
+import type { MarkdownMessageSchema } from '@concrnt/worldlib'
+import { postPath, profilePath } from '@concrnt/worldlib'
 
 import { Avatar, Confirm, Text, IconButton, ListItem, useAnchor } from '@concrnt/ui'
 import { CfmRenderer } from '../CfmRenderer'
@@ -53,15 +54,13 @@ export const OnelineMessage = (props: MessageProps<MarkdownMessageSchema>) => {
                             e.stopPropagation()
                             setMenuOpen(true)
                         }}
-                        style={
-                            {
-                                padding: 0,
-                                margin: 0,
-                                anchorName: menuAnchor,
-                                width: '15px',
-                                height: '15px'
-                            } as React.CSSProperties
-                        }
+                        style={{
+                            padding: 0,
+                            margin: 0,
+                            anchorName: menuAnchor,
+                            width: '15px',
+                            height: '15px'
+                        }}
                     >
                         <MdMoreHoriz size={15} />
                     </IconButton>
@@ -88,7 +87,7 @@ export const OnelineMessage = (props: MessageProps<MarkdownMessageSchema>) => {
                         description={t('components.messageActions.confirmDeleteDescription', { keyPrefix: '' })}
                         confirmText={t('components.messageActions.delete', { keyPrefix: '' })}
                         onConfirm={() => {
-                            client.api.delete(message.uri).then(() => hapticSuccess())
+                            void client.api.delete(message.uri).then(() => hapticSuccess())
                         }}
                     />
                 </>

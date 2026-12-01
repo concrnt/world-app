@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { useClient } from '../../contexts/Client'
-import { MessageProps } from './types'
-import { RerouteMessageSchema, profilePath } from '@concrnt/worldlib'
+import type { MessageProps } from './types'
+import type { RerouteMessageSchema } from '@concrnt/worldlib'
+import { profilePath } from '@concrnt/worldlib'
 
 import { Avatar, Confirm, Text, IconButton, ListItem, useAnchor } from '@concrnt/ui'
 import { CDID, parseCCURI } from '@concrnt/client'
@@ -34,7 +35,7 @@ export const RerouteMessage = (props: MessageProps<RerouteMessageSchema>) => {
     // 他人のリルートでも外せるならメニューボタンを出すので、開く前に候補を求めておく
     // 外せるのは自分の名前空間のタイムラインか、moderationポリシーでモデレーターに指定されたもの
     useEffect(() => {
-        Promise.all(
+        void Promise.all(
             (props.message.distributes ?? []).map(async (uri) => {
                 const timeline = await client.getTimeline(uri)
                 const moderators: string[] =
@@ -135,15 +136,13 @@ export const RerouteMessage = (props: MessageProps<RerouteMessageSchema>) => {
                                 e.stopPropagation()
                                 setMenuOpen(true)
                             }}
-                            style={
-                                {
-                                    padding: 0,
-                                    margin: 0,
-                                    width: '15px',
-                                    height: '15px',
-                                    anchorName: menuAnchor
-                                } as React.CSSProperties
-                            }
+                            style={{
+                                padding: 0,
+                                margin: 0,
+                                width: '15px',
+                                height: '15px',
+                                anchorName: menuAnchor
+                            }}
                         >
                             <MdMoreHoriz size={15} />
                         </IconButton>
@@ -156,7 +155,7 @@ export const RerouteMessage = (props: MessageProps<RerouteMessageSchema>) => {
                                           <ListItem
                                               key="delete"
                                               onClick={() => {
-                                                  client.api.delete(props.message.uri).then(() => {
+                                                  void client.api.delete(props.message.uri).then(() => {
                                                       qt.remove?.(props.message.uri)
                                                       hapticSuccess()
                                                   })
@@ -197,10 +196,12 @@ export const RerouteMessage = (props: MessageProps<RerouteMessageSchema>) => {
                     if (!unpublishTarget) return
                     // 配信先には core が <timeline>/<href のハッシュCDID> の参照レコードを作っているので、それを消す
                     const href = props.message.key ?? props.message.uri
-                    client.api.delete(`${unpublishTarget.uri}/${CDID.newFromStringX(href).toString()}`).then(() => {
-                        qt.remove?.(href)
-                        hapticSuccess()
-                    })
+                    void client.api
+                        .delete(`${unpublishTarget.uri}/${CDID.newFromStringX(href).toString()}`)
+                        .then(() => {
+                            qt.remove?.(href)
+                            hapticSuccess()
+                        })
                 }}
             />
             <ErrorBoundary FallbackComponent={RenderError}>

@@ -1,4 +1,5 @@
-import { ReactNode, useEffect } from 'react'
+import type { ReactNode } from 'react'
+import { useEffect } from 'react'
 import { motion, useMotionValue, useTransform, animate } from 'motion/react'
 import { isSwipeCancelled, useSwipeGuard } from '@concrnt/ui'
 import { useTranslation } from 'react-i18next'
@@ -91,7 +92,7 @@ export const SwipableView = ({ onPop, children }: { onPop: () => void; children:
                         (info.offset.x > popDistance || info.velocity.x > popVelocity)
 
                     if (shouldPop) {
-                        animate(x, width, { duration: 0.12 }).then(() => {
+                        void animate(x, width, { duration: 0.12 }).then(() => {
                             onPop()
                         })
                     } else {

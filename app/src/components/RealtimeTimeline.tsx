@@ -11,13 +11,14 @@ import {
     useRef,
     useState
 } from 'react'
-import { Client, isStaticTimelineURI } from '@concrnt/worldlib'
-import { ScrollViewProps } from '../types/ScrollView'
+import type { Client } from '@concrnt/worldlib'
+import { isStaticTimelineURI } from '@concrnt/worldlib'
+import type { ScrollViewProps } from '../types/ScrollView'
 import { useClient } from '../contexts/Client'
 import { usePreference } from '../contexts/Preference'
 import { useDomainStatus } from '../hooks/useDomainStatus'
-import { ChunklineItem, TimelineItemWithUpdate, TimelineReader } from '@concrnt/client'
-import { TimelineSnapshot } from '../lib/timelineSnapshot'
+import type { ChunklineItem, TimelineItemWithUpdate, TimelineReader } from '@concrnt/client'
+import type { TimelineSnapshot } from '../lib/timelineSnapshot'
 import { MessageContainer, MessageSnapshotContext, MuteFilterContext } from './message'
 import { QueryTimelineContext } from './QueryTimeline'
 import { Avatar, CssVar, Divider } from '@concrnt/ui'
@@ -67,7 +68,7 @@ export const RealtimeTimeline = (props: Props) => {
     useEffect(() => {
         if (!directOwner) return
         let isCancelled = false
-        client.api
+        void client.api
             .resolveDomain(directOwner)
             .catch(() => undefined)
             .then((fqdn) => {
@@ -203,7 +204,7 @@ const RealtimeTimelineInner = (props: Props & { hostOverride?: string }) => {
             if (!t.haltUpdate) return
             if (!item.href) return
 
-            client.getMessage(item.href, item.source ? new URL(item.source).hostname : undefined).then((msg) => {
+            void client.getMessage(item.href, item.source ? new URL(item.source).hostname : undefined).then((msg) => {
                 if (readerRef.current !== t) return
                 if (!msg) return
                 if (mutedUsersRef.current.includes(msg.author)) return
@@ -244,7 +245,7 @@ const RealtimeTimelineInner = (props: Props & { hostOverride?: string }) => {
                 setHasMoreData(hasMoreData)
                 if (!snapshotRef.current) return
                 if (t.headLoaded) {
-                    swapToLive(t)
+                    void swapToLive(t)
                 } else {
                     listenFailedRef.current = true
                     setIsFetching(false)
@@ -322,7 +323,7 @@ const RealtimeTimelineInner = (props: Props & { hostOverride?: string }) => {
         if (scrollRef.current) {
             scrollRef.current.scrollTo({ top: 0, behavior: 'smooth' })
         }
-        onRefresh()
+        void onRefresh()
     }, [onRefresh])
 
     useEffect(() => {
@@ -383,6 +384,8 @@ const RealtimeTimelineInner = (props: Props & { hostOverride?: string }) => {
     const displayedArrivals = newArrivals.slice(0, maxDisplayAvatars)
     const extraCount = newArrivals.length - maxDisplayAvatars
 
+    const queryTimeline = useMemo(() => ({ update: itemUpdated }), [itemUpdated])
+
     return (
         <PullToRefresh positionRef={scrollPositionRef} isFetching={isFetching} onRefresh={onRefresh}>
             <div
@@ -419,7 +422,7 @@ const RealtimeTimelineInner = (props: Props & { hostOverride?: string }) => {
                                 <Divider inset />
                             </Fragment>
                         ))}
-                    <QueryTimelineContext.Provider value={{ update: itemUpdated }}>
+                    <QueryTimelineContext.Provider value={queryTimeline}>
                         <MessageSnapshotContext.Provider value={snapshot?.messages}>
                             <MuteFilterContext.Provider value={true}>
                                 {(seededItems ?? readerRef.current?.body ?? []).map((item, i) => (

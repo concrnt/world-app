@@ -4,17 +4,14 @@ import { Suspense, use, useCallback, useEffect, useState } from 'react'
 import { renderUriTemplate } from '@concrnt/client'
 import { useTranslation } from 'react-i18next'
 import { useClient } from '../../contexts/Client'
-import {
-    Association,
+import type {
     LikeAssociationSchema,
     ReactionAssociationSchema,
     ReplyAssociationSchema,
     RerouteAssociationSchema,
-    Schemas,
-    User,
-    postPath,
-    profilePath
+    User
 } from '@concrnt/worldlib'
+import { Association, Schemas, postPath, profilePath } from '@concrnt/worldlib'
 import { CssVar } from '../../types/Theme'
 import { useNavigate } from 'react-router-dom'
 import { MessageSkeleton } from '../../components/message/MessageSkeleton'
@@ -122,8 +119,8 @@ export const GuestPostView = (props: Props) => {
 
     useEffect(() => {
         // fetchAssociationsのsetStateはすべてawaitの後で、effect内で同期には走らない(ルールは非同期関数の中も同期扱いする)
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        fetchAssociations(tab)
+        // oxlint-disable-next-line react/set-state-in-effect
+        void fetchAssociations(tab)
     }, [tab, fetchAssociations])
 
     return (
@@ -348,14 +345,14 @@ export const GuestPostView = (props: Props) => {
 
 // クローラー向けのhead要素(title/description/canonical)とJSON-LD。
 // MessageContainerと同じ client.getMessage(uri) を使う(worldlibがキャッシュするので追加フェッチは無い)
-const jsonLdSchemas: string[] = [
+const jsonLdSchemas = new Set<string>([
     Schemas.markdownMessage,
     Schemas.gfmMessage,
     Schemas.mfmMessage,
     Schemas.plaintextMessage,
     Schemas.mediaMessage,
     Schemas.replyMessage
-]
+])
 
 const PostHead = (props: { uri: string }) => {
     const { client } = useClient()
@@ -397,7 +394,7 @@ const PostHead = (props: { uri: string }) => {
     const datePublished = new Date(message.createdAt).toISOString()
     const counts: Record<string, number> = message.associationCounts ?? {}
     // JSON.stringifyがundefinedのプロパティを落とすので、無い項目はundefinedのままでよい
-    const jsonLd = jsonLdSchemas.includes(message.schema)
+    const jsonLd = jsonLdSchemas.has(message.schema)
         ? {
               '@context': 'https://schema.org',
               '@type': 'SocialMediaPosting',
@@ -485,7 +482,7 @@ const AssociationUserItem = (props: AssociationUserItemProps) => {
     const [user, setUser] = useState<User | null>(null)
 
     useEffect(() => {
-        client?.getUser(props.ccid).then((u) => setUser(u))
+        void client?.getUser(props.ccid).then((u) => setUser(u))
     }, [props.ccid, client])
 
     return (

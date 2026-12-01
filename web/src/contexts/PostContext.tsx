@@ -1,4 +1,5 @@
-import { createContext, ReactNode, useContext, useEffect, useMemo, useRef } from 'react'
+import type { ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef } from 'react'
 
 // 「現在開いているビューのデフォルト投稿先」。
 // リルートやFABなどビュー内のUIはcontextで消費し、
@@ -23,7 +24,7 @@ export const PostContextProvider = (props: { destinations: string[]; profile?: s
     const value = useMemo(
         () => ({ destinations: props.destinations, profile: props.profile }),
         // 毎レンダー生成される配列でもcontext値のidentityを安定させる
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // oxlint-disable-next-line react-hooks/exhaustive-deps
         [props.destinations.join(','), props.profile]
     )
     const ref = useRef(value)

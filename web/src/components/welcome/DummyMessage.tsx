@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { Avatar, Text } from '@concrnt/ui'
 import { CfmRenderer } from '../CfmRenderer'
@@ -20,6 +21,7 @@ interface Props {
 
 // APIを叩かないダミー投稿ビュー。welcomeページの装飾・デモタイムライン専用
 export const DummyMessage = (props: Props) => {
+    const [now] = useState(() => new Date())
     const isMobile = useIsMobile()
     const avatarSize = isMobile ? '38px' : '48px'
 
@@ -49,7 +51,7 @@ export const DummyMessage = (props: Props) => {
                 headerRight={
                     props.timestamp ?? (
                         <Text variant="caption" style={{ whiteSpace: 'nowrap', flexShrink: 0 }}>
-                            {humanReadableTimeDiff(new Date())}
+                            {humanReadableTimeDiff(now)}
                         </Text>
                     )
                 }

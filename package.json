@@ -6,23 +6,20 @@
   "scripts": {
     "build": "pnpm -r build",
     "dev": "pnpm --filter world-app dev",
+    "lint": "oxlint",
     "og:dev": "wrangler pages dev web/dist --binding OG_ENTRYPOINT=localhost:8000",
     "tauri": "tauri",
     "prepare": "husky"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261119.1",
-    "@eslint/js": "^9.39.5",
+    "@cloudflare/workers-types": "^5.20261125.1",
     "@tauri-apps/cli": "^2.12.6",
-    "eslint": "^9.39.2",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-react": "^7.37.5",
-    "eslint-plugin-react-hooks": "^7.1.1",
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.1",
-    "prettier": "^3.10.1",
-    "typescript-eslint": "^8.73.0",
-    "wrangler": "^4.165.0"
+    "lint-staged": "^17.6.2",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "wrangler": "^4.168.0"
   },
   "packageManager": "pnpm@10.33.0",
   "volta": {
@@ -30,24 +27,24 @@
   },
   "lint-staged": {
     "app/**/*.{js,jsx,ts,tsx}": [
-      "eslint --fix",
-      "prettier --write"
+      "oxlint --fix",
+      "oxfmt"
     ],
     "web/**/*.{js,jsx,ts,tsx}": [
-      "eslint --fix",
-      "prettier --write"
+      "oxlint --fix",
+      "oxfmt"
     ],
     "client/**/*.{js,jsx,ts,tsx}": [
-      "eslint --fix",
-      "prettier --write"
+      "oxlint --fix",
+      "oxfmt"
     ],
     "worldlib/**/*.{js,jsx,ts,tsx}": [
-      "eslint --fix",
-      "prettier --write"
+      "oxlint --fix",
+      "oxfmt"
     ],
     "ui/**/*.{js,jsx,ts,tsx}": [
-      "eslint --fix",
-      "prettier --write"
+      "oxlint --fix",
+      "oxfmt"
     ]
   },
   "dependencies": {

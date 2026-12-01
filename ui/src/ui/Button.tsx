@@ -61,7 +61,7 @@ export const Button = ({
         const result = onClick?.(e)
         if (result instanceof Promise) {
             setBusy(true)
-            result.finally(() => setBusy(false))
+            void result.finally(() => setBusy(false))
         }
     }
 

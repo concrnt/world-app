@@ -1,4 +1,4 @@
-import { Media } from './main'
+import type { Media } from './main'
 import { CCImage } from '@concrnt/ui'
 
 export const GalleryImage = ({ media, objectFit }: { media: Media; objectFit?: 'contain' | 'cover' }) => {

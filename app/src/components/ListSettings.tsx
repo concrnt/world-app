@@ -33,8 +33,9 @@ import { TimelineView } from '../views/Timeline'
 import { ProfileView } from '../views/Profile'
 import { useClient } from '../contexts/Client'
 import { useEmojiPicker } from '../contexts/EmojiPicker'
-import { List, type ListEntry, ListSchema, type ProfileSchema, Schemas, semantics } from '@concrnt/worldlib'
-import { Document } from '@concrnt/client'
+import type { List, ListSchema } from '@concrnt/worldlib'
+import { type ListEntry, type ProfileSchema, Schemas, semantics } from '@concrnt/worldlib'
+import type { Document } from '@concrnt/client'
 import { CssVar } from '../types/Theme'
 import { useSubscribe } from '../hooks/useSubscribe'
 
@@ -70,7 +71,7 @@ export const ListSettings = (props: Props) => {
     useEffect(() => {
         if (!client) return
 
-        client.getList(props.uri).then((data) => {
+        void client.getList(props.uri).then((data) => {
             setList(data)
             setListName(data?.title ?? '')
             setIconURL(data?.iconURL ?? '')
@@ -124,7 +125,7 @@ export const ListSettings = (props: Props) => {
             >
                 <Text variant="h3">{t('title')}</Text>
                 <div style={{ display: 'flex', alignItems: 'center', gap: CssVar.space(1) }}>
-                    <IconButton onClick={() => setMenuOpen(true)} style={{ anchorName: menuAnchor } as CSSProperties}>
+                    <IconButton onClick={() => setMenuOpen(true)} style={{ anchorName: menuAnchor }}>
                         <MdMoreHoriz size={20} />
                     </IconButton>
                     <Button onClick={saveSettings} busyChildren={t('saving')}>
@@ -140,9 +141,9 @@ export const ListSettings = (props: Props) => {
                         onClick={() => {
                             setMenuOpen(false)
                             if (isPinned) {
-                                client?.removePin(props.uri)
+                                void client?.removePin(props.uri)
                             } else {
-                                client?.addPin(props.uri)
+                                void client?.addPin(props.uri)
                             }
                         }}
                     >
@@ -164,7 +165,7 @@ export const ListSettings = (props: Props) => {
                 onClose={() => setDeleteConfirmOpen(false)}
                 title={t('confirmDeleteList')}
                 onConfirm={() => {
-                    client?.deleteList(props.uri).then(() => {
+                    void client?.deleteList(props.uri).then(() => {
                         props.onComplete?.()
                     })
                 }}
@@ -326,7 +327,9 @@ const ResolvedTimelineList = (props: {
                         <IconButton
                             onClick={() => {
                                 if (!client) return
-                                props.list.removeItem(client, entry.value.href).then(() => props.onEntriesChanged?.())
+                                void props.list
+                                    .removeItem(client, entry.value.href)
+                                    .then(() => props.onEntriesChanged?.())
                             }}
                         >
                             <MdPlaylistRemove size={20} />

@@ -1,5 +1,6 @@
 import { Codeblock, Text } from '@concrnt/ui'
-import { SignedDocument, ValidateSignature } from '@concrnt/client'
+import type { SignedDocument } from '@concrnt/client'
+import { ValidateSignature } from '@concrnt/client'
 import { type Message } from '@concrnt/worldlib'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -19,6 +20,7 @@ export const MessageInspector = (props: Props) => {
 
     useEffect(() => {
         let cancelled = false
+        // oxlint-disable-next-line react/set-state-in-effect -- 対象が変わったら前の結果を消してから取り直す
         setSignedDocument(null)
         setError(null)
         client.api
@@ -39,6 +41,7 @@ export const MessageInspector = (props: Props) => {
     const associationHint = props.message.authorUser?.domain ?? props.message.hint
     useEffect(() => {
         let cancelled = false
+        // oxlint-disable-next-line react/set-state-in-effect -- 対象が変わったら前の結果を消してから取り直す
         setAssociations(null)
         setAssociationsError(null)
         client.api

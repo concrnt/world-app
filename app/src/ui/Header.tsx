@@ -1,4 +1,5 @@
-import { CSSProperties, ReactNode, useState } from 'react'
+import type { ReactNode } from 'react'
+import { useState } from 'react'
 import { MdCloudOff } from 'react-icons/md'
 import { useNavigation } from '../contexts/Navigation'
 import { useDomainStatus } from '../hooks/useDomainStatus'
@@ -68,7 +69,7 @@ export const Header = (props: Props) => {
                 >
                     <IconButton
                         onClick={() => setStatusOpen(true)}
-                        style={{ anchorName: statusAnchor, color: 'inherit' } as CSSProperties}
+                        style={{ anchorName: statusAnchor, color: 'inherit' }}
                     >
                         <MdCloudOff size={24} />
                     </IconButton>

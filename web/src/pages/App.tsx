@@ -94,6 +94,8 @@ const MobileBackButton = () => {
     const navigate = useNavigate()
     return (
         <IconButton
+            // 既定の32px・contentText色だと40px枠の左上に寄り、ヘッダーの文字色とも揃わない
+            style={{ width: '100%', height: '100%', color: 'inherit' }}
             onClick={() => {
                 // 共有リンク直開きやリロード直後は履歴が無いのでホームへ逃がす
                 if ((window.history.state?.idx ?? 0) > 0) {
@@ -118,7 +120,7 @@ const MobileShell = () => {
     const unreadCount = useNotificationCounter(client)
     useEffect(() => {
         if (!client) return
-        setAppBadge(unreadCount)
+        void setAppBadge(unreadCount)
     }, [client, unreadCount])
 
     const isTabRoot = TABS.some((tab) => tab.path === location.pathname)

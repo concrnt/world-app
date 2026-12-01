@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, useAnimationControls } from 'motion/react'
+import type { ReactNode } from 'react'
 import {
     createContext,
-    ReactNode,
     useCallback,
     useContext,
     useEffect,
@@ -61,7 +61,7 @@ export const StackLayout = (props: Props) => {
         const hasPopped = stack.length > 0
         setStack((prev) => {
             const newStack = [...prev]
-            newStack.pop()
+            void newStack.pop()
             return newStack
         })
         return hasPopped
@@ -154,7 +154,7 @@ const SwipableView = ({ enabled, onPop, children }: { enabled: boolean; onPop: (
         if (initialized.current) {
             controls.set({ x: 0 })
         } else {
-            controls.start({ x: 0, transition: { duration: 0.12 } })
+            void controls.start({ x: 0, transition: { duration: 0.12 } })
             initialized.current = true
         }
     }, [controls])
@@ -193,7 +193,7 @@ const SwipableView = ({ enabled, onPop, children }: { enabled: boolean; onPop: (
 
                 // ブラウザがタッチを奪った(指はまだ画面上)。残る/消えるの判定はせず元の位置へ戻す
                 if (isSwipeCancelled(event)) {
-                    controls.start({ x: 0, transition: { duration: 0.12 } })
+                    void controls.start({ x: 0, transition: { duration: 0.12 } })
                     return
                 }
 
@@ -204,7 +204,7 @@ const SwipableView = ({ enabled, onPop, children }: { enabled: boolean; onPop: (
                 if (shouldPop) {
                     onPop()
                 } else {
-                    controls.start({ x: 0, transition: { duration: 0.12 } })
+                    void controls.start({ x: 0, transition: { duration: 0.12 } })
                 }
             }}
         >

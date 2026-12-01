@@ -2,14 +2,8 @@ import { Button, ListItem, Select, Text } from '@concrnt/ui'
 import { Confirm } from '../Confirm'
 import { useTranslation } from 'react-i18next'
 import { CDID, parseCCURI } from '@concrnt/client'
-import {
-    Association,
-    LikeAssociationSchema,
-    Schemas,
-    postPath,
-    type Message,
-    type RerouteMessageSchema
-} from '@concrnt/worldlib'
+import type { LikeAssociationSchema } from '@concrnt/worldlib'
+import { Association, Schemas, postPath, type Message, type RerouteMessageSchema } from '@concrnt/worldlib'
 import { useClient } from '../../contexts/Client'
 import { useComposer } from '../../contexts/Composer'
 import { usePostContext } from '../../contexts/PostContext'
@@ -26,7 +20,7 @@ import { MdMoreHoriz } from 'react-icons/md'
 import { MdAddReaction } from 'react-icons/md'
 import { Drawer } from '../../ui/Drawer'
 import { useEmojiPicker } from '../../contexts/EmojiPicker'
-import { ReactionState } from './Footer'
+import type { ReactionState } from './Footer'
 import { useQueryTimelineContext } from '../QueryTimeline'
 import { useStack } from '../../layouts/Stack'
 import { PostView } from '../../views/Post'
@@ -256,7 +250,7 @@ export const MessageActions = (props: Props) => {
                     e.stopPropagation()
                     setMenuOpen(true)
                     // 外せるのは自分の名前空間のタイムラインか、moderationポリシーでモデレーターに指定されたもの
-                    Promise.all(
+                    void Promise.all(
                         (props.message.distributes ?? []).map(async (uri) => {
                             const timeline = await client.getTimeline(uri)
                             const moderators: string[] =
@@ -294,7 +288,7 @@ export const MessageActions = (props: Props) => {
                         key="copySource"
                         onClick={() => {
                             if (props.message.value.body) {
-                                navigator.clipboard?.writeText(props.message.value.body)
+                                void navigator.clipboard?.writeText(props.message.value.body)
                             }
                             hapticSuccess()
                             setMenuOpen(false)
@@ -378,7 +372,7 @@ export const MessageActions = (props: Props) => {
                 description={t('confirmDeleteDescription')}
                 confirmText={t('delete')}
                 onConfirm={() => {
-                    client?.api.delete(props.message.uri).then(() => {
+                    void client?.api.delete(props.message.uri).then(() => {
                         qt.remove?.(props.message.uri)
                         hapticSuccess()
                     })
@@ -394,7 +388,7 @@ export const MessageActions = (props: Props) => {
                 onConfirm={() => {
                     if (!unpublishTarget) return
                     // 配信先には core が <timeline>/<href のハッシュCDID> の参照レコードを作っているので、それを消す
-                    client.api
+                    void client.api
                         .delete(`${unpublishTarget.uri}/${CDID.newFromStringX(messageHref).toString()}`)
                         .then(() => {
                             qt.remove?.(messageHref)

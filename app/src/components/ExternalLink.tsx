@@ -85,7 +85,7 @@ export const ExternalLink = (props: Props) => {
                         return
                     }
                 }
-                openUrl(href)
+                void openUrl(href)
             }}
         >
             {props.children}

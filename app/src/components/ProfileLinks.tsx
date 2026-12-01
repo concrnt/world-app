@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { MdArrowOutward } from 'react-icons/md'
-import { ProfileLinksSchema, safeHttpUrl } from '@concrnt/worldlib'
+import type { ProfileLinksSchema } from '@concrnt/worldlib'
+import { safeHttpUrl } from '@concrnt/worldlib'
 import { CssVar } from '../types/Theme'
 import { ExternalLink } from './ExternalLink'
 import { LinkIcon, linkLabel } from './LinkIcon'

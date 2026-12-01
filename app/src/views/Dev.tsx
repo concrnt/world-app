@@ -96,7 +96,7 @@ export const DevView = () => {
                 <TextField value={uriDraft} onChange={(e) => setURIDraft(e.target.value)} placeholder="URI to delete" />
                 <Button
                     onClick={() => {
-                        client.api.delete(uriDraft).then((res) => {
+                        void client.api.delete(uriDraft).then((res) => {
                             setResult(JSON.stringify(res, null, 2))
                         })
                     }}

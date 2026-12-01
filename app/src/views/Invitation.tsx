@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Avatar, CssVar, Text } from '@concrnt/ui'
-import { Client, InvitationSchema, User } from '@concrnt/worldlib'
+import type { Client, InvitationSchema } from '@concrnt/worldlib'
+import { User } from '@concrnt/worldlib'
 import { LoadingFull } from '../components/LoadingFull'
-import { applyInvitation, StoredInvitation } from '../utils/invitation'
+import type { StoredInvitation } from '../utils/invitation'
+import { applyInvitation } from '../utils/invitation'
 import { AuthActions, AuthButton, AuthHeader, AuthScreen, AuthTextButton } from './authLayout'
 
 interface Props {

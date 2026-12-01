@@ -1,4 +1,5 @@
-import { CSSProperties, useEffect, useState } from 'react'
+import type { CSSProperties } from 'react'
+import { useEffect, useState } from 'react'
 
 interface ModelViewerProps {
     src: string
@@ -34,7 +35,6 @@ export const ModelViewer = (props: ModelViewerProps) => {
 }
 
 declare module 'react' {
-    // eslint-disable-next-line @typescript-eslint/no-namespace
     namespace JSX {
         interface IntrinsicElements {
             'model-viewer': React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {

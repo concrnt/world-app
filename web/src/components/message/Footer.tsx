@@ -1,4 +1,5 @@
-import { Association, Message, ReactionAssociationSchema, RerouteMessageSchema, Schemas } from '@concrnt/worldlib'
+import type { Association, Message, ReactionAssociationSchema, RerouteMessageSchema } from '@concrnt/worldlib'
+import { Schemas } from '@concrnt/worldlib'
 import { useOptimistic } from 'react'
 import { MessageActions } from './MessageActions'
 import { MessageReactions } from './MessageReactions'

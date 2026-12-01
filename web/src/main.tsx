@@ -224,7 +224,11 @@ const SettingsBackProvider = ({ children, to = '/settings' }: { children: ReactN
     return (
         <NavigationProvider
             backNode={
-                <IconButton onClick={() => navigate(to)}>
+                <IconButton
+                    // 既定の32px・contentText色だと40px枠の左上に寄り、ヘッダーの文字色とも揃わない
+                    style={{ width: '100%', height: '100%', color: 'inherit' }}
+                    onClick={() => navigate(to)}
+                >
                     <MdArrowBack size={24} />
                 </IconButton>
             }

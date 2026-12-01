@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { NetworkError, NotFoundError, ServerOfflineError, TimeoutError } from '@concrnt/client'
 import { Text } from '@concrnt/ui'
 import { useTranslation } from 'react-i18next'
-import { FallbackProps } from 'react-error-boundary'
+import type { FallbackProps } from 'react-error-boundary'
 import { ErrorNotice } from './ErrorNotice'
 import { useDomainStatus } from '../../hooks/useDomainStatus'
 

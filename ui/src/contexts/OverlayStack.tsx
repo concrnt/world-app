@@ -151,6 +151,7 @@ export const OverlaySurface = (props: OverlaySurfaceProps) => {
             hostRef.current = el
         }
         root.appendChild(el)
+        // oxlint-disable-next-line react/set-state-in-effect -- host を DOM に append し終えてからでないと portal を描けない
         setMounted(true)
     }, [props.open, root])
 

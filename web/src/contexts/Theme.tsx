@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { Theme } from '../types/Theme'
+import type { Theme } from '../types/Theme'
 import { usePreference, type Preference } from './Preference'
 import { usePersistent } from '../hooks/usePersistent'
 import { Themes } from '../data/themes'

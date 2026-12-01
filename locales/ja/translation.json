@@ -564,6 +564,7 @@
             "communitiesLoadFailed": "コミュニティを読み込めませんでした",
             "retry": "再試行",
             "communityUnavailable": "コミュニティを取得できません",
+            "moreCommunities": "+{{count}}個の項目",
             "pinOnCreate": "ピン留めする",
             "creating": "作成中...",
             "createFailed": "リストの作成に失敗しました。もう一度お試しください。",

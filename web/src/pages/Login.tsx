@@ -6,13 +6,12 @@ import { useTranslation } from 'react-i18next'
 import i18n from '../i18n'
 import { QRSetup } from '../components/QRSetup'
 import { string2Uint8Array } from '../util'
+import type { Document, Entity, SignedDocument } from '@concrnt/client'
 import {
     Api,
     ComputeCCID,
     ComputeCKID,
     DeriveIdentity,
-    Document,
-    Entity,
     GenerateIdentity,
     InMemoryAuthProvider,
     InMemoryKVS,
@@ -22,7 +21,6 @@ import {
     LoadSubKey,
     NotFoundError,
     ServerOfflineError,
-    SignedDocument,
     type Identity,
     type SubKey
 } from '@concrnt/client'
@@ -517,9 +515,9 @@ export const Login = () => {
                                 disabled={busy || (!recoveryIdentity && !parsedSubkey)}
                                 onClick={() => {
                                     if (parsedSubkey) {
-                                        startSubkeyLogin(parsedSubkey.str, parsedSubkey.key)
+                                        void startSubkeyLogin(parsedSubkey.str, parsedSubkey.key)
                                     } else {
-                                        startRecoveryLogin()
+                                        void startRecoveryLogin()
                                     }
                                 }}
                             >

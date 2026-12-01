@@ -1,5 +1,5 @@
 import { invoke } from '@tauri-apps/api/core'
-import { AuthProvider } from '@concrnt/client'
+import type { AuthProvider } from '@concrnt/client'
 
 interface SessionState {
     ccid: string

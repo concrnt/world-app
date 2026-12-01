@@ -102,7 +102,6 @@ export const MediaSettingsView = () => {
 
     useEffect(() => {
         updateStorageUser()
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         readMore()
     }, [updateStorageUser, readMore])
 
@@ -112,7 +111,6 @@ export const MediaSettingsView = () => {
         if (!el) return
         if (!hasMoreData) return
         if (el.scrollHeight - el.clientHeight < 100) {
-            // eslint-disable-next-line react-hooks/set-state-in-effect
             readMore()
         }
     }, [files, hasMoreData, readMore])
@@ -312,14 +310,12 @@ const FileCard = (props: { file: StorageFile; onDelete: (id: string) => void }) 
                         e.stopPropagation()
                         setMenuOpen(true)
                     }}
-                    style={
-                        {
-                            position: 'absolute',
-                            top: CssVar.space(1),
-                            right: CssVar.space(1),
-                            anchorName: menuAnchor
-                        } as React.CSSProperties
-                    }
+                    style={{
+                        position: 'absolute',
+                        top: CssVar.space(1),
+                        right: CssVar.space(1),
+                        anchorName: menuAnchor
+                    }}
                 >
                     <MdMoreHoriz size={18} />
                 </IconButton>
@@ -333,7 +329,7 @@ const FileCard = (props: { file: StorageFile; onDelete: (id: string) => void }) 
                     <ListItem
                         key="copyURL"
                         onClick={() => {
-                            navigator.clipboard.writeText(file.url)
+                            void navigator.clipboard.writeText(file.url)
                             setMenuOpen(false)
                         }}
                     >
@@ -342,7 +338,7 @@ const FileCard = (props: { file: StorageFile; onDelete: (id: string) => void }) 
                     <ListItem
                         key="copyMarkdown"
                         onClick={() => {
-                            navigator.clipboard.writeText(`![image](${file.url})`)
+                            void navigator.clipboard.writeText(`![image](${file.url})`)
                             setMenuOpen(false)
                         }}
                     >

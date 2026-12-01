@@ -565,6 +565,7 @@
             "communitiesLoadFailed": "Could not load communities",
             "retry": "Retry",
             "communityUnavailable": "Community unavailable",
+            "moreCommunities": "+{{count}} more",
             "pinOnCreate": "Pin it",
             "creating": "Creating...",
             "createFailed": "Failed to create the list. Please try again.",

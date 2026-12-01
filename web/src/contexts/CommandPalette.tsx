@@ -53,7 +53,7 @@ export const CommandPaletteProvider = (props: Props) => {
         if (!query) return
         let cancelled = false
         const timer = setTimeout(() => {
-            Promise.all([fetchSearch('communities', { q: query }), fetchSearch('users', { q: query })]).then(
+            void Promise.all([fetchSearch('communities', { q: query }), fetchSearch('users', { q: query })]).then(
                 ([c, u]) => {
                     if (cancelled) return
                     setResults({ communities: c?.hits ?? null, users: u?.hits ?? null })

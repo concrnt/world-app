@@ -1,4 +1,4 @@
-import { KVS, KVSEntry } from './interface'
+import type { KVS, KVSEntry } from './interface'
 
 export class IndexedDBKVS implements KVS {
     private dbName: string
@@ -49,7 +49,7 @@ export class IndexedDBKVS implements KVS {
         return opening
     }
 
-    async set<T>(key: string, value: T): Promise<void> {
+    async set(key: string, value: unknown): Promise<void> {
         const db = await this.initDB()
         return new Promise((resolve, reject) => {
             const transaction = db.transaction(this.storeName, 'readwrite')

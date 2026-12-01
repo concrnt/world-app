@@ -1,10 +1,12 @@
-import { createContext, ReactNode, use, useContext, useState } from 'react'
+import type { ReactNode } from 'react'
+import { createContext, use, useContext, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, CssVar, Text } from '@concrnt/ui'
 
 import { useClient } from '../../contexts/Client'
 import { usePreference } from '../../contexts/Preference'
-import { ApNoteSchema, AtprotoRecordSchema, Message, RerouteMessageSchema, Schemas } from '@concrnt/worldlib'
+import type { ApNoteSchema, AtprotoRecordSchema, Message, RerouteMessageSchema } from '@concrnt/worldlib'
+import { Schemas } from '@concrnt/worldlib'
 import { MarkdownMessage } from './MarkdownMessage'
 import { GfmMessage } from './GfmMessage'
 import { MfmMessage } from './MfmMessage'
@@ -58,7 +60,7 @@ export const MessageContainer = (props: Props): ReactNode | null => {
     const snapshot = useContext(MessageSnapshotContext)?.get(props.uri ?? '')
     const message = props.content
         ? JSON.parse(props.content)
-        : (snapshot ?? use(client!.getMessage<any>(props.uri!, hint)))
+        : (snapshot ?? use(client.getMessage<any>(props.uri!, hint)))
 
     if (!message) return <div>Message not found</div>
 

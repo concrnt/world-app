@@ -71,7 +71,7 @@ export const QRSetup = () => {
             const kvs = new InMemoryKVS()
             const api = new Api(domain, authProvider, kvs)
 
-            api.getDocument<ProfileSchema>(semantics.profile(ccid, 'main'), domain).then((doc) => {
+            void api.getDocument<ProfileSchema>(semantics.profile(ccid, 'main'), domain).then((doc) => {
                 if (doc) {
                     setProfile(doc)
                 }
@@ -160,7 +160,7 @@ export const QRSetup = () => {
             }
         }
 
-        const receiver = new SignalLoginReceiver(signalURL, keyGenerationCallback, (keyURI: string) => {
+        const receiver = new SignalLoginReceiver(signalURL, keyGenerationCallback, () => {
             // 前セッションの別アカウントのマスターキーが残ったままだと、subkeyのccidと不一致のまま
             // マスターキー署名が使われてしまう。削除はせずEvacuatedKeys:<旧ccid>へ退避して
             // ID画面から回収できるようにする(同一アカウントならそのまま残す)
@@ -196,7 +196,7 @@ export const QRSetup = () => {
             setPersistentSubkey(subkey)
 
             // 起動がネットワークを待たないよう、自分のwell-known/entityをリソースキャッシュへ保存しておく(Client.createが直接読む)
-            new Api(d, new InMemoryAuthProvider(), resourceCache)
+            void new Api(d, new InMemoryAuthProvider(), resourceCache)
                 .getEntity(c, undefined, { cache: 'no-cache' })
                 .catch(console.error)
                 .then(() => {
@@ -207,6 +207,7 @@ export const QRSetup = () => {
         return () => {
             receiver.dispose()
         }
+        // oxlint-disable-next-line react-hooks/exhaustive-deps -- 受信セッションは signalURL ごとに 1 つ。依存を増やすとログイン途中で張り直される
     }, [signalURL])
 
     return (

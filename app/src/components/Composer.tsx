@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
     Button,
@@ -18,11 +18,13 @@ import {
 import { CfmRenderer } from './CfmRenderer'
 import { useClient } from '../contexts/Client'
 import { MessageLayout } from './message/MessageLayout'
-import { isNonNullOrUndefined, Message, Schemas, semantics } from '@concrnt/worldlib'
+import type { Message } from '@concrnt/worldlib'
+import { isNonNullOrUndefined, Schemas, semantics } from '@concrnt/worldlib'
 import { TimelinePicker } from './TimelinePicker'
 import { CssVar } from '../types/Theme'
-import { ComposerMode } from '../contexts/Composer'
-import { EditorMode, MediaDraft, useComposerDraft } from '../contexts/ComposerDraft'
+import type { ComposerMode } from '../contexts/Composer'
+import type { EditorMode, MediaDraft } from '../contexts/ComposerDraft'
+import { useComposerDraft } from '../contexts/ComposerDraft'
 import {
     MdImage,
     MdClose,
@@ -43,7 +45,8 @@ import { computeBlurhash } from '../utils/computeBlurhash'
 import { useHaptics } from '../contexts/Haptics'
 import { MdSend } from 'react-icons/md'
 import { MdEmojiEmotions } from 'react-icons/md'
-import { useEmojiPicker, Emoji } from '../contexts/EmojiPicker'
+import type { Emoji } from '../contexts/EmojiPicker'
+import { useEmojiPicker } from '../contexts/EmojiPicker'
 import { EmojiSuggestion } from './EmojiSuggestion'
 import { MdOutlineUploadFile } from 'react-icons/md'
 import { CDID } from '@concrnt/client'
@@ -102,6 +105,7 @@ export const Composer = (props: Props) => {
 
     // 投稿先リストが切り替わったときにデフォルトプロフィールを追従させる
     useEffect(() => {
+        // oxlint-disable-next-line react/set-state-in-effect -- ユーザーが選び直せる state なので派生値にできず、既定値の変更にだけ追従させる
         setSelectedProfile(props.initialProfile ?? client?.currentProfile ?? 'main')
     }, [props.initialProfile, client?.currentProfile])
 
@@ -136,6 +140,7 @@ export const Composer = (props: Props) => {
     } | null>(null)
 
     useEffect(() => {
+        // oxlint-disable-next-line react/set-state-in-effect -- エディタを閉じたあと(index が -1)に編集中のファイルを片付ける
         if (mediaEditorFile !== null && mediaEditorIndex === -1) setMediaEditorFile(null)
     }, [mediaEditorFile, mediaEditorIndex])
 
@@ -605,7 +610,7 @@ export const Composer = (props: Props) => {
                 {/* モードセレクタ。リプライ/リルート時は状態表示のみで切り替え不可 */}
                 <IconButton
                     onClick={props.mode === 'normal' ? () => setModeSelectOpen(true) : undefined}
-                    style={{ anchorName: modeSelectAnchor } as CSSProperties}
+                    style={{ anchorName: modeSelectAnchor }}
                 >
                     {modeIcons[displayMode]}
                 </IconButton>
@@ -696,7 +701,7 @@ export const Composer = (props: Props) => {
                     onKeyDown={(e) => {
                         if ((e.key === 'Enter' && e.ctrlKey) || (e.key === 'Enter' && e.metaKey)) {
                             e.preventDefault()
-                            handleSubmit()
+                            void handleSubmit()
                         }
                     }}
                     onPaste={(e) => {
@@ -707,7 +712,7 @@ export const Composer = (props: Props) => {
                             .filter(isNonNullOrUndefined)
                         if (files.length === 0) return
                         e.preventDefault()
-                        addFiles(files)
+                        void addFiles(files)
                     }}
                 />
             )}
@@ -1064,7 +1069,7 @@ export const Composer = (props: Props) => {
                     onDrop={(e) => {
                         e.preventDefault()
                         setDragging(false)
-                        addFiles(Array.from(e.dataTransfer.files))
+                        void addFiles(Array.from(e.dataTransfer.files))
                     }}
                 >
                     <MdCloudUpload size={48} color={CssVar.contentLink} />

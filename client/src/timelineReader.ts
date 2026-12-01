@@ -1,8 +1,8 @@
-import { Api } from './api'
+import type { Api } from './api'
 import { CDID } from './cdid'
-import { ChunklineItem } from './chunkline'
-import { RealtimeEvent } from './model'
-import { Socket } from './socket'
+import type { ChunklineItem } from './chunkline'
+import type { RealtimeEvent } from './model'
+import type { Socket } from './socket'
 import { liveReaders, readerState, recordRealtime } from './realtimeDiagnostics'
 
 export interface TimelineItemWithUpdate extends ChunklineItem {
@@ -50,7 +50,7 @@ export class TimelineReader {
         this.socket = socket
         this.hostOverride = hostOverride
         this.boundProcessEvent = this.processEvent.bind(this)
-        this.boundCatchUp = this.catchUp.bind(this)
+        this.boundCatchUp = () => void this.catchUp()
     }
 
     processEvent(event: RealtimeEvent) {
@@ -253,7 +253,7 @@ export class TimelineReader {
         this.socket?.addOpenListener(this.boundCatchUp)
         // 非表示中(購読解除中)の新着は取りこぼしているので、接続済みなら今すぐ取り直す
         if (this.socket?.isOpen) {
-            this.catchUp()
+            void this.catchUp()
         }
     }
 

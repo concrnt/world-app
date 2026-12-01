@@ -95,7 +95,7 @@ export const Activitypub = () => {
         )
             .then((arr) => setInboxListed(arr.some((items) => items.includes(inboxUri))))
             .catch(() => {})
-    }, [pinnedLists, subscriptionOpen])
+    }, [pinnedLists, subscriptionOpen, inboxUri])
 
     useEffect(() => {
         client.api
@@ -129,7 +129,7 @@ export const Activitypub = () => {
                 // follows直下の作成・更新・削除権をサービスアカウントに渡す
                 client.api.getDocument(apFollowsKey(client.ccid)).catch((err) => {
                     if (!(err instanceof NotFoundError)) return
-                    client.api.commit({
+                    void client.api.commit({
                         kind: 'record' as const,
                         key: apFollowsKey(client.ccid),
                         author: client.ccid,
@@ -201,7 +201,7 @@ export const Activitypub = () => {
                     .catch((err) => {
                         if (err instanceof NotFoundError) {
                             console.log('Inbox not found. creating...')
-                            client.api.commit({
+                            void client.api.commit({
                                 kind: 'record' as const,
                                 key: inboxUri,
                                 author: client.ccid,
@@ -216,6 +216,7 @@ export const Activitypub = () => {
             .catch((err) => {
                 console.log(err)
             })
+        // oxlint-disable-next-line react-hooks/exhaustive-deps -- マウント時に一度だけ。再実行すると設定と inbox を初期化する commit が重複する
     }, [])
 
     const repairInboxPolicy = async (): Promise<void> => {

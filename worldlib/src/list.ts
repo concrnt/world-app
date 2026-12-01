@@ -1,6 +1,7 @@
-import { CDID, Document, FetchOptions, ServerOfflineError, SignedDocument } from '@concrnt/client'
-import { Client } from './client'
-import { ListSchema } from './schemas/list'
+import type { Document, FetchOptions, SignedDocument } from '@concrnt/client'
+import { CDID, ServerOfflineError } from '@concrnt/client'
+import type { Client } from './client'
+import type { ListSchema } from './schemas/list'
 import { CachedPromise } from './cachedPromise'
 
 export interface ListEntry {
@@ -131,7 +132,7 @@ export class List {
         // itemsはキャッシュ即返しなのでreload()だと古い一覧を先に返す。ネットワークから取り直してpushする
         await this.items.refresh()
         this.entries.reload()
-        client.knownCommunities.refresh()
+        void client.knownCommunities.refresh()
     }
 
     async removeItem(client: Client, item: string): Promise<void> {
@@ -146,6 +147,6 @@ export class List {
         await client.api.delete(key)
         await this.items.refresh()
         this.entries.reload()
-        client.knownCommunities.refresh()
+        void client.knownCommunities.refresh()
     }
 }

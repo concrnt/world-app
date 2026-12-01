@@ -1,5 +1,6 @@
 import { Suspense, use, useMemo } from 'react'
-import { BskyPostView, resolveBskyPost } from '../../utils/bluesky'
+import type { BskyPostView } from '../../utils/bluesky'
+import { resolveBskyPost } from '../../utils/bluesky'
 import { Avatar, CssVar, Text } from '@concrnt/ui'
 import { useStack } from '../../layouts/Stack'
 import { BskyView } from '../../views/BskyView'

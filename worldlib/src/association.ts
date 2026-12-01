@@ -1,6 +1,6 @@
-import { Client } from './client'
-import { Document, SignedDocument } from '@concrnt/client'
-import { ProfileSchema } from './schemas/'
+import type { Client } from './client'
+import type { Document, SignedDocument } from '@concrnt/client'
+import type { ProfileSchema } from './schemas/'
 import { semantics } from './semantics'
 
 export class Association<T> implements Document<T> {

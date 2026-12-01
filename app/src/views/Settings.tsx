@@ -167,7 +167,7 @@ export const SettingsView = () => {
                 </Button>
                 <Button
                     onClick={() => {
-                        logout()
+                        void logout()
                         reset()
                     }}
                 >

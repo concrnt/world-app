@@ -17,7 +17,7 @@ export const BackupKeyButton = (props: { onClick?: () => void; ccid?: string }) 
     if (username) {
         filename += `_${username}`
     }
-    const timestamp = new Date().toLocaleDateString().replace(/\//g, '-')
+    const [timestamp] = useState(() => new Date().toLocaleDateString().replace(/\//g, '-'))
     filename += `_${timestamp}.txt`
 
     return (

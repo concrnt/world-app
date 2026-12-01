@@ -3,7 +3,8 @@ import { useClient } from '../contexts/Client'
 import { View } from '@concrnt/ui'
 import { BskyPost } from './BskyPost'
 import { BskyPerson } from './BskyPerson'
-import { BskyPostView, BskyProfile, resolveBskyActor, resolveBskyPost } from '../utils/bluesky'
+import type { BskyPostView, BskyProfile } from '../utils/bluesky'
+import { resolveBskyActor, resolveBskyPost } from '../utils/bluesky'
 
 interface Props {
     uri: string

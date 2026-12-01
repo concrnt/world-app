@@ -5,7 +5,7 @@ import { Text } from './Text'
 
 interface Props {
     theme: Theme
-    onClick?: (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => void
+    onClick?: (event: React.MouseEvent<HTMLDivElement>) => void
     action?: ReactNode
 }
 

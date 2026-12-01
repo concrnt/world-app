@@ -2,10 +2,11 @@ import { Suspense, use, useMemo, useState } from 'react'
 import { Reorder, useDragControls, motion } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 import { ErrorBoundary } from 'react-error-boundary'
-import { Text, IconButton, Button, Checkbox, TextField, CCImage } from '@concrnt/ui'
+import { Text, IconButton, Button, Checkbox, TextField, CCImage, Skeleton } from '@concrnt/ui'
 import { useClient } from '../contexts/Client'
-import { List as ListType, ListSchema, Schemas, semantics, type Timeline } from '@concrnt/worldlib'
-import { Document } from '@concrnt/client'
+import type { List as ListType, ListSchema } from '@concrnt/worldlib'
+import { Schemas, semantics, type Timeline } from '@concrnt/worldlib'
+import type { Document } from '@concrnt/client'
 import { MdPlaylistAdd, MdDragHandle, MdTune, MdOutlineTag } from 'react-icons/md'
 import { useNavigate } from 'react-router-dom'
 
@@ -35,10 +36,11 @@ export const ListsView = () => {
     const listsPromise = useMemo(() => {
         if (!client) return Promise.resolve([])
         const p = client.getLists()
-        p.then((lists) => {
+        void p.then((lists) => {
             console.log('Fetched lists:', lists)
         })
         return p
+        // oxlint-disable-next-line react-hooks/exhaustive-deps -- updater はリストを取り直すためのトリガー
     }, [client, updater])
 
     return (
@@ -72,7 +74,40 @@ export const ListsView = () => {
                         overflowY: 'auto'
                     }}
                 >
-                    <Suspense fallback={<Text>Loading...</Text>}>
+                    <Suspense
+                        fallback={
+                            // <Lists>のReorder.Group / ListRowと同じ余白・枠・行の高さで組み、置き換わったときにレイアウトシフトが起きないようにする
+                            <div
+                                style={{
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    gap: CssVar.space(2),
+                                    padding: CssVar.space(2),
+                                    boxSizing: 'border-box',
+                                    width: '100%'
+                                }}
+                            >
+                                {['7rem', '5rem', '9rem', '6rem'].map((width) => (
+                                    <div
+                                        key={width}
+                                        style={{
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            gap: CssVar.space(2),
+                                            padding: CssVar.space(2),
+                                            border: `1px solid ${CssVar.divider}`,
+                                            borderRadius: CssVar.round(1)
+                                        }}
+                                    >
+                                        <div style={{ display: 'flex', alignItems: 'center', height: '32px' }}>
+                                            <Skeleton width={width} height="1rem" />
+                                        </div>
+                                        <Skeleton width="5rem" height="24px" style={{ borderRadius: '16px' }} />
+                                    </div>
+                                ))}
+                            </div>
+                        }
+                    >
                         <Lists
                             listsPromise={listsPromise}
                             onOpenSettings={(uri, onEntriesChanged) => {
@@ -162,7 +197,7 @@ const Lists = (props: ListsProps) => {
     }
 
     const persistOrder = (items: ListType[]) => {
-        setListOrder({ ...(listOrder ?? {}), [profile]: items.map((l) => l.uri) })
+        setListOrder({ ...listOrder, [profile]: items.map((l) => l.uri) })
     }
 
     return (
@@ -188,9 +223,9 @@ const Lists = (props: ListsProps) => {
                     pinned={pinnedLists.some((p) => p.uri === list.uri)}
                     onTogglePin={() => {
                         if (pinnedLists.some((p) => p.uri === list.uri)) {
-                            client?.removePin(list.uri)
+                            void client?.removePin(list.uri)
                         } else {
-                            client?.addPin(list.uri)
+                            void client?.addPin(list.uri)
                         }
                     }}
                     onPersist={() => persistOrder(ordered)}
@@ -229,9 +264,8 @@ const ListRow = ({ list, pinned, onTogglePin, onPersist, onOpenSettings }: ListR
                 listStyle: 'none',
                 position: 'relative',
                 display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'stretch',
-                gap: CssVar.space(2),
+                alignItems: 'center',
+                gap: CssVar.space(1),
                 width: '100%',
                 boxSizing: 'border-box',
                 padding: CssVar.space(2),
@@ -242,138 +276,143 @@ const ListRow = ({ list, pinned, onTogglePin, onPersist, onOpenSettings }: ListR
         >
             <div
                 style={{
+                    flex: 1,
+                    minWidth: 0,
                     display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: CssVar.space(2),
-                    width: '100%',
-                    minWidth: 0
+                    flexDirection: 'column',
+                    gap: CssVar.space(2)
                 }}
             >
                 <div
-                    onClick={() => navigate('/lists/' + encodeURIComponent(list.uri))}
-                    style={{
-                        flex: 1,
-                        minWidth: 0,
-                        display: 'flex',
-                        alignItems: 'center',
-                        cursor: 'pointer',
-                        overflow: 'hidden'
-                    }}
-                >
-                    {list.iconURL && (
-                        <CCImage
-                            src={list.iconURL}
-                            maxHeight={128}
-                            alt=""
-                            style={{
-                                height: '1.125rem',
-                                marginRight: CssVar.space(1),
-                                flexShrink: 0
-                            }}
-                        />
-                    )}
-                    <Text
-                        style={{
-                            minWidth: 0,
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
-                            margin: 0
-                        }}
-                    >
-                        {list.title}
-                    </Text>
-                </div>
-                <div
                     style={{
                         display: 'flex',
                         alignItems: 'center',
-                        flexShrink: 0,
-                        gap: CssVar.space(1)
+                        justifyContent: 'space-between',
+                        gap: CssVar.space(2),
+                        width: '100%',
+                        minWidth: 0
                     }}
                 >
-                    <IconButton
-                        title={t('openSettings')}
-                        onClick={(e) => {
-                            e.stopPropagation()
-                            onOpenSettings(list.uri, () => list.entries.reload())
-                        }}
-                    >
-                        <MdTune />
-                    </IconButton>
-                    <IconButton
-                        onClick={(e) => {
-                            e.stopPropagation()
-                            onTogglePin()
-                        }}
-                    >
-                        {pinned ? <RiPushpinFill /> : <RiPushpinLine />}
-                    </IconButton>
                     <div
-                        onPointerDown={(e) => controls.start(e)}
+                        onClick={() => navigate('/lists/' + encodeURIComponent(list.uri))}
+                        style={{
+                            flex: 1,
+                            minWidth: 0,
+                            display: 'flex',
+                            alignItems: 'center',
+                            cursor: 'pointer',
+                            overflow: 'hidden'
+                        }}
+                    >
+                        {list.iconURL && (
+                            <CCImage
+                                src={list.iconURL}
+                                maxHeight={128}
+                                alt=""
+                                style={{
+                                    height: '1.125rem',
+                                    marginRight: CssVar.space(1),
+                                    flexShrink: 0
+                                }}
+                            />
+                        )}
+                        <Text
+                            style={{
+                                minWidth: 0,
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                                margin: 0
+                            }}
+                        >
+                            {list.title}
+                        </Text>
+                    </div>
+                    <div
                         style={{
                             display: 'flex',
                             alignItems: 'center',
-                            justifyContent: 'center',
-                            cursor: 'grab',
-                            touchAction: 'none',
-                            color: CssVar.contentText,
-                            padding: CssVar.space(1)
+                            flexShrink: 0,
+                            gap: CssVar.space(1)
                         }}
                     >
-                        <MdDragHandle size={20} />
-                    </div>
-                </div>
-            </div>
-            <div style={{ width: '100%', minWidth: 0 }}>
-                <ErrorBoundary
-                    resetKeys={[list]}
-                    fallbackRender={({ resetErrorBoundary }) => (
-                        <div
-                            style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                flexWrap: 'wrap',
-                                gap: CssVar.space(1)
+                        <IconButton
+                            title={t('openSettings')}
+                            onClick={(e) => {
+                                e.stopPropagation()
+                                onOpenSettings(list.uri, () => list.entries.reload())
                             }}
                         >
-                            <Text variant="caption" style={{ margin: 0 }}>
-                                {t('communitiesLoadFailed')}
-                            </Text>
-                            <Button
-                                variant="text"
-                                onClick={() => {
-                                    list.entries.reload()
-                                    resetErrorBoundary()
+                            <MdTune />
+                        </IconButton>
+                        <IconButton
+                            onClick={(e) => {
+                                e.stopPropagation()
+                                onTogglePin()
+                            }}
+                        >
+                            {pinned ? <RiPushpinFill /> : <RiPushpinLine />}
+                        </IconButton>
+                    </div>
+                </div>
+                <div style={{ width: '100%', minWidth: 0 }}>
+                    <ErrorBoundary
+                        resetKeys={[list]}
+                        fallbackRender={({ resetErrorBoundary }) => (
+                            <div
+                                style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    flexWrap: 'wrap',
+                                    gap: CssVar.space(1)
                                 }}
-                                style={{ fontSize: '0.875rem', padding: 0 }}
                             >
-                                {t('retry')}
-                            </Button>
-                        </div>
-                    )}
-                >
-                    <Suspense
-                        fallback={
-                            <Text variant="caption" style={{ margin: 0 }}>
-                                Loading...
-                            </Text>
-                        }
+                                <Text variant="caption" style={{ margin: 0 }}>
+                                    {t('communitiesLoadFailed')}
+                                </Text>
+                                <Button
+                                    variant="text"
+                                    onClick={() => {
+                                        list.entries.reload()
+                                        resetErrorBoundary()
+                                    }}
+                                    style={{ fontSize: '0.875rem', padding: 0 }}
+                                >
+                                    {t('retry')}
+                                </Button>
+                            </div>
+                        )}
                     >
-                        <ListCommunities
-                            list={list}
-                            emptyLabel={t('noCommunities')}
-                            unavailableLabel={t('communityUnavailable')}
-                        />
-                    </Suspense>
-                </ErrorBoundary>
+                        <Suspense fallback={<Skeleton width="5rem" height="24px" style={{ borderRadius: '16px' }} />}>
+                            <ListCommunities
+                                list={list}
+                                emptyLabel={t('noCommunities')}
+                                unavailableLabel={t('communityUnavailable')}
+                            />
+                        </Suspense>
+                    </ErrorBoundary>
+                </div>
+            </div>
+            <div
+                onPointerDown={(e) => controls.start(e)}
+                style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'grab',
+                    touchAction: 'none',
+                    color: CssVar.contentText,
+                    padding: CssVar.space(1)
+                }}
+            >
+                <MdDragHandle size={20} />
             </div>
         </Reorder.Item>
     )
 }
 
 const ListCommunities = (props: { list: ListType; emptyLabel: string; unavailableLabel: string }) => {
+    const { t } = useTranslation('', { keyPrefix: 'views.lists' })
     const [entries] = useSubscribe(props.list.entries)
     const communityEntries = entries.filter((entry) => {
         const value = entry.value
@@ -403,9 +442,14 @@ const ListCommunities = (props: { list: ListType; emptyLabel: string; unavailabl
                 minWidth: 0
             }}
         >
-            {communityEntries.map((entry) => (
+            {communityEntries.slice(0, 3).map((entry) => (
                 <CommunityChip key={entry.key} href={entry.value.href} unavailableLabel={props.unavailableLabel} />
             ))}
+            {communityEntries.length > 3 && (
+                <Text variant="caption" style={{ margin: 0, fontSize: '0.75em' }}>
+                    {t('moreCommunities', { count: communityEntries.length - 3 })}
+                </Text>
+            )}
         </div>
     )
 }
@@ -415,7 +459,7 @@ const CommunityChip = (props: { href: string; unavailableLabel: string }) => {
     const timelinePromise = useMemo(() => client.getTimeline(props.href), [client, props.href])
 
     return (
-        <Suspense fallback={null}>
+        <Suspense fallback={<Skeleton width="5rem" height="24px" style={{ borderRadius: '16px' }} />}>
             <CommunityChipInner
                 href={props.href}
                 unavailableLabel={props.unavailableLabel}
