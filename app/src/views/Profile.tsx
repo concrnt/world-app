@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { startTransition, Suspense, use, useEffect, useMemo, useState } from 'react'
+import { startTransition, Suspense, use, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
     Avatar,
@@ -21,6 +21,8 @@ import {
 } from '@concrnt/ui'
 import { CfmRenderer } from '../components/CfmRenderer'
 import { Confirm } from '../components/Confirm'
+import { Header } from '../ui/Header'
+import type { ScrollViewHandle } from '../types/ScrollView'
 import { useClient } from '../contexts/Client'
 
 import { MdMoreHoriz, MdSearch, MdClose } from 'react-icons/md'
@@ -315,6 +317,23 @@ const Body = (props: BodyProps) => {
     const isMuting = mutedUsers.includes(props.ccid)
 
     const [tab, setTab] = useState<'posts' | 'media' | 'activity'>('posts')
+
+    const scrollRef = useRef<ScrollViewHandle>(null)
+    const frameRef = useRef<HTMLDivElement>(null)
+    const [showHeader, setShowHeader] = useState(false)
+    // タブ切替でタイムラインごと作り直され名前の要素も入れ替わるので、effectではなくcallback refで張り直す
+    const nameRef = useCallback((el: HTMLDivElement | null) => {
+        if (!el) return
+        // 画面が低いと名前が最初から下にはみ出して見えないことがあるので、上へ抜けたときだけ出す
+        const observer = new IntersectionObserver(([entry]) =>
+            setShowHeader(
+                !entry.isIntersecting &&
+                    entry.boundingClientRect.top < (frameRef.current?.getBoundingClientRect().top ?? 0)
+            )
+        )
+        observer.observe(el)
+        return () => observer.disconnect()
+    }, [])
     // Mediaタブの表示形式。端末ごとに記憶する
     const [mediaView, setMediaView] = usePersistent<'list' | 'grid'>('profile-media-view', 'grid')
 
@@ -596,16 +615,18 @@ const Body = (props: BodyProps) => {
                     )}
                 </div>
                 <div>
-                    <Text
-                        variant="h6"
-                        style={{
-                            fontWeight: 'bold',
-                            fontSize: '1.2rem',
-                            textDecoration: isBlocking ? 'line-through' : undefined
-                        }}
-                    >
-                        <ProfileName document={profile} />
-                    </Text>
+                    <div ref={nameRef}>
+                        <Text
+                            variant="h6"
+                            style={{
+                                fontWeight: 'bold',
+                                fontSize: '1.2rem',
+                                textDecoration: isBlocking ? 'line-through' : undefined
+                            }}
+                        >
+                            <ProfileName document={profile} />
+                        </Text>
+                    </div>
                     <Text
                         style={{
                             display: 'flex',
@@ -763,11 +784,84 @@ const Body = (props: BodyProps) => {
 
     return (
         <>
-            {tab === 'media' && mediaView === 'grid' ? (
-                <MediaGridTimeline prefix={target.prefix} query={target.query} header={header} />
-            ) : (
-                <QueryTimeline prefix={target.prefix} query={target.query} header={header} />
-            )}
+            <div
+                ref={frameRef}
+                style={{
+                    position: 'relative',
+                    flex: 1,
+                    minHeight: 0,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    overflow: 'hidden'
+                }}
+            >
+                {/* 流し込むと出入りのたびにタイムラインがヘッダーの高さだけずれるので、上に重ねる */}
+                <div
+                    data-testid="profile-sticky-header"
+                    style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        zIndex: 1,
+                        transform: showHeader ? undefined : 'translateY(-100%)',
+                        visibility: showHeader ? 'visible' : 'hidden',
+                        transition: 'transform 0.2s, visibility 0.2s'
+                    }}
+                >
+                    <Header
+                        onTitleTap={() => scrollRef.current?.scrollToTop()}
+                        right={
+                            // Headerのrightは40px幅固定でボタン2つは収まらないので、右寄せにして左へはみ出させる
+                            <div
+                                style={{
+                                    height: '100%',
+                                    display: 'flex',
+                                    justifyContent: 'flex-end',
+                                    alignItems: 'center',
+                                    gap: CssVar.space(1)
+                                }}
+                            >
+                                {client.server.layer === 'concrnt-mainnet' && (
+                                    <IconButton
+                                        title={t('searchPosts')}
+                                        style={{ color: 'inherit', flexShrink: 0 }}
+                                        onClick={() => {
+                                            stack.push(
+                                                <SearchView
+                                                    initialQuery={
+                                                        'in:' +
+                                                        semantics.homeTimeline(props.ccid, props.profileName ?? 'main')
+                                                    }
+                                                />
+                                            )
+                                        }}
+                                    >
+                                        <MdSearch size={24} />
+                                    </IconButton>
+                                )}
+                                {selectOptions.length > 0 && (
+                                    <IconButton
+                                        style={{ color: 'inherit', flexShrink: 0 }}
+                                        onClick={() => {
+                                            setMenuOpen(true)
+                                        }}
+                                    >
+                                        <MdMoreHoriz size={24} />
+                                    </IconButton>
+                                )}
+                            </div>
+                        }
+                    >
+                        <span>{profile.value.username ?? 'Anonymous'}</span>
+                    </Header>
+                </div>
+                {tab === 'media' && mediaView === 'grid' ? (
+                    <MediaGridTimeline ref={scrollRef} prefix={target.prefix} query={target.query} header={header} />
+                ) : (
+                    <QueryTimeline ref={scrollRef} prefix={target.prefix} query={target.query} header={header} />
+                )}
+            </div>
             <Select open={menuOpen} onClose={() => setMenuOpen(false)} options={selectOptions} />
             <OverlaySurface open={qrOpen} onClose={() => setQrOpen(false)}>
                 {/* Modal(CenterDialog)は幅80vw・top30%固定で1:1.618のカードが収まらないため、全画面の独自レイアウト */}
