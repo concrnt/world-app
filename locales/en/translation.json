@@ -820,7 +820,7 @@
             "addAccount": "Add account",
             "addProfile": "Add profile",
             "switchAccount": "Switch account",
-            "switchAccountTitle": "Switch Account",
+            "switchProfileTitle": "Switch Profile",
             "createNewProfile": "Create New Profile"
         },
         "subkeyInvalidDrawer": {

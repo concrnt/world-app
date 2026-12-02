@@ -83,7 +83,7 @@ export const SwitchAccountButton = (): ReactNode => {
             <Select
                 open={menuOpen}
                 onClose={() => setMenuOpen(false)}
-                title={t('switchAccountTitle')}
+                title={t('switchProfileTitle')}
                 options={options}
                 anchor={menuAnchor}
             />

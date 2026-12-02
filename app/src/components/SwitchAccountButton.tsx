@@ -7,7 +7,8 @@ import { Drawer } from '../ui/Drawer'
 import { ProfileEditor } from './ProfileEditor'
 import { semantics } from '@concrnt/worldlib'
 import { HiSwitchHorizontal } from 'react-icons/hi'
-import { MdManageAccounts, MdPersonAdd } from 'react-icons/md'
+import { MdPersonAdd } from 'react-icons/md'
+import { AiOutlineUserSwitch } from 'react-icons/ai'
 import { ProfileName } from './ProfileName'
 import { AccountListItem } from './AccountListItem'
 import { AddAccountDrawer } from './AddAccountDrawer'
@@ -102,22 +103,6 @@ export const SwitchAccountButton = (): ReactNode => {
                 <Text>{t('addProfile')}</Text>
             </ListItem>
         )
-
-        options.push(
-            <ListItem
-                key={'$switchAccount'}
-                icon={<MdManageAccounts size={24} />}
-                onClick={() => {
-                    void listAccounts()
-                        .catch(() => [])
-                        .then((accountList) => {
-                            setAccounts(accountList)
-                        })
-                }}
-            >
-                <Text>{t('switchAccount')}</Text>
-            </ListItem>
-        )
     }
 
     return (
@@ -134,7 +119,21 @@ export const SwitchAccountButton = (): ReactNode => {
             <Select
                 open={menuOpen}
                 onClose={() => setMenuOpen(false)}
-                title={t('switchAccountTitle')}
+                title={t('switchProfileTitle')}
+                titleAction={
+                    <IconButton
+                        title={t('switchAccount')}
+                        onClick={() => {
+                            void listAccounts()
+                                .catch(() => [])
+                                .then((accountList) => {
+                                    setAccounts(accountList)
+                                })
+                        }}
+                    >
+                        <AiOutlineUserSwitch size={20} />
+                    </IconButton>
+                }
                 options={options}
             />
             <Select

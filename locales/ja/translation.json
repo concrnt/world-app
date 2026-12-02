@@ -819,7 +819,7 @@
             "addAccount": "アカウントを追加",
             "addProfile": "プロフィールを追加",
             "switchAccount": "アカウントを切り替え",
-            "switchAccountTitle": "アカウントの切り替え",
+            "switchProfileTitle": "プロフィールの切り替え",
             "createNewProfile": "新しいプロフィールを作成"
         },
         "subkeyInvalidDrawer": {
