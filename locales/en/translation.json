@@ -820,7 +820,7 @@
             "addAccount": "Add account",
             "addProfile": "Add profile",
             "switchAccount": "Switch account",
-            "switchAccountTitle": "Switch Account",
+            "switchProfileTitle": "Switch Profile",
             "createNewProfile": "Create New Profile"
         },
         "subkeyInvalidDrawer": {
@@ -883,7 +883,9 @@
             "selectViewers": "Select who can view",
             "selectViewersNote": "To select a user, you need to follow them first.",
             "links": "Links",
-            "addLink": "Add link"
+            "addLink": "Add link",
+            "linksTheme": "Links page theme",
+            "linksThemeNone": "Not set"
         },
         "aliasSetup": {
             "title": "Set Alias",

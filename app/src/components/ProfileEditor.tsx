@@ -3,9 +3,13 @@ import { useTranslation } from 'react-i18next'
 import { Reorder, useDragControls } from 'motion/react'
 import { MdAdd, MdClose, MdDragHandle } from 'react-icons/md'
 import type { Document } from '@concrnt/client'
-import { Avatar, Button, IconButton, CCWallpaper, Switch, Text, TextArea, TextField } from '@concrnt/ui'
+import { Avatar, Button, IconButton, CCWallpaper, Select, Switch, Text, TextArea, TextField } from '@concrnt/ui'
 import { useClient } from '../contexts/Client'
+import type { Theme } from '../types/Theme'
 import { CssVar } from '../types/Theme'
+import { Themes } from '../data/themes'
+import { useThemeLibrary } from '../contexts/Theme'
+import { ThemeCard } from './ThemeCard'
 import { uploadImage } from '../utils/uploadImage'
 import { useImageCropper } from '../contexts/ImageCropper'
 import type { ProfileLinksSchema, ProfileSchema } from '@concrnt/worldlib'
@@ -46,6 +50,10 @@ export const ProfileEditor = (props: Props) => {
     // id は並べ替え(Reorder)が行を追跡するためだけのもので、保存しない
     const [links, setLinks] = useState<{ id: string; url: string }[]>([])
     const [linksExisted, setLinksExisted] = useState<boolean>(false)
+    // リンク集の単独ページ(/<id>/links)に適用するテーマ。undefined は未設定(既定の blue で表示される)
+    const [linksTheme, setLinksTheme] = useState<Theme>()
+    const [themeSelectOpen, setThemeSelectOpen] = useState<boolean>(false)
+    const { customThemes } = useThemeLibrary()
 
     const [saving, setSaving] = useState<boolean>(false)
 
@@ -53,6 +61,7 @@ export const ProfileEditor = (props: Props) => {
         if (props.noLoading) return
         const loadLinks = client.api.getDocument<ProfileLinksSchema>(props.targetURI + '/links').then((doc) => {
             setLinks(doc.value.links.map((link) => ({ id: crypto.randomUUID(), url: link.url })))
+            setLinksTheme(doc.value.theme as Theme | undefined)
             setLinksExisted(true)
         })
         const loadProfile = client.api.getDocument<ProfileSchema>(props.targetURI).then((doc) => {
@@ -148,12 +157,12 @@ export const ProfileEditor = (props: Props) => {
                         }
 
                         await client.api.commit(document)
-                        if (links.length > 0) {
+                        if (links.length > 0 || linksTheme) {
                             await client.api.commit<ProfileLinksSchema>({
                                 kind: 'record',
                                 key: props.targetURI + '/links',
                                 schema: Schemas.profileLinks,
-                                value: { links: links.map((link) => ({ url: link.url })) },
+                                value: { links: links.map((link) => ({ url: link.url })), theme: linksTheme },
                                 author: client.ccid,
                                 createdAt: new Date(),
                                 policy: document.policy
@@ -242,6 +251,51 @@ export const ProfileEditor = (props: Props) => {
                 >
                     {t('addLink')}
                 </Button>
+
+                <Text>{t('linksTheme')}</Text>
+                <div style={{ cursor: 'pointer' }} onClick={() => setThemeSelectOpen(true)}>
+                    {linksTheme ? (
+                        <ThemeCard theme={linksTheme} />
+                    ) : (
+                        <div
+                            style={{
+                                borderRadius: '8px',
+                                padding: '16px',
+                                border: `1px solid ${CssVar.divider}`
+                            }}
+                        >
+                            <Text>{t('linksThemeNone')}</Text>
+                        </div>
+                    )}
+                </div>
+                <Select
+                    open={themeSelectOpen}
+                    onClose={() => setThemeSelectOpen(false)}
+                    title={t('linksTheme')}
+                    options={[
+                        <div
+                            key=""
+                            style={{ padding: CssVar.space(2), cursor: 'pointer' }}
+                            onClick={() => {
+                                setLinksTheme(undefined)
+                                setThemeSelectOpen(false)
+                            }}
+                        >
+                            <Text>{t('linksThemeNone')}</Text>
+                        </div>,
+                        ...Object.entries({ ...Themes, ...customThemes }).map(([name, theme]) => (
+                            <div key={name} style={{ padding: CssVar.space(1), cursor: 'pointer' }}>
+                                <ThemeCard
+                                    theme={theme}
+                                    onClick={() => {
+                                        setLinksTheme(theme)
+                                        setThemeSelectOpen(false)
+                                    }}
+                                />
+                            </div>
+                        ))
+                    ]}
+                />
 
                 <div
                     style={{

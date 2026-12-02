@@ -9,6 +9,7 @@ interface Props {
     open: boolean
     onClose: () => void
     title?: string
+    titleAction?: ReactNode
     // シートの高さを個数から見積もるため、childrenでなく配列で受ける
     options: ReactNode[]
 }
@@ -22,11 +23,15 @@ export const Select = (props: Props) => {
                     <div
                         style={{
                             height: '30px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
                             borderBottom: `1px solid ${CssVar.divider}`,
                             padding: `0 ${CssVar.space(2)}`
                         }}
                     >
                         <Text>{props.title}</Text>
+                        {props.titleAction}
                     </div>
                 )}
                 <List style={{ maxHeight: '50vh', overflowY: 'auto' }}>

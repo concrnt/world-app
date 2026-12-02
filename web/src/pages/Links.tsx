@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { IsCCID } from '@concrnt/client'
-import { Avatar, CssVar, Text } from '@concrnt/ui'
+import { Avatar, CssVar, Text, ThemeProvider } from '@concrnt/ui'
 import type { ProfileLinksSchema, ProfileSchema } from '@concrnt/worldlib'
 import { Client, profilePath, safeHttpUrl, semantics, User } from '@concrnt/worldlib'
 import { GuestClientProvider } from '../contexts/Client'
@@ -11,12 +11,15 @@ import { ExternalLink } from '../components/ExternalLink'
 import { LinkIcon, linkLabel } from '../components/LinkIcon'
 import { LoadingFull } from '../components/LoadingFull'
 import { resolveEntrypoint } from '../utils/entrypoint'
+import { Themes } from '../data/themes'
+import type { Theme } from '../types/Theme'
 
 interface Loaded {
     client: Client
     user: User
     profile: ProfileSchema
     links: ProfileLinksSchema['links']
+    theme: Theme
 }
 
 // リンク集の単独ページ(https://concrnt.world/<id>[/profile/<name>]/links)。
@@ -49,19 +52,22 @@ export const LinksPage = () => {
                 user.domain
             )
             // リンク集の文書が無いプロフィールも、Concrnt へのリンクだけのリンク集として出す
-            const links = await guest.api
+            const { links, theme } = await guest.api
                 .getDocument<ProfileLinksSchema>(semantics.links(ccid, profileName), user.domain)
                 .then(
-                    (doc) => doc.value.links,
-                    () => []
+                    (doc) => doc.value,
+                    (): ProfileLinksSchema => ({ links: [] })
                 )
             if (cancelled) return
-            // 他人の文書は外部入力で、形が違う要素を描画するとページごと落ちるので、http(s) の URL だけ出す
+            // 他人の文書は外部入力で、形が違う要素を描画するとページごと落ちるので、http(s) の URL だけ出し、
+            // 色の組が欠けたテーマは既定に落とす
+            const custom = theme as Partial<Theme> | undefined
             setLoaded({
                 client: guest,
                 user,
                 profile: profile.value,
-                links: links.filter((link) => safeHttpUrl(link?.url))
+                links: links.filter((link) => safeHttpUrl(link?.url)),
+                theme: custom?.content && custom.ui && custom.backdrop ? (custom as Theme) : Themes.blue
             })
         }
         load().catch((err) => {
@@ -74,7 +80,12 @@ export const LinksPage = () => {
         }
     }, [id, profileName, hintParam])
 
-    if (loaded === undefined) return <LoadingFull />
+    if (loaded === undefined)
+        return (
+            <ThemeProvider theme={Themes.blue}>
+                <LoadingFull />
+            </ThemeProvider>
+        )
 
     const pageStyle = {
         minHeight: '100dvh',
@@ -90,10 +101,12 @@ export const LinksPage = () => {
 
     if (loaded === null)
         return (
-            <div style={pageStyle}>
-                <meta name="robots" content="noindex" />
-                <Text style={{ color: CssVar.backdropText }}>{t('notFound')}</Text>
-            </div>
+            <ThemeProvider theme={Themes.blue}>
+                <div style={pageStyle}>
+                    <meta name="robots" content="noindex" />
+                    <Text style={{ color: CssVar.backdropText }}>{t('notFound')}</Text>
+                </div>
+            </ThemeProvider>
         )
 
     const username = loaded.profile.username ?? 'Anonymous'
@@ -120,54 +133,56 @@ export const LinksPage = () => {
     } as const
 
     return (
-        <div style={pageStyle}>
-            <title>{`${username} - Concrnt`}</title>
-            <meta name="description" content={loaded.profile.description ?? ''} />
-            <link rel="canonical" href={'https://concrnt.world' + path + '/links'} />
+        <ThemeProvider theme={loaded.theme}>
+            <div style={pageStyle}>
+                <title>{`${username} - Concrnt`}</title>
+                <meta name="description" content={loaded.profile.description ?? ''} />
+                <link rel="canonical" href={'https://concrnt.world' + path + '/links'} />
 
-            <Avatar
-                ccid={loaded.user.ccid}
-                src={loaded.profile.avatar}
-                style={{ width: '96px', height: '96px', borderRadius: '50%' }}
-            />
-            <div style={{ textAlign: 'center', maxWidth: '480px' }}>
-                <Text variant="h3" style={{ color: CssVar.backdropText, overflowWrap: 'anywhere' }}>
-                    {username}
-                </Text>
-                {/* 説明文は CFM だが、ここはアプリのプロバイダ(絵文字・メディアビューア等)を載せないので素の文字で出す */}
-                <Text style={{ color: CssVar.backdropText, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
-                    {loaded.profile.description}
-                </Text>
+                <Avatar
+                    ccid={loaded.user.ccid}
+                    src={loaded.profile.avatar}
+                    style={{ width: '96px', height: '96px', borderRadius: '50%' }}
+                />
+                <div style={{ textAlign: 'center', maxWidth: '480px' }}>
+                    <Text variant="h3" style={{ color: CssVar.backdropText, overflowWrap: 'anywhere' }}>
+                        {username}
+                    </Text>
+                    {/* 説明文は CFM だが、ここはアプリのプロバイダ(絵文字・メディアビューア等)を載せないので素の文字で出す */}
+                    <Text style={{ color: CssVar.backdropText, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                        {loaded.profile.description}
+                    </Text>
+                </div>
+
+                <GuestClientProvider client={loaded.client}>
+                    <UrlSummaryProvider>
+                        <div
+                            style={{
+                                display: 'flex',
+                                flexDirection: 'column',
+                                gap: CssVar.space(2),
+                                width: '100%',
+                                maxWidth: '480px'
+                            }}
+                        >
+                            <Link to={path + '?hint=' + encodeURIComponent(loaded.user.domain)} style={buttonStyle}>
+                                <img
+                                    src="/192.png"
+                                    alt=""
+                                    style={{ width: '24px', height: '24px', borderRadius: '4px', flexShrink: 0 }}
+                                />
+                                <span style={labelStyle}>{loaded.user.alias ?? 'Concrnt'}</span>
+                            </Link>
+                            {loaded.links.map(({ url }, i) => (
+                                <ExternalLink key={i} href={url} style={buttonStyle}>
+                                    <LinkIcon url={url} size={24} />
+                                    <span style={labelStyle}>{linkLabel(url)}</span>
+                                </ExternalLink>
+                            ))}
+                        </div>
+                    </UrlSummaryProvider>
+                </GuestClientProvider>
             </div>
-
-            <GuestClientProvider client={loaded.client}>
-                <UrlSummaryProvider>
-                    <div
-                        style={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: CssVar.space(2),
-                            width: '100%',
-                            maxWidth: '480px'
-                        }}
-                    >
-                        <Link to={path + '?hint=' + encodeURIComponent(loaded.user.domain)} style={buttonStyle}>
-                            <img
-                                src="/192.png"
-                                alt=""
-                                style={{ width: '24px', height: '24px', borderRadius: '4px', flexShrink: 0 }}
-                            />
-                            <span style={labelStyle}>{loaded.user.alias ?? 'Concrnt'}</span>
-                        </Link>
-                        {loaded.links.map(({ url }, i) => (
-                            <ExternalLink key={i} href={url} style={buttonStyle}>
-                                <LinkIcon url={url} size={24} />
-                                <span style={labelStyle}>{linkLabel(url)}</span>
-                            </ExternalLink>
-                        ))}
-                    </div>
-                </UrlSummaryProvider>
-            </GuestClientProvider>
-        </div>
+        </ThemeProvider>
     )
 }
