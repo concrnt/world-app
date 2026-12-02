@@ -9,4 +9,8 @@ export interface ProfileLinksSchema {
     links: {
         url: string
     }[]
+    /**
+     * リンク集ページに適用するテーマ
+     */
+    theme?: unknown
 }

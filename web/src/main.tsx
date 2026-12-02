@@ -606,22 +606,8 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
                                 </BaseThemeProvider>
                             }
                         />
-                        <Route
-                            path="/:id/links"
-                            element={
-                                <BaseThemeProvider theme={Themes.blue}>
-                                    <LinksPage />
-                                </BaseThemeProvider>
-                            }
-                        />
-                        <Route
-                            path="/:id/profile/:profile/links"
-                            element={
-                                <BaseThemeProvider theme={Themes.blue}>
-                                    <LinksPage />
-                                </BaseThemeProvider>
-                            }
-                        />
+                        <Route path="/:id/links" element={<LinksPage />} />
+                        <Route path="/:id/profile/:profile/links" element={<LinksPage />} />
                         <Route
                             path="/crash"
                             element={<EmergencyKit error={new Error('Test crash')} resetErrorBoundary={() => {}} />}

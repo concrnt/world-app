@@ -882,7 +882,9 @@
             "selectViewers": "閲覧可能ユーザーを選択",
             "selectViewersNote": "ユーザーを選択するには、まずそのユーザーをフォローする必要があります。",
             "links": "リンク集",
-            "addLink": "リンクを追加"
+            "addLink": "リンクを追加",
+            "linksTheme": "リンク集のテーマ",
+            "linksThemeNone": "未設定"
         },
         "aliasSetup": {
             "title": "エイリアスを設定",
