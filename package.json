@@ -39,7 +39,7 @@
       "oxfmt"
     ],
     "worldlib/**/*.{js,jsx,ts,tsx}": [
-      "oxlint --fix",
+      "oxlint --fix --no-error-on-unmatched-pattern",
       "oxfmt"
     ],
     "ui/**/*.{js,jsx,ts,tsx}": [
