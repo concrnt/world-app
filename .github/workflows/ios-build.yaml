@@ -36,6 +36,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-apple-ios
+          # Xcode 27 では swift-rs が @_cdecl シンボルを公開し直すのに llvm-objcopy を使う
+          components: llvm-tools
 
       - name: Cache Rust
         uses: Swatinem/rust-cache@v2
