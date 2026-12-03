@@ -470,8 +470,7 @@ export const MediaViewerProvider = (props: Props) => {
         <MediaViewerContext.Provider value={value}>
             {props.children}
 
-            {/* OverlaySurfaceに載せる: 内側から開くDrawer(同じくOverlaySurface)がDOM順で上に積まれるようにする。
-                openはcurrentMediaの有無まで含める(nullの瞬間にfalseが渡るとhostが破棄されて再表示されない) */}
+            {/* openはcurrentMediaの有無まで含める(nullの瞬間にfalseが渡るとhostが破棄されて再表示されない) */}
             <OverlaySurface open={isOpen && currentMedia !== null} onClose={close}>
                 {source && currentMedia && (
                     <motion.div

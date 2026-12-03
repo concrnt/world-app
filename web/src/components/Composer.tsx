@@ -1052,8 +1052,7 @@ export const Composer = (props: Props) => {
 
             {/* 隠しファイル入力 */}
             <input ref={fileInputRef} type="file" accept="*" multiple hidden onChange={handleFileSelect} />
-            {/* D&D中のオーバーレイ。onDragLeaveは子要素通過でのちらつきを避けるためオーバーレイ側に付ける。
-                zIndexは使わず兄弟の最後に置くことで前面にする(positioned同士はDOM順で重なる) */}
+            {/* D&D中のオーバーレイ。onDragLeaveは子要素通過でのちらつきを避けるためオーバーレイ側に付ける */}
             {dragging && (
                 <div
                     style={{

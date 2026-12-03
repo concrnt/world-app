@@ -215,7 +215,6 @@ export const WelcomePage = () => {
                                 flexDirection: 'column',
                                 alignItems: 'center',
                                 gap: CssVar.space(4),
-                                // zIndexは使わない: positionedにして先行するfixedの装飾よりDOM順で前面に出す
                                 position: 'relative',
                                 backdropFilter: 'blur(2px)',
                                 borderRadius: '10px',
@@ -464,7 +463,6 @@ export const WelcomePage = () => {
 
                     <div /* getting started */
                         style={{
-                            // 背景の投稿の入れ物(fixed)より手前に出してボタンを押せるようにする。hero と同じく zIndex は使わない
                             position: 'relative',
                             display: 'flex',
                             flexDirection: 'column',

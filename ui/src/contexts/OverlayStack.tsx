@@ -111,8 +111,6 @@ export const OverlayStackProvider = (props: Props) => {
             <OverlayRegistryContext.Provider value={registry}>
                 <OverlayAnyOpenContext.Provider value={anyOpen}>
                     {props.children}
-                    {/* zIndexは使わない: childrenの後ろに描画されるので既存UIより前。
-                        各OverlaySurfaceのhost divがopen時にここへappendされ、DOM順=open順=重なり順 */}
                     <div ref={rootRef} data-testid="overlay-root" />
                 </OverlayAnyOpenContext.Provider>
             </OverlayRegistryContext.Provider>

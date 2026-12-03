@@ -85,7 +85,6 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
                                                                 <TimelineSearchProvider>
                                                                     <ComposerProvider>
                                                                         <ScannerProvider>
-                                                                            {/* AudioPlayerはOverlayProvider(FABのslot)の外側: ミニプレイヤーをFABより後ろに描いて前面にする(zIndex不使用) */}
                                                                             <AudioPlayerProvider>
                                                                                 <OverlayProvider>
                                                                                     <MediaViewerProvider

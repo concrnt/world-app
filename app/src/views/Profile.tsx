@@ -795,7 +795,11 @@ const Body = (props: BodyProps) => {
                     overflow: 'hidden'
                 }}
             >
-                {/* 流し込むと出入りのたびにタイムラインがヘッダーの高さだけずれるので、上に重ねる */}
+                {tab === 'media' && mediaView === 'grid' ? (
+                    <MediaGridTimeline ref={scrollRef} prefix={target.prefix} query={target.query} header={header} />
+                ) : (
+                    <QueryTimeline ref={scrollRef} prefix={target.prefix} query={target.query} header={header} />
+                )}
                 <div
                     data-testid="profile-sticky-header"
                     style={{
@@ -803,7 +807,6 @@ const Body = (props: BodyProps) => {
                         top: 0,
                         left: 0,
                         right: 0,
-                        zIndex: 1,
                         transform: showHeader ? undefined : 'translateY(-100%)',
                         visibility: showHeader ? 'visible' : 'hidden',
                         transition: 'transform 0.2s, visibility 0.2s'
@@ -856,11 +859,6 @@ const Body = (props: BodyProps) => {
                         <span>{profile.value.username ?? 'Anonymous'}</span>
                     </Header>
                 </div>
-                {tab === 'media' && mediaView === 'grid' ? (
-                    <MediaGridTimeline ref={scrollRef} prefix={target.prefix} query={target.query} header={header} />
-                ) : (
-                    <QueryTimeline ref={scrollRef} prefix={target.prefix} query={target.query} header={header} />
-                )}
             </div>
             <Select open={menuOpen} onClose={() => setMenuOpen(false)} options={selectOptions} />
             <OverlaySurface open={qrOpen} onClose={() => setQrOpen(false)}>

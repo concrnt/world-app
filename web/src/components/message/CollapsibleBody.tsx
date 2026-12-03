@@ -25,7 +25,6 @@ export const CollapsibleBody = (props: Props) => {
     return (
         <div style={{ position: 'relative', ...clip }}>
             {props.children}
-            {/* zIndexは使わず、本文(children)の後ろに置くことで前面に出す(本文内のpositioned要素より後=上) */}
             <div
                 style={{
                     display: expanded ? 'none' : 'flex',
