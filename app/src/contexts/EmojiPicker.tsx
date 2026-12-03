@@ -532,8 +532,6 @@ export const EmojiPickerProvider = (props: Props) => {
         <EmojiPickerContext.Provider value={value}>
             {props.children}
 
-            {/* zIndexは使わない: OverlaySurfaceでoverlay-rootへopen順に積む(MediaViewer等の上から開いても前面)。
-                backdrop→sheetのDOM順でsheetが前面 */}
             <OverlaySurface open={isOpen} onClose={close}>
                 <>
                     {/* Backdrop */}

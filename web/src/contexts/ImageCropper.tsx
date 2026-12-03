@@ -120,8 +120,6 @@ export const ImageCropperProvider = (props: Props) => {
         <ImageCropperContext.Provider value={value}>
             {props.children}
 
-            {/* zIndexは使わない: ImageCropperProviderはOverlayStackProviderの外側なので、
-                childrenの後ろに描くこのdivはoverlay-root(ドロワー等)よりDOM順で後ろ=前面 */}
             {imageUrl && (
                 <div
                     style={{

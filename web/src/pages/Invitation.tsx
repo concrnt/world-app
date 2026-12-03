@@ -151,8 +151,7 @@ export const InvitationPage = () => {
         >
             {pageTitle}
             <PostsBackground posts={recentPosts} />
-            {/* 小さい画面ではカードが画面より高くなるので、中央寄せの枠ごと伸びてページがスクロールするようにする。
-                zIndex は使わず、position を付けて先にある fixed の背景より DOM 順で前面に出す */}
+            {/* 小さい画面ではカードが画面より高くなるので、中央寄せの枠ごと伸びてページがスクロールするようにする */}
             <div
                 style={{
                     flex: 1,

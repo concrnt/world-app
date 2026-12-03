@@ -749,8 +749,6 @@ const Body = (props: BodyProps) => {
                 ) : (
                     <QueryTimeline ref={scrollRef} prefix={target.prefix} query={target.query} header={header} />
                 )}
-                {/* 流し込むと出入りのたびにタイムラインがヘッダーの高さだけずれるので、上に重ねる。
-                    zIndexは使わず、タイムラインの後ろに置くことで前面に出す(モーダル等のoverlayより前に出ないように) */}
                 <div
                     data-testid="profile-sticky-header"
                     style={{
