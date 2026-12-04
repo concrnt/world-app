@@ -39,11 +39,19 @@ jobs:
           # Xcode 27 では swift-rs が @_cdecl シンボルを公開し直すのに llvm-objcopy を使う
           components: llvm-tools
 
+      # target には各プラグインの Swift ライブラリ(swift-rs の成果物)も入る。Xcode が変わると静的ライブラリの
+      # 作りが変わり、古いものと混ぜてリンクすると Tauri モジュールが二重に入ってネイティブの画面表示が壊れるので、
+      # キャッシュを Xcode の版ごとに分ける
+      - name: Xcode version
+        id: xcode
+        run: echo "build=$(xcodebuild -version | awk '/Build version/ {print $3}')" >> "$GITHUB_OUTPUT"
+
       - name: Cache Rust
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
           cache-on-failure: true
+          key: xcode-${{ steps.xcode.outputs.build }}
 
       # ----------------------
       # signing
