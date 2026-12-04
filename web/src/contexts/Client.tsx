@@ -54,7 +54,7 @@ const ReloadClientContext = createContext<() => Promise<void>>(async () => {})
 
 const ClientSetupProgressContext = createContext<string>('')
 
-const readStoredString = (key: string): string | undefined => {
+export const readStoredString = (key: string): string | undefined => {
     const value = localStorage.getItem(key)
     if (!value) return undefined
 

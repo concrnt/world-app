@@ -21,7 +21,7 @@ import {
 } from 'react-router-dom'
 
 import { LoadingFull } from './components/LoadingFull'
-import { ClientProvider, useClient, useClientSetupProgress } from './contexts/Client'
+import { ClientProvider, readStoredString, useClient, useClientSetupProgress } from './contexts/Client'
 import { CachedThemeProvider, ThemeProvider } from './contexts/Theme'
 import { PreferenceProvider } from './contexts/Preference'
 import { HapticsProvider } from './contexts/Haptics'
@@ -205,9 +205,8 @@ const hasSession = (() => {
     // Domainが無くても鍵が残っていればWelcomeView(AuthedRoutesのfailedノード)に入れる。
     // ログアウトはDomain/SubKeyのみ破棄しマスターキーを残すため、ここでDomainを必須にすると
     // ログアウト後の再訪がランディングページに飛ばされ「このアカウントで続行」導線に到達できない
-    const masterKey = localStorage.getItem('PrivateKey')
-    const subKey = localStorage.getItem('SubKey')
-    return !!masterKey || !!subKey
+    // v1のゲスト閲覧は空文字("")を書き残すため、生の値ではなくClientProviderと同じ読み方で判定する
+    return !!readStoredString('PrivateKey') || !!readStoredString('SubKey')
 })()
 
 // client(≒プロフィール)が変わったら配下をまるごと作り直し、
