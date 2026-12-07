@@ -3,7 +3,6 @@ import reactFallbackThrottlePlugin from 'vite-plugin-react-fallback-throttle'
 import react from '@vitejs/plugin-react'
 import Info from 'unplugin-info/vite'
 
-// @ts-expect-error process is a nodejs global
 const host = process.env.TAURI_DEV_HOST
 
 // https://vite.dev/config/

@@ -38,7 +38,10 @@ interface ThemeContextState {
 const ThemeContext = createContext<ThemeContextState>(defaultTheme)
 
 export const ThemeProvider = (props: Props) => {
-    const theme = useMemo(() => Themes[props.themeName] ?? props.theme ?? defaultTheme, [props.themeName, props.theme])
+    const theme = useMemo(
+        () => (props.themeName ? Themes[props.themeName] : undefined) ?? props.theme ?? defaultTheme,
+        [props.themeName, props.theme]
+    )
 
     useLayoutEffect(() => {
         document.documentElement.style.setProperty('--content-text', theme.content.text)

@@ -321,7 +321,6 @@ export function Codeblock(props: CodeblockProps): ReactNode {
             }}
         >
             <Suspense fallback={<div>Loading...</div>}>
-                {/* @ts-expect-error: ? */}
                 <SyntaxHighlighter
                     style={materialDark}
                     language={props.language}

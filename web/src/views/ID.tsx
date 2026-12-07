@@ -139,11 +139,13 @@ export const IDView = () => {
             const parsed = JSON.parse(raw)
             if (typeof parsed.mnemonic === 'string' && parsed.mnemonic) {
                 const identity = LoadIdentity(parsed.mnemonic)
-                text = i18n.t('views.accountSetup.masterkeyFileTemplate', {
-                    ccid: slotCcid,
-                    mnemonic: identity.mnemonic_ja,
-                    domain: 'N/A'
-                })
+                if (identity) {
+                    text = i18n.t('views.accountSetup.masterkeyFileTemplate', {
+                        ccid: slotCcid,
+                        mnemonic: identity.mnemonic_ja,
+                        domain: 'N/A'
+                    })
+                }
             } else if (typeof parsed.privateKey === 'string' && parsed.privateKey) {
                 text = parsed.privateKey
             }

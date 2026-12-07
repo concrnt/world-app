@@ -50,7 +50,7 @@ const storeWebSession = (domain: string, ccid: string, masterKey: string, mnemon
                 const keypair = LoadKey(prevKeyRaw)
                 prevCcid = keypair ? ComputeCCID(keypair.publickey) : null
             } else if (prevMnemonicRaw) {
-                prevCcid = LoadIdentity(prevMnemonicRaw).CCID
+                prevCcid = LoadIdentity(prevMnemonicRaw)?.CCID ?? null
             }
         } catch {
             prevCcid = null

@@ -65,7 +65,7 @@ export const AsyncBusy: Story = {
     args: {
         children: '保存',
         busyChildren: '保存中...',
-        onClick: () => new Promise((resolve) => setTimeout(resolve, 2000))
+        onClick: fn(() => new Promise<void>((resolve) => setTimeout(resolve, 2000)))
     }
 }
 

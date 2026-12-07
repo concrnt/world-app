@@ -70,7 +70,7 @@ export const WelcomeView = () => {
             const mnemonic = readStoredString('Mnemonic')
             if (mnemonic) {
                 const identity = LoadIdentity(mnemonic)
-                if (identity.CCID === existingCCID) return identity
+                if (identity?.CCID === existingCCID) return identity
             }
             const keypair = LoadKey(masterKey)
             if (!keypair) return null
