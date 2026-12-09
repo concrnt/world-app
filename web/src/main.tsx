@@ -45,6 +45,7 @@ import { SettingsView } from './views/Settings'
 import { NotificationSettingsView } from './views/NotificationSettings'
 import { ThemeSettingsView } from './views/ThemeSettings'
 import { DisplaySettingsView } from './views/DisplaySettings'
+import { OtherSettingsView } from './views/OtherSettings'
 import { FontSizeSettingsView } from './views/FontSizeSettings'
 import { IntegrationSettingsView } from './views/IntegrationSettings'
 import { LanguageSettingsView } from './views/LanguageSettings'
@@ -327,6 +328,14 @@ const AuthedRoutes = () => (
                                                                                     element={
                                                                                         <SettingsBackProvider>
                                                                                             <InvitationSettingsView />
+                                                                                        </SettingsBackProvider>
+                                                                                    }
+                                                                                />
+                                                                                <Route
+                                                                                    path="settings/other"
+                                                                                    element={
+                                                                                        <SettingsBackProvider>
+                                                                                            <OtherSettingsView />
                                                                                         </SettingsBackProvider>
                                                                                     }
                                                                                 />

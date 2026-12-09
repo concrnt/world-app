@@ -41,18 +41,23 @@
             "media": "Media",
             "integrations": "Integrations",
             "devTools": "Developer Tools",
-            "account": "Account",
-            "clearCache": "Clear Cache",
             "logout": "Logout",
+            "logoutConfirmTitle": "Log out?",
+            "cancel": "Cancel",
+            "other": "Other",
+            "mutedUsers": "Muted users",
+            "invitation": "Invitations"
+        },
+        "otherSettings": {
+            "title": "Other",
+            "clearCache": "Clear Cache",
             "appInfo": {
                 "title": "App Info",
                 "version": "Version",
                 "buildTime": "Build Time",
                 "branch": "Branch",
                 "commit": "Commit"
-            },
-            "mutedUsers": "Muted users",
-            "invitation": "Invitations"
+            }
         },
         "displaySettings": {
             "title": "Display & Customization",
