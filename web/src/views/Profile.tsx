@@ -1,23 +1,7 @@
 import type { ReactNode } from 'react'
 import { startTransition, Suspense, use, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-    Avatar,
-    ButtonBase,
-    CCWallpaper,
-    Confirm,
-    IconButton,
-    Text,
-    Button,
-    Tabs,
-    Tab,
-    Divider,
-    useTheme,
-    ListItem,
-    useAnchor,
-    Tooltip,
-    OverlaySurface
-} from '@concrnt/ui'
+import { Confirm, IconButton, Text, Button, Tabs, Tab, Divider, ListItem, useAnchor, OverlaySurface } from '@concrnt/ui'
 import { CfmRenderer } from '../components/CfmRenderer'
 import { View } from '../components/View'
 import { Header } from '../components/Header'
@@ -30,14 +14,15 @@ import { ProfileQRCard } from '../components/ProfileQRCard'
 import { MdEdit } from 'react-icons/md'
 import { ProfileEditor } from '../components/ProfileEditor'
 import { ProfileLinks } from '../components/ProfileLinks'
+import { ProfileHeader } from '../components/ProfileHeader'
+import { ProfileInspector } from '../components/ProfileInspector'
 import { Drawer } from '../components/Drawer'
-import { useNavigation } from '../contexts/Navigation'
 import { QueryTimeline } from '../components/QueryTimeline'
 import { MediaGridTimeline } from '../components/MediaGridTimeline'
 import { usePersistent } from '../hooks/usePersistent'
 import { usePreference } from '../contexts/Preference'
 import type { Document } from '@concrnt/client'
-import { NotFoundError, PermissionError } from '@concrnt/client'
+import { NotFoundError } from '@concrnt/client'
 import { ErrorBoundary } from 'react-error-boundary'
 import { RenderError } from '../components/message/RenderError'
 import { useDomainStatus } from '../hooks/useDomainStatus'
@@ -50,8 +35,7 @@ import { Select } from '../components/Select'
 import { useSubscribe } from '../hooks/useSubscribe'
 import { ProfileName } from '../components/ProfileName'
 import { PrivateContentDoor } from '../components/PrivateContentDoor'
-import { MdLock, MdDns, MdGridView, MdViewAgenda } from 'react-icons/md'
-import { useMediaViewer } from '../contexts/MediaViewer'
+import { MdGridView, MdViewAgenda } from 'react-icons/md'
 import { useMediaProxy } from '../contexts/MediaProxy'
 import { useIsMobile } from '../hooks/useIsMobile'
 import { useNavigate } from 'react-router-dom'
@@ -128,7 +112,7 @@ export const ProfileView = (props: Props) => {
             .getDocument<ProfileSchema>(profileKey, props.hint, { cache: 'no-cache' })
             .then((doc) => setFreshProfile(doc))
             .catch(() => {
-                // 権限エラー/404等はキャッシュ由来の表示(restricted/Anonymous)を維持する
+                // 失敗時はキャッシュ由来の表示を維持する
             })
     }, [client, profileKey, props.hint, reload])
 
@@ -142,13 +126,11 @@ export const ProfileView = (props: Props) => {
             .catch(() => setLinks([]))
     }, [client, props.ccid, props.profileName, props.hint, reload])
 
-    const profilePromise = useMemo<Promise<Document<ProfileSchema> | 'restricted'>>(() => {
+    const profilePromise = useMemo<Promise<Document<ProfileSchema> | null>>(() => {
         return client.api
             .getDocument<ProfileSchema>(semantics.profile(props.ccid, props.profileName ?? 'main'), props.hint)
-            .catch((err): Document<ProfileSchema> | 'restricted' => {
-                if (err instanceof PermissionError) {
-                    return 'restricted'
-                }
+            .catch((err): Document<ProfileSchema> | null => {
+                if (err instanceof NotFoundError) return null
                 const tmp: Document<ProfileSchema> = {
                     kind: 'record',
                     key: semantics.profile(props.ccid, props.profileName ?? 'main'),
@@ -191,7 +173,7 @@ export const ProfileView = (props: Props) => {
 interface InnerProps {
     ccid: string
     userPromise: Promise<User | null>
-    profilePromise: Promise<Document<ProfileSchema> | 'restricted'>
+    profilePromise: Promise<Document<ProfileSchema> | null>
     freshProfile: Document<ProfileSchema> | null
     links: ProfileLinksSchema['links']
     profileName: string
@@ -204,14 +186,22 @@ const Inner = (props: InnerProps) => {
     // use()は条件付き呼び出しが許可されている。fresh値が届いたらキャッシュ側は読まない
     const profile = props.freshProfile ?? use(props.profilePromise)
 
-    if (user === null) {
-        return <Text>{t('userNotFound')}</Text>
+    if (user === null || profile === null) {
+        return (
+            <div
+                style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: CssVar.space(1),
+                    padding: CssVar.space(4)
+                }}
+            >
+                <Text style={{ fontSize: '4rem', fontWeight: 'bold' }}>404</Text>
+                <Text variant="h3">{t(user === null ? 'userNotFound' : 'profileNotFound')}</Text>
+            </div>
+        )
     }
-
-    if (profile === 'restricted') {
-        return <RestrictedBody ccid={props.ccid} user={user} profileName={props.profileName} />
-    }
-
     return (
         <Body
             ccid={props.ccid}
@@ -239,17 +229,20 @@ const Body = (props: BodyProps) => {
     const profile = props.profile
 
     const { client } = useClient()
-    const theme = useTheme()
     // フォロー数はユーザーのドメインから、フォローされているバッジは自ドメインから取る
     const userStatus = useDomainStatus(props.user.domain)
     const homeStatus = useDomainStatus()
 
-    const navigation = useNavigation()
     const navigate = useNavigate()
     const menuAnchor = useAnchor()
-    const mediaViewer = useMediaViewer()
 
     const isMe = client.ccid === props.ccid
+    // 鍵垢はプロフィール文書自体は読めて、そのポリシーの閲覧者リストに自分が居なければ投稿が見えない
+    const readersPolicy = profile.policy?.entries?.find(
+        (e) => e.url === 'https://policy.concrnt.world/t/restrict-readers.json'
+    )
+    const restricted =
+        !!readersPolicy && props.ccid !== client.ccid && !(readersPolicy.params?.entities ?? []).includes(client.ccid)
 
     const [blocks] = useSubscribe(client.blocks)
     const isBlocking = blocks.includes(props.ccid)
@@ -265,6 +258,7 @@ const Body = (props: BodyProps) => {
     const [blockConfirmOpen, setBlockConfirmOpen] = useState(false)
     const [unblockConfirmOpen, setUnblockConfirmOpen] = useState(false)
     const [profileEditorOpen, setProfileEditorOpen] = useState(false)
+    const [inspectorOpen, setInspectorOpen] = useState(false)
     const [ackListTab, setAckListTab] = useState<'acknowledging' | 'acknowledgers' | null>(null)
     const isMobile = useIsMobile()
     const [linkCopied, setLinkCopied] = useState(false)
@@ -369,6 +363,17 @@ const Body = (props: BodyProps) => {
                 <Text>{t('showQrCode')}</Text>
             </ListItem>
         )
+        options.push(
+            <ListItem
+                key="copyCcid"
+                onClick={() => {
+                    void navigator.clipboard?.writeText(props.ccid)
+                    setMenuOpen(false)
+                }}
+            >
+                <Text>{t('copyCcid')}</Text>
+            </ListItem>
+        )
         if (!isMe) {
             options.push(
                 <ListItem
@@ -418,6 +423,17 @@ const Body = (props: BodyProps) => {
                 )
             }
         }
+        options.push(
+            <ListItem
+                key="details"
+                onClick={() => {
+                    setMenuOpen(false)
+                    setInspectorOpen(true)
+                }}
+            >
+                <Text>{t('details')}</Text>
+            </ListItem>
+        )
         return options
     }, [
         isBlocking,
@@ -438,39 +454,20 @@ const Body = (props: BodyProps) => {
     // グリッド/リスト両方のタイムラインで同じヘッダーを使うため持ち上げる
     const header = (
         <>
-            <div
-                style={{
-                    position: 'relative'
-                }}
-            >
-                <CCWallpaper
-                    src={getImageURL(profile.value.banner)}
-                    style={{
-                        paddingTop: theme.variant === 'classic' ? 'env(safe-area-inset-top)' : undefined,
-                        height: '150px'
-                    }}
-                >
-                    <div
-                        style={{
-                            width: '100%',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            padding: CssVar.space(1),
-                            gap: CssVar.space(1)
-                        }}
-                    >
-                        <div
-                            style={{
-                                color: theme.variant === 'classic' ? CssVar.backdropText : CssVar.uiText,
-                                height: '40px',
-                                width: '40px'
-                            }}
-                        >
-                            {navigation.backNode}
-                        </div>
-                        <div style={{ flex: 1 }} />
-                        {/* 投稿検索は crawler(mainnet)の explorer に、このプロフィールのホームタイムラインを in: フィルターにして委ねる */}
+            <ProfileHeader
+                ccid={props.ccid}
+                avatar={profile.value.avatar}
+                banner={getImageURL(profile.value.banner)}
+                main={
+                    props.profileName !== 'main'
+                        ? {
+                              avatar: props.user.profile.avatar,
+                              onClick: () => void navigate(profilePath(props.ccid, undefined, props.user.alias))
+                          }
+                        : undefined
+                }
+                actions={
+                    <>
                         {client.server.layer === 'concrnt-mainnet' && (
                             <IconButton
                                 variant="contained"
@@ -499,74 +496,10 @@ const Body = (props: BodyProps) => {
                                 <MdMoreHoriz size={24} />
                             </IconButton>
                         )}
-                    </div>
-                </CCWallpaper>
-                <div
-                    style={{
-                        position: 'absolute',
-                        transform: 'translateY(-50%)',
-                        left: CssVar.space(2),
-                        width: '100px',
-                        height: '100px'
-                    }}
-                >
-                    <Avatar
-                        ccid={props.ccid}
-                        style={{
-                            width: `100px`,
-                            height: `100px`,
-                            cursor: profile.value.avatar ? 'pointer' : undefined
-                        }}
-                        src={profile.value.avatar}
-                        onClick={() => {
-                            const avatar = profile.value.avatar
-                            if (!avatar) return
-                            mediaViewer.open([{ mediaURL: avatar, mediaType: 'image/*' }])
-                        }}
-                    />
-                    {props.profileName !== 'main' && (
-                        // サブプロフィール表示中はメインプロフィールのアバターを右下に重ね、クリックでメインへ遷移する
-                        <div style={{ position: 'absolute', right: '-6px', bottom: '-6px' }}>
-                            <Tooltip content={<Text>{t('mainProfile')}</Text>}>
-                                <ButtonBase
-                                    aria-label={t('mainProfile')}
-                                    style={{
-                                        padding: 0,
-                                        borderRadius: '6px',
-                                        border: `2px solid ${CssVar.contentBackground}`,
-                                        backgroundColor: CssVar.contentBackground,
-                                        display: 'block'
-                                    }}
-                                    onClick={() => navigate(profilePath(props.ccid, undefined, props.user.alias))}
-                                >
-                                    <Avatar
-                                        ccid={props.ccid}
-                                        src={props.user.profile.avatar}
-                                        style={{ width: '32px', height: '32px' }}
-                                    />
-                                </ButtonBase>
-                            </Tooltip>
-                        </div>
-                    )}
-                </div>
-            </div>
-            <div
-                style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: CssVar.space(2),
-                    padding: `0 ${CssVar.space(2)}`
-                }}
-            >
-                <div
-                    style={{
-                        minHeight: `50px`,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'flex-end'
-                    }}
-                >
-                    {isMe ? (
+                    </>
+                }
+                button={
+                    isMe ? (
                         <Button
                             variant="outlined"
                             startIcon={<MdEdit size={20} />}
@@ -584,29 +517,16 @@ const Body = (props: BodyProps) => {
                                 })
                             }}
                         />
-                    )}
-                </div>
-                <div>
-                    <div ref={nameRef}>
-                        <Text
-                            variant="h6"
-                            style={{
-                                fontWeight: 'bold',
-                                fontSize: '1.2rem',
-                                textDecoration: isBlocking ? 'line-through' : undefined
-                            }}
-                        >
-                            <ProfileName document={profile} />
-                        </Text>
-                    </div>
-                    <Text
-                        style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: CssVar.space(1),
-                            flexWrap: 'wrap'
-                        }}
-                    >
+                    )
+                }
+                nameRef={nameRef}
+                name={
+                    <span style={{ textDecoration: isBlocking ? 'line-through' : undefined }}>
+                        <ProfileName document={profile} />
+                    </span>
+                }
+                sub={
+                    <>
                         {props.user?.alias ? '@' + props.user.alias : null}
                         {client.ccid && !isMe && (
                             // 自ドメインのacknowledgersの取得失敗は装飾だけの問題なのでここで握りつぶし、復帰時に取り直す
@@ -620,23 +540,9 @@ const Body = (props: BodyProps) => {
                                 </Suspense>
                             </ErrorBoundary>
                         )}
-                    </Text>
-                </div>
-                <div>
-                    <Text variant="caption">{props.ccid}</Text>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: CssVar.space(0.5) }}>
-                    <MdDns size={14} style={{ opacity: 0.7 }} />
-                    <Text variant="caption">{props.user.domain}</Text>
-                </div>
-                <div style={{ wordBreak: 'break-word' }}>
-                    {profile.value.description ? (
-                        <CfmRenderer messagebody={profile.value.description} emojiDict={{}} />
-                    ) : (
-                        <Text>{t('noDescription')}</Text>
-                    )}
-                </div>
-                <ProfileLinks links={props.links} pageURL={isMe ? linksPageURL : undefined} />
+                    </>
+                }
+            >
                 <div
                     style={{
                         display: 'flex',
@@ -666,65 +572,78 @@ const Body = (props: BodyProps) => {
                         </ErrorBoundary>
                     </div>
                 </div>
-            </div>
-            <Tabs>
-                <Tab
-                    selected={tab === 'posts'}
-                    onClick={() => setTab('posts')}
-                    groupId="profile-tabs"
-                    style={{
-                        color: CssVar.contentText
-                    }}
-                >
-                    Posts
-                </Tab>
-                <Tab
-                    selected={tab === 'media'}
-                    onClick={() => setTab('media')}
-                    groupId="profile-tabs"
-                    style={{
-                        color: CssVar.contentText
-                    }}
-                >
-                    Media
-                </Tab>
-                <Tab
-                    selected={tab === 'activity'}
-                    onClick={() => setTab('activity')}
-                    groupId="profile-tabs"
-                    style={{
-                        color: CssVar.contentText
-                    }}
-                >
-                    Activity
-                </Tab>
-            </Tabs>
-            {tab === 'media' && (
+
+                <div style={{ wordBreak: 'break-word' }}>
+                    {profile.value.description ? (
+                        <CfmRenderer messagebody={profile.value.description} emojiDict={{}} />
+                    ) : (
+                        <Text>{t('noDescription')}</Text>
+                    )}
+                </div>
+                <ProfileLinks links={props.links} pageURL={isMe ? linksPageURL : undefined} />
+            </ProfileHeader>
+            {!restricted && (
                 <>
-                    <div
-                        style={{
-                            display: 'flex',
-                            justifyContent: 'flex-end',
-                            gap: CssVar.space(1),
-                            padding: `${CssVar.space(1)} ${CssVar.space(2)}`
-                        }}
-                    >
-                        <IconButton
-                            title={t('mediaViewList')}
-                            onClick={() => setMediaView('list')}
-                            style={{ opacity: mediaView === 'list' ? 1 : 0.5 }}
+                    <Tabs>
+                        <Tab
+                            selected={tab === 'posts'}
+                            onClick={() => setTab('posts')}
+                            groupId="profile-tabs"
+                            style={{
+                                color: CssVar.contentText
+                            }}
                         >
-                            <MdViewAgenda size={20} />
-                        </IconButton>
-                        <IconButton
-                            title={t('mediaViewGrid')}
-                            onClick={() => setMediaView('grid')}
-                            style={{ opacity: mediaView === 'grid' ? 1 : 0.5 }}
+                            Posts
+                        </Tab>
+                        <Tab
+                            selected={tab === 'media'}
+                            onClick={() => setTab('media')}
+                            groupId="profile-tabs"
+                            style={{
+                                color: CssVar.contentText
+                            }}
                         >
-                            <MdGridView size={20} />
-                        </IconButton>
-                    </div>
-                    <Divider />
+                            Media
+                        </Tab>
+                        <Tab
+                            selected={tab === 'activity'}
+                            onClick={() => setTab('activity')}
+                            groupId="profile-tabs"
+                            style={{
+                                color: CssVar.contentText
+                            }}
+                        >
+                            Activity
+                        </Tab>
+                    </Tabs>
+                    {tab === 'media' && (
+                        <>
+                            <div
+                                style={{
+                                    display: 'flex',
+                                    justifyContent: 'flex-end',
+                                    gap: CssVar.space(1),
+                                    padding: `${CssVar.space(1)} ${CssVar.space(2)}`
+                                }}
+                            >
+                                <IconButton
+                                    title={t('mediaViewList')}
+                                    onClick={() => setMediaView('list')}
+                                    style={{ opacity: mediaView === 'list' ? 1 : 0.5 }}
+                                >
+                                    <MdViewAgenda size={20} />
+                                </IconButton>
+                                <IconButton
+                                    title={t('mediaViewGrid')}
+                                    onClick={() => setMediaView('grid')}
+                                    style={{ opacity: mediaView === 'grid' ? 1 : 0.5 }}
+                                >
+                                    <MdGridView size={20} />
+                                </IconButton>
+                            </div>
+                            <Divider />
+                        </>
+                    )}
                 </>
             )}
         </>
@@ -744,7 +663,17 @@ const Body = (props: BodyProps) => {
                     overflow: 'hidden'
                 }}
             >
-                {tab === 'media' && mediaView === 'grid' ? (
+                {restricted ? (
+                    <div style={{ flex: 1, overflowY: 'auto' }}>
+                        {header}
+                        <PrivateContentDoor
+                            kind="profile"
+                            targetUri={semantics.profile(props.ccid, props.profileName)}
+                            owner={props.ccid}
+                            notifyProfile={props.profileName}
+                        />
+                    </div>
+                ) : tab === 'media' && mediaView === 'grid' ? (
                     <MediaGridTimeline ref={scrollRef} prefix={target.prefix} query={target.query} header={header} />
                 ) : (
                     <QueryTimeline ref={scrollRef} prefix={target.prefix} query={target.query} header={header} />
@@ -890,6 +819,9 @@ const Body = (props: BodyProps) => {
                     }}
                 />
             </Drawer>
+            <Drawer open={inspectorOpen} onClose={() => setInspectorOpen(false)}>
+                <ProfileInspector user={props.user} profileName={props.profileName} />
+            </Drawer>
             <Drawer open={ackListTab !== null} onClose={() => setAckListTab(null)}>
                 {ackListTab && (
                     <AcknowledgeList
@@ -901,171 +833,5 @@ const Body = (props: BodyProps) => {
                 )}
             </Drawer>
         </>
-    )
-}
-
-interface RestrictedBodyProps {
-    ccid: string
-    user: User
-    profileName: string
-}
-
-const RestrictedBody = (props: RestrictedBodyProps) => {
-    const { t } = useTranslation('', { keyPrefix: 'views.profile' })
-    const { client } = useClient()
-    const homeStatus = useDomainStatus()
-    const theme = useTheme()
-    const navigation = useNavigation()
-    const navigate = useNavigate()
-
-    const isMe = client.ccid === props.ccid
-
-    return (
-        <div
-            style={{
-                display: 'flex',
-                flexDirection: 'column'
-            }}
-        >
-            <div
-                style={{
-                    position: 'relative'
-                }}
-            >
-                <CCWallpaper
-                    style={{
-                        paddingTop: theme.variant === 'classic' ? 'env(safe-area-inset-top)' : undefined,
-                        height: '150px'
-                    }}
-                >
-                    <div
-                        style={{
-                            width: '100%',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            padding: CssVar.space(1),
-                            gap: CssVar.space(1)
-                        }}
-                    >
-                        <div
-                            style={{
-                                color: theme.variant === 'classic' ? CssVar.backdropText : CssVar.uiText,
-                                height: '40px',
-                                width: '40px'
-                            }}
-                        >
-                            {navigation.backNode}
-                        </div>
-                        <div style={{ flex: 1 }} />
-                    </div>
-                </CCWallpaper>
-                <div
-                    style={{
-                        position: 'absolute',
-                        transform: 'translateY(-50%)',
-                        left: CssVar.space(2),
-                        width: '100px',
-                        height: '100px'
-                    }}
-                >
-                    <Avatar
-                        ccid={props.ccid}
-                        style={{
-                            width: `100px`,
-                            height: `100px`
-                        }}
-                    />
-                    {props.profileName !== 'main' && (
-                        // サブプロフィール表示中はメインプロフィールのアバターを右下に重ね、クリックでメインへ遷移する
-                        <div style={{ position: 'absolute', right: '-6px', bottom: '-6px' }}>
-                            <Tooltip content={<Text>{t('mainProfile')}</Text>}>
-                                <ButtonBase
-                                    aria-label={t('mainProfile')}
-                                    style={{
-                                        padding: 0,
-                                        borderRadius: '6px',
-                                        border: `2px solid ${CssVar.contentBackground}`,
-                                        backgroundColor: CssVar.contentBackground,
-                                        display: 'block'
-                                    }}
-                                    onClick={() => navigate(profilePath(props.ccid, undefined, props.user.alias))}
-                                >
-                                    <Avatar
-                                        ccid={props.ccid}
-                                        src={props.user.profile.avatar}
-                                        style={{ width: '32px', height: '32px' }}
-                                    />
-                                </ButtonBase>
-                            </Tooltip>
-                        </div>
-                    )}
-                </div>
-            </div>
-            <div
-                style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: CssVar.space(2),
-                    padding: `0 ${CssVar.space(2)}`
-                }}
-            >
-                <div
-                    style={{
-                        minHeight: `50px`,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'flex-end'
-                    }}
-                >
-                    {!isMe && (
-                        <AcknowledgeButton
-                            ccid={props.ccid}
-                            watchTarget={semantics.homeTimeline(props.ccid, props.profileName)}
-                        />
-                    )}
-                </div>
-                <div>
-                    <Text
-                        variant="h6"
-                        style={{
-                            fontWeight: 'bold',
-                            fontSize: '1.2rem',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: CssVar.space(1)
-                        }}
-                    >
-                        {props.user.alias ?? props.ccid}
-                        <MdLock />
-                        {client.ccid && !isMe && (
-                            // 自ドメインのacknowledgersの取得失敗は装飾だけの問題なのでここで握りつぶし、復帰時に取り直す
-                            <ErrorBoundary
-                                fallback={null}
-                                resetKeys={[homeStatus.onlineSince]}
-                                onReset={() => client.acknowledgers.reload()}
-                            >
-                                <Suspense fallback={null}>
-                                    <FollowedBadge ccid={props.ccid} />
-                                </Suspense>
-                            </ErrorBoundary>
-                        )}
-                    </Text>
-                </div>
-                <div>
-                    <Text variant="caption">{props.ccid}</Text>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: CssVar.space(0.5) }}>
-                    <MdDns size={14} style={{ opacity: 0.7 }} />
-                    <Text variant="caption">{props.user.domain}</Text>
-                </div>
-            </div>
-            <PrivateContentDoor
-                kind="profile"
-                targetUri={semantics.profile(props.ccid, props.profileName)}
-                owner={props.ccid}
-                notifyProfile={props.profileName}
-            />
-        </div>
     )
 }

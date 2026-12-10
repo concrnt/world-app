@@ -11,12 +11,9 @@ interface Props {
     style?: CSSProperties
 }
 
-const pressedStyle: CSSProperties = {
-    backgroundColor: `rgb(from ${CssVar.backdropText} r g b / 0.08)`
-}
-
 const indicatorInlineInset = `calc(${CssVar.space(1)} / 2)`
 const indicatorHeight = '4px'
+
 const tabPadding = '0.5rem'
 
 export const Tab = (props: Props) => {
@@ -25,9 +22,6 @@ export const Tab = (props: Props) => {
             style={{
                 flex: 1,
                 width: '100%',
-                minHeight: '48px',
-                // 下paddingは持たせず、インジケーターをボタン下端(=Tabsの下線)に密着させる
-                padding: `${tabPadding} ${tabPadding} 0`,
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center',
@@ -35,10 +29,13 @@ export const Tab = (props: Props) => {
                 fontWeight: 500,
                 fontFamily: 'inherit',
                 borderRadius: CssVar.round(1),
+                padding: `${tabPadding} ${tabPadding} 0`,
                 ...props.style
             }}
             onClick={props.onClick}
-            pressedStyle={pressedStyle}
+            pressedStyle={{
+                backgroundColor: `rgb(from ${CssVar.backdropText} r g b / 0.08)`
+            }}
         >
             <div
                 style={{
@@ -46,10 +43,8 @@ export const Tab = (props: Props) => {
                     display: 'inline-flex',
                     justifyContent: 'center',
                     alignItems: 'center',
-                    // ボタンの下端まで伸ばし、インジケーターの位置をボタン下端に揃える
                     alignSelf: 'stretch',
                     paddingInline: indicatorInlineInset,
-                    // 上paddingと同量ぶん下を空け、ラベルをボタンの中央に保つ
                     paddingBottom: tabPadding
                 }}
             >
