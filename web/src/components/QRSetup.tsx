@@ -138,7 +138,7 @@ export const QRSetup = () => {
                     continue
                 }
 
-                const credentialResults = cred.getClientExtensionResults()
+                const credentialResults = (cred as PublicKeyCredential).getClientExtensionResults()
                 console.log('Credential Results:', credentialResults)
 
                 const prfRes = credentialResults?.prf?.results
@@ -149,7 +149,7 @@ export const QRSetup = () => {
                 }
                 console.log('PRF First:', prfRes.first)
 
-                const firstBuf = new Uint8Array(prfRes.first)
+                const firstBuf = new Uint8Array(prfRes.first as ArrayBuffer)
                 const identity = DeriveIdentity(firstBuf)
 
                 const keyID = ComputeCKID(identity.publicKey)
@@ -173,7 +173,7 @@ export const QRSetup = () => {
                         const keypair = LoadKey(prevKeyRaw)
                         prevCcid = keypair ? ComputeCCID(keypair.publickey) : null
                     } else if (prevMnemonicRaw) {
-                        prevCcid = LoadIdentity(prevMnemonicRaw).CCID
+                        prevCcid = LoadIdentity(prevMnemonicRaw)?.CCID ?? null
                     }
                 } catch {
                     prevCcid = null

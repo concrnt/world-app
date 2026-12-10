@@ -22,7 +22,13 @@ const Demo = () => {
     return (
         <div style={{ padding: '16px', display: 'flex', gap: '8px' }}>
             <Button onClick={() => setMenuOpen(true)}>メニューを開く</Button>
-            <Button onClick={() => stack.closeTop()}>closeTop(バック相当)</Button>
+            <Button
+                onClick={() => {
+                    stack.closeTop()
+                }}
+            >
+                closeTop(バック相当)
+            </Button>
             <Select
                 open={menuOpen}
                 onClose={() => setMenuOpen(false)}
@@ -75,7 +81,7 @@ const meta = {
 } satisfies Meta<typeof OverlayStackProvider>
 
 export default meta
-type Story = StoryObj<typeof meta>
+type Story = StoryObj
 
 export const Playground: Story = {
     render: () => (

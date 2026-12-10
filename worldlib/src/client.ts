@@ -521,12 +521,13 @@ export class Client {
         const delays = Client.recoveryDelays
         const delay = delays[Math.min(recovery.attempt, delays.length - 1)]
         this.setNextRetryAt(host, Date.now() + delay)
-        recovery.timer = setTimeout(async () => {
+        recovery.timer = setTimeout(() => {
             recovery.timer = null
             this.setNextRetryAt(host, null)
             recovery.attempt++
-            await this.probeDomain(host)
-            if (!this.getDomainStatus(host).online && !recovery.timer) this.scheduleRecoveryProbe(host)
+            void this.probeDomain(host).then(() => {
+                if (!this.getDomainStatus(host).online && !recovery.timer) this.scheduleRecoveryProbe(host)
+            })
         }, delay)
     }
 
