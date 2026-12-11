@@ -1,5 +1,6 @@
 import type { ReactNode, RefObject } from 'react'
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react'
+import { useVisibilityChange } from '../components/VisibilityAuto'
 
 export interface RenderedBodyState {
     // 描画済み本文の要素。RenderedBody(components/message)が付ける
@@ -28,6 +29,16 @@ export const RenderedBodyProvider = (props: Props): ReactNode => {
         setText(current)
         return current
     }, [])
+
+    // content-visibility でスキップ中に読んだ innerText は空なので、表示されたら読み直す
+    useVisibilityChange(
+        useCallback(
+            (visible: boolean) => {
+                if (visible) update()
+            },
+            [update]
+        )
+    )
 
     const value = useMemo<RenderedBodyState>(() => ({ ref, text, update }), [text, update])
 

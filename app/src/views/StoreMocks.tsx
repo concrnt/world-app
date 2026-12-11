@@ -23,6 +23,7 @@ import { Header } from '../ui/Header'
 import { FAB } from '../ui/FAB'
 import { CssVar } from '../types/Theme'
 import { MessageLayout } from '../components/message/MessageLayout'
+import { VisibilityAuto } from '../components/VisibilityAuto'
 
 type MockPost = {
     ccid: string
@@ -426,10 +427,9 @@ const MockTimeline = ({ posts }: { posts: MockPost[] }) => {
 const MockTimelineCell = ({ post }: { post: MockPost }) => {
     return (
         <>
-            <div
+            <VisibilityAuto
                 style={{
-                    padding: `0 ${CssVar.space(2)}`,
-                    contentVisibility: 'auto'
+                    padding: `0 ${CssVar.space(2)}`
                 }}
             >
                 <MessageLayout
@@ -444,7 +444,7 @@ const MockTimelineCell = ({ post }: { post: MockPost }) => {
                     <CfmRenderer messagebody={post.body} emojiDict={{}} />
                     <MockMessageFooter post={post} />
                 </MessageLayout>
-            </div>
+            </VisibilityAuto>
             <div style={{ height: '1px', backgroundColor: CssVar.divider }} />
         </>
     )

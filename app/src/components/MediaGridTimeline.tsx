@@ -12,6 +12,7 @@ import { PullToRefresh } from './PullToRefresh'
 import type { Media } from './MediaGallery/main'
 import { MediaTile } from './MediaGallery/main'
 import { useMediaViewer } from '../contexts/MediaViewer'
+import { VisibilityAuto } from './VisibilityAuto'
 
 // メディア投稿のクエリ結果をクライアント側で展開し、1メディア=1タイルの平坦な一覧として描画する。
 // NotificationTimelineと同じく reader.body を iter カーソルで差分処理して積み上げる
@@ -275,9 +276,8 @@ const MediaGridTimelineInner = (props: Props) => {
                 >
                     {items.map((item, index) => (
                         <ErrorBoundary key={item.key} FallbackComponent={RenderError}>
-                            <div
+                            <VisibilityAuto
                                 style={{
-                                    contentVisibility: 'auto',
                                     containIntrinsicSize: `auto ${TILE_MIN_WIDTH}`
                                 }}
                             >
@@ -307,7 +307,7 @@ const MediaGridTimelineInner = (props: Props) => {
                                         )
                                     }}
                                 />
-                            </div>
+                            </VisibilityAuto>
                         </ErrorBoundary>
                     ))}
                     {loading &&

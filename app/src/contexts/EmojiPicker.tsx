@@ -12,6 +12,7 @@ import { useMediaProxy } from './MediaProxy'
 import { EMOJI_PACKAGE_SCHEMA, ensureEmojiPackageList } from '../utils/emojiPackages'
 import type { List, ListEntry } from '@concrnt/worldlib'
 import styles from './EmojiPicker.module.css'
+import { VisibilityAuto } from '../components/VisibilityAuto'
 
 // ---- Types ----
 
@@ -838,12 +839,11 @@ export const EmojiPickerProvider = (props: Props) => {
                                 </div>
                             ) : (
                                 rows.map((row, rowIndex) => (
-                                    <div
+                                    <VisibilityAuto
                                         key={rowIndex}
                                         style={{
                                             display: 'grid',
                                             gridTemplateColumns: `repeat(${COLS}, 1fr)`,
-                                            contentVisibility: 'auto',
                                             containIntrinsicHeight: '44px'
                                         }}
                                     >
@@ -901,7 +901,7 @@ export const EmojiPickerProvider = (props: Props) => {
                                                 />
                                             </button>
                                         ))}
-                                    </div>
+                                    </VisibilityAuto>
                                 ))
                             )}
                         </div>

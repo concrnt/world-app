@@ -25,6 +25,7 @@ import { RenderError } from './message/RenderError'
 import { MessageSkeleton } from './message/MessageSkeleton'
 import { Loading } from './message/Loading'
 import { PullToRefresh } from './PullToRefresh'
+import { VisibilityAuto } from './VisibilityAuto'
 
 interface Props extends ScrollViewProps {
     prefix: string
@@ -263,10 +264,9 @@ const Cell = memo<CellProps>(({ item }: CellProps) => {
     return (
         <>
             <ErrorBoundary FallbackComponent={RenderError}>
-                <div
+                <VisibilityAuto
                     style={{
                         padding: `0 ${CssVar.space(2)}`,
-                        contentVisibility: 'auto',
                         containIntrinsicSize: 'auto 120px',
                         // スキップ中(画面外・Activity復帰直後)の行がflexで縮むと、Chromium系では復帰時に
                         // 内容高が画面に満たずスクロール位置が0にクランプされる
@@ -276,7 +276,7 @@ const Cell = memo<CellProps>(({ item }: CellProps) => {
                     <Suspense key={item.timestamp.getTime() ?? item.href} fallback={<MessageSkeleton />}>
                         <MessageContainer uri={item.href} source={item.source} />
                     </Suspense>
-                </div>
+                </VisibilityAuto>
             </ErrorBoundary>
             <Divider inset />
         </>
