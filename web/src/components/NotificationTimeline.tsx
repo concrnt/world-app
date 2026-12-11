@@ -41,6 +41,7 @@ import { ErrorBoundary } from 'react-error-boundary'
 import { MdStar, MdEmojiEmotions, MdPersonAdd, MdLock } from 'react-icons/md'
 import { PullToRefresh } from './PullToRefresh'
 import { useNavigate } from 'react-router-dom'
+import { VisibilityAuto } from './VisibilityAuto'
 
 // 通知を集約した表示単位
 // - summarised-like: 同じ投稿に対する Like をまとめたもの
@@ -460,10 +461,9 @@ const NotificationTimelineInner = (props: Props) => {
                     {notifications.map((n) => (
                         <Fragment key={n.key}>
                             <ErrorBoundary FallbackComponent={RenderError}>
-                                <div
+                                <VisibilityAuto
                                     style={{
                                         padding: `0 ${CssVar.space(2)}`,
-                                        contentVisibility: 'auto',
                                         containIntrinsicSize: 'auto 80px',
                                         // スキップ中(画面外・Activity復帰直後)の行がflexで縮むと、Chromium系では復帰時に
                                         // 内容高が画面に満たずスクロール位置が0にクランプされる
@@ -478,7 +478,7 @@ const NotificationTimelineInner = (props: Props) => {
                                     {n.type === 'normal' && n.href && (
                                         <NormalNotification href={n.href} source={n.source} />
                                     )}
-                                </div>
+                                </VisibilityAuto>
                             </ErrorBoundary>
                             <Divider inset />
                         </Fragment>

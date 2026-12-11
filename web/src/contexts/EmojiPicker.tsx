@@ -14,6 +14,7 @@ import { useKeyboard } from './Keyboard'
 import { useMediaProxy } from './MediaProxy'
 import { useIsMobile } from '../hooks/useIsMobile'
 import styles from './EmojiPicker.module.css'
+import { VisibilityAuto } from '../components/VisibilityAuto'
 
 // ---- Types ----
 
@@ -847,12 +848,11 @@ export const EmojiPickerProvider = (props: Props) => {
                                 </div>
                             ) : (
                                 rows.map((row, rowIndex) => (
-                                    <div
+                                    <VisibilityAuto
                                         key={rowIndex}
                                         style={{
                                             display: 'grid',
                                             gridTemplateColumns: `repeat(${cols}, 1fr)`,
-                                            contentVisibility: 'auto',
                                             containIntrinsicHeight: '44px'
                                         }}
                                     >
@@ -909,7 +909,7 @@ export const EmojiPickerProvider = (props: Props) => {
                                                 />
                                             </button>
                                         ))}
-                                    </div>
+                                    </VisibilityAuto>
                                 ))
                             )}
                         </div>
@@ -1115,12 +1115,11 @@ export const EmojiPickerProvider = (props: Props) => {
                                     </div>
                                 ) : (
                                     rows.map((row, rowIndex) => (
-                                        <div
+                                        <VisibilityAuto
                                             key={rowIndex}
                                             style={{
                                                 display: 'grid',
                                                 gridTemplateColumns: `repeat(${cols}, 1fr)`,
-                                                contentVisibility: 'auto',
                                                 containIntrinsicHeight: '44px'
                                             }}
                                         >
@@ -1166,7 +1165,7 @@ export const EmojiPickerProvider = (props: Props) => {
                                                     />
                                                 </button>
                                             ))}
-                                        </div>
+                                        </VisibilityAuto>
                                     ))
                                 )}
                             </div>

@@ -29,6 +29,7 @@ import { MessageSkeleton } from './message/MessageSkeleton'
 import { RenderError } from './message/RenderError'
 import { Loading } from './message/Loading'
 import { MdArrowUpward } from 'react-icons/md'
+import { VisibilityAuto } from './VisibilityAuto'
 
 interface NewArrivalIcon {
     id: string
@@ -548,10 +549,9 @@ const Cell = memo<CellProps>(({ item }: CellProps) => {
     return (
         <>
             <ErrorBoundary FallbackComponent={RenderError}>
-                <div
+                <VisibilityAuto
                     style={{
                         padding: `0 ${CssVar.space(2)}`,
-                        contentVisibility: 'auto',
                         containIntrinsicSize: 'auto 120px',
                         // スキップ中(画面外・Activity復帰直後)の行がflexで縮むと、Chromium系では復帰時に
                         // 内容高が画面に満たずスクロール位置が0にクランプされる
@@ -561,7 +561,7 @@ const Cell = memo<CellProps>(({ item }: CellProps) => {
                     <Suspense key={item.href ?? 'content'} fallback={<MessageSkeleton />}>
                         <MessageContainer uri={item.href} source={item.source} content={item.content} />
                     </Suspense>
-                </div>
+                </VisibilityAuto>
             </ErrorBoundary>
             <Divider inset />
         </>

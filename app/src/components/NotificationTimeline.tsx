@@ -45,6 +45,7 @@ import { ProfileView } from '../views/Profile'
 import { BskyView } from '../views/BskyView'
 import { ApView } from '../views/ApView'
 import { PullToRefresh } from './PullToRefresh'
+import { VisibilityAuto } from './VisibilityAuto'
 
 // 通知を集約した表示単位
 // - summarised-like: 同じ投稿に対する Like をまとめたもの
@@ -462,10 +463,9 @@ const NotificationTimelineInner = (props: Props) => {
                     {notifications.map((n) => (
                         <Fragment key={n.key}>
                             <ErrorBoundary FallbackComponent={RenderError}>
-                                <div
+                                <VisibilityAuto
                                     style={{
                                         padding: `0 ${CssVar.space(2)}`,
-                                        contentVisibility: 'auto',
                                         containIntrinsicSize: 'auto 80px',
                                         // スキップ中(画面外・Activity復帰直後)の行がflexで縮むと、Chromium系では復帰時に
                                         // 内容高が画面に満たずスクロール位置が0にクランプされる
@@ -480,7 +480,7 @@ const NotificationTimelineInner = (props: Props) => {
                                     {n.type === 'normal' && n.href && (
                                         <NormalNotification href={n.href} source={n.source} />
                                     )}
-                                </div>
+                                </VisibilityAuto>
                             </ErrorBoundary>
                             <Divider inset />
                         </Fragment>
