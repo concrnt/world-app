@@ -42,7 +42,7 @@
   },
   "dependencies": {
     "boring-avatars": "^2.0.4",
-    "motion": "^14.14.0",
+    "motion": "^15.0.2",
     "react-syntax-highlighter": "^16.1.2"
   }
 }
