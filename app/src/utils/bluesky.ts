@@ -7,6 +7,9 @@ export interface BskyProfile {
     displayName?: string
     avatar?: string
     description?: string
+    // concrntから輸出されたアカウントなら、元のプロフィールのcckv URI(ヒント付き)。
+    // プロフィールレコードの追加フィールドで、ブリッジの resolveActor が載せる
+    cckv?: string
 }
 
 export interface BskyImage {
@@ -86,13 +89,13 @@ export interface BskyPostView {
         labels?: { values?: { val: string }[] }
         // app.bsky.richtext.facet。本文中のリンク/メンション/タグの位置(UTF-8バイトオフセット)と実体
         facets?: BskyFacet[]
+        // concrntから輸出された投稿なら、元の投稿のcckv URI(ヒント付き)。どのブリッジが輸出したものでも入る。
+        // APブリッジのNote URLからcckv URIを取り出す(parseBridgeNoteURL)のと同じ役割
+        cckv?: string
     }
     embed?: BskyEmbedView
     // appview が付けたモデレーションラベル(自己ラベル+ラベラーのもの)
     labels?: BskyLabel[]
-    // ブリッジがconcrntから輸出した投稿なら、元のcckv URI(ブリッジのresolveが付加する)。
-    // APブリッジのNote URLからcckv URIを取り出す(parseBridgeNoteURL)のと同じ役割
-    concrntURI?: string
     replyCount?: number
     repostCount?: number
     likeCount?: number

@@ -13,7 +13,7 @@ import { bskyRecordKey, getBskyBridgeInfo } from '../utils/bluesky'
 
 interface Props {
     uri: string
-    // BskyViewでブリッジのresolveが返したpost view。ブリッジが輸出したconcrnt投稿ならconcrntURIが入る
+    // BskyViewでブリッジのresolveが返したpost view。concrntから輸出された投稿ならrecord.cckvが入る
     post?: BskyPostView
 }
 
@@ -35,8 +35,8 @@ export const BskyPost = (props: Props) => {
         setImportError(null)
     }
 
-    // ブリッジが輸出した投稿は本体のconcrnt投稿そのものなので、ミラーの有無を照会せずにそちらを出す
-    const nativeUri = props.post?.concrntURI
+    // concrntから輸出された投稿は本体のconcrnt投稿そのものなので、ミラーの有無を照会せずにそちらを出す
+    const nativeUri = props.post?.record.cckv
 
     useEffect(() => {
         if (nativeUri) return

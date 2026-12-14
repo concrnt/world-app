@@ -3,6 +3,8 @@ import { useClient } from '../contexts/Client'
 import { View } from '@concrnt/ui'
 import { BskyPost } from './BskyPost'
 import { BskyPerson } from './BskyPerson'
+import { ProfileView } from './Profile'
+import { parseCCURI } from '@concrnt/client'
 import type { BskyPostView, BskyProfile } from '../utils/bluesky'
 import { resolveBskyActor, resolveBskyPost } from '../utils/bluesky'
 
@@ -55,6 +57,12 @@ export const BskyView = (props: Props) => {
                 <p>Not found: {props.uri}</p>
             </View>
         )
+    }
+
+    // concrntから輸出されたアカウントは本体のconcrntプロフィールそのものなので、そちらを出す
+    if (current?.person?.cckv) {
+        const origin = parseCCURI(current.person.cckv)
+        return <ProfileView ccid={origin.owner} profileName={origin.key.split('/')[2]} hint={origin.hint} />
     }
 
     if (current?.person) return <BskyPerson person={current.person} />
