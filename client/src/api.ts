@@ -203,7 +203,7 @@ export class Api {
                 sub: 'concrnt',
                 jti: crypto.randomUUID(),
                 iat: Math.floor(new Date().getTime() / 1000).toString(),
-                exp: Math.floor((new Date().getTime() + 5 * 60 * 1000) / 1000).toString()
+                exp: Math.floor((new Date().getTime() + 30 * 60 * 1000) / 1000).toString()
             },
             opts
         )

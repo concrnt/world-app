@@ -325,7 +325,7 @@ export const CheckJwtIsValid = (jwt: string): boolean => {
     if (!claims.exp) return true
     const exp = parseInt(claims.exp)
     const now = Math.floor(new Date().getTime() / 1000)
-    return now < exp
+    return now < exp - 60
 }
 
 export interface JwtPayload {
