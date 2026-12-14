@@ -8,7 +8,7 @@ export interface BskyProfile {
     avatar?: string
     description?: string
     // concrntから輸出されたアカウントなら、元のプロフィールのcckv URI(ヒント付き)。
-    // プロフィールレコードの追加フィールドで、ブリッジの resolveActor が載せる
+    // プロフィールレコードの追加フィールドで、ブリッジの resolve が載せる
     cckv?: string
 }
 
@@ -148,7 +148,7 @@ export const resolveBskyActor = async (
     opts?: FetchOptions<BskyProfile | null>
 ): Promise<BskyProfile | null> => {
     const server = await client.api.getServer(client.server.domain)
-    const endpoint = renderUriTemplate(server, 'world.concrnt.atproto.resolveActor', { target })
+    const endpoint = renderUriTemplate(server, 'world.concrnt.atproto.resolve', { uri: target })
     return client.api.fetchWithCache<BskyProfile | null>(client.server.domain, endpoint, `bsky-actor:${target}`, {
         TTL: BSKY_RESOLVE_TTL,
         negativeTTL: BSKY_RESOLVE_NEGATIVE_TTL,

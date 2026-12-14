@@ -698,7 +698,7 @@ const FollowNotification = (props: { item: Message<FollowAckSchema> }) => {
 
 // Blueskyユーザーからのフォロー通知の表示
 // 集約せず 1 件ずつ表示する。author はブリッジのサービスアカウントで、value はフォロワーの DID だけを持つ。
-// 表示名・アバターは BlueskyRecord と同じくブリッジの resolveActor で表示時に解決する
+// 表示名・アバターは BlueskyRecord と同じくブリッジの resolve で表示時に解決する
 // (ActivityPub ブリッジ同型: レコードは対象を指す URI だけを持ち、スナップショットは持たない)。
 // タップでフォロワーの Bluesky プロフィールへ。
 const BskyFollowNotification = (props: { item: Message<AtprotoFollowNotifySchema> }) => {
