@@ -1,7 +1,7 @@
 // クローラー向けOGP HTML生成 (Cloudflare Pages Functions)
 // Cloudflare側のルールでbot UAを /og/<元パス> にrewriteする前提。対象は
-//   /og/<ccid|@alias>[/profile/<profile>]
-//   /og/<ccid|@alias>[/profile/<profile>]/post/<postId>
+//   /og/<ccid[@hint]|@alias>[/profile/<profile>]
+//   /og/<ccid[@hint]|@alias>[/profile/<profile>]/post/<postId>
 //   /og/profile/<ccid>[/<profile>]   (旧URL)
 //   /og/post/<encoded cckv uri>      (旧URL、および短縮形で表せない投稿)
 //   /og/timeline/<encoded cckv uri>
@@ -126,10 +126,11 @@ export const onRequest: PagesFunction<Env> = async (context) => {
             : `${url.origin}/post/${encodeURIComponent(post.uri)}`
     }
 
-    // 現行のパス /<ccid|@alias>[/profile/<profile>][/post/<postId>] を、旧URLと同じ kind/rest に寄せる
+    // 現行のパス /<ccid[@hint]|@alias>[/profile/<profile>][/post/<postId>] を、旧URLと同じ kind/rest に寄せる
     let links = false
-    if (kind !== undefined && (kind.startsWith('@') || IS_CCID.test(kind))) {
-        const ccid = kind.startsWith('@') ? (await resolve(entrypoint, `cckv://${kind}`))?.author : kind
+    const [id, hint] = kind?.startsWith('@') ? [kind] : (kind ?? '').split('@')
+    if (id.startsWith('@') || IS_CCID.test(id)) {
+        const ccid = id.startsWith('@') ? (await resolve(entrypoint, `cckv://${id}`))?.author : id
         const [profileName, postId] =
             rest[0] === 'profile' && rest.length >= 2 ? [rest[1], rest.slice(2)] : ['main', rest]
         if (typeof ccid !== 'string' || !IS_CCID.test(ccid)) return redirect()
@@ -142,7 +143,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
             links = true
         } else if (postId.length === 2 && postId[0] === 'post') {
             kind = 'post'
-            rest = [`cckv://${ccid}/concrnt.world/profiles/${profileName}/posts/${postId[1]}`]
+            rest = [`cckv://${ccid}${hint ? '@' + hint : ''}/concrnt.world/profiles/${profileName}/posts/${postId[1]}`]
         } else {
             return redirect()
         }
@@ -282,7 +283,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
 
     if (kind === 'profile' && rest.length >= 1 && rest.length <= 2 && IS_CCID.test(rest[0])) {
         const [ccid, profileName = 'main'] = rest
-        const entity = await resolveEntity(ccid)
+        const entity = await resolveEntity(ccid, hint)
         if (!entity) return redirect()
         const profile = await resolve(entity.domain, `cckv://${ccid}/concrnt.world/profiles/${profileName}`)
         if (!profile) return redirect()

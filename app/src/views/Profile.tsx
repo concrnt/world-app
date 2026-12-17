@@ -305,9 +305,8 @@ const Body = (props: BodyProps) => {
 
     const linksPageURL =
         'https://concrnt.world' +
-        profilePath(props.ccid, props.profileName, props.user.alias) +
-        '/links?hint=' +
-        encodeURIComponent(props.user.domain)
+        profilePath(props.ccid, props.profileName, props.user.alias, props.user.domain) +
+        '/links'
 
     const target = useMemo(() => {
         switch (tab ?? '') {
@@ -332,9 +331,10 @@ const Body = (props: BodyProps) => {
     }, [props.ccid, props.profileName, tab])
 
     // シェア/QR用URLはデプロイ先ホストに関わらずconcrnt.world固定(OGP対応がconcrnt.worldのみのため)。
-    // QRには解決用の ?hint=<ドメイン> を付ける(読み取り側がユーザーの所在ドメインを知らなくても開けるように)
+    // QRには解決用の @<ドメイン> を付ける(読み取り側がユーザーの所在ドメインを知らなくても開けるように)
     const shareURL = 'https://concrnt.world' + profilePath(props.ccid, props.profileName, props.user.alias)
-    const qrURL = shareURL + '?hint=' + encodeURIComponent(props.user.domain)
+    const qrURL =
+        'https://concrnt.world' + profilePath(props.ccid, props.profileName, props.user.alias, props.user.domain)
 
     const selectOptions = useMemo(() => {
         const options: ReactNode[] = []

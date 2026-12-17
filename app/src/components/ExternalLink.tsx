@@ -58,7 +58,7 @@ export const ExternalLink = (props: Props) => {
                                 .then((entity) => open(entity.author, entity.value.domain))
                                 .catch(() => openUrl(href))
                         } else {
-                            open(web.id, parsed.searchParams.get('hint') ?? undefined)
+                            open(web.id, web.hint)
                         }
                         return
                     }

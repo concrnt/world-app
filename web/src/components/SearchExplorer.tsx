@@ -850,11 +850,8 @@ const UserResultCard = ({ user }: { user: UserHit }) => {
                 cursor: 'pointer'
             }}
             onClick={() =>
-                navigate(
-                    profilePath(ccid, profileName) +
-                        // 自ドメインが未知のユーザーでも解決できるよう、所在サーバーをhintとして運ぶ
-                        (user.sourceServer ? '?hint=' + encodeURIComponent(user.sourceServer) : '')
-                )
+                // 自ドメインが未知のユーザーでも解決できるよう、所在サーバーをhintとして運ぶ
+                navigate(profilePath(ccid, profileName, undefined, user.sourceServer))
             }
         >
             <CCWallpaper style={{ height: '60px', width: '100%' }} src={getImageURL(user.banner)} />
