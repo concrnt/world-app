@@ -145,7 +145,15 @@ mockIPC(
                 window.open(args.url, '_blank')
                 return null
             case 'plugin:ota|get_status':
-                return { enabled: false, pinned: null, native: '', version: null, phase: 'staged', bad: null }
+                return {
+                    enabled: false,
+                    channel: 'release',
+                    pinned: null,
+                    native: '',
+                    version: null,
+                    phase: 'staged',
+                    bad: null
+                }
             case 'plugin:ota|mark_healthy':
                 return null
             default:

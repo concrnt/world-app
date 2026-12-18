@@ -19,7 +19,7 @@ use tauri::{
 
 const BASE_URL: &str = "https://app-releases.concrnt.world/ota";
 const NATIVE: &str = env!("OTA_NATIVE");
-// release.yaml が index.json に署名する鍵(secret OTA_SIGNING_KEY)の公開鍵
+// ota-publish.yaml が版一覧に署名する鍵(secret OTA_SIGNING_KEY)の公開鍵
 const PUBLIC_KEY: &str = include_str!("../public_key.pem");
 
 type Error = Box<dyn std::error::Error + Send + Sync>;
@@ -35,11 +35,21 @@ enum Phase {
     Healthy,
 }
 
+/// release はリリースした版、beta は main に入るたびの版
+#[derive(Default, Clone, Copy, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+enum Channel {
+    #[default]
+    Release,
+    Beta,
+}
+
 #[derive(Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct State {
     enabled: bool,
-    /// None なら最新版へ自動追従
+    channel: Channel,
+    /// None なら channel の最新版へ自動追従
     pinned: Option<String>,
     native: String,
     version: Option<String>,
@@ -50,14 +60,16 @@ struct State {
 #[derive(Deserialize)]
 struct Index {
     native: String,
+    channel: String,
     /// 公開順(末尾が最新)
     versions: Vec<Release>,
 }
 
-#[derive(Deserialize)]
+#[derive(Serialize, Deserialize)]
 struct Release {
     version: String,
     sha256: String,
+    date: String,
 }
 
 fn root<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, tauri::Error> {
@@ -81,9 +93,13 @@ async fn fetch(url: String) -> Result<Vec<u8>, Error> {
     Ok(reqwest::get(url).await?.error_for_status()?.bytes().await?.to_vec())
 }
 
-async fn fetch_index() -> Result<Vec<Release>, Error> {
-    let manifest = fetch(format!("{BASE_URL}/{NATIVE}/index.json")).await?;
-    let mut signature = Signature::from_der(&fetch(format!("{BASE_URL}/{NATIVE}/index.json.sig")).await?)?;
+async fn fetch_index(channel: Channel) -> Result<Vec<Release>, Error> {
+    let channel = match channel {
+        Channel::Release => "release",
+        Channel::Beta => "beta",
+    };
+    let manifest = fetch(format!("{BASE_URL}/{NATIVE}/{channel}.json")).await?;
+    let mut signature = Signature::from_der(&fetch(format!("{BASE_URL}/{NATIVE}/{channel}.json.sig")).await?)?;
     let public_key = BASE64_STANDARD.decode(PUBLIC_KEY.lines().filter(|line| !line.starts_with("-----")).collect::<String>())?;
     // openssl は high-S の署名も出すが、libsecp256k1 は low-S しか通さない
     signature.normalize_s();
@@ -94,9 +110,10 @@ async fn fetch_index() -> Result<Vec<Release>, Error> {
         &PublicKey::from_slice(&public_key[23..])?,
     )?;
     let index: Index = serde_json::from_slice(&manifest)?;
-    // 署名は正しくても、別のネイティブ向けの index をこのパスに置かれると互換性のないバンドルを掴む
-    if index.native != NATIVE {
-        return Err("index is for another native build".into());
+    // 署名は正しくても、別のネイティブや別の channel 向けの一覧をこのパスに置かれると、
+    // 互換性のないバンドルや main の版をリリースとして掴む
+    if index.native != NATIVE || index.channel != channel {
+        return Err("index is for another native build or channel".into());
     }
     Ok(index.versions)
 }
@@ -104,24 +121,17 @@ async fn fetch_index() -> Result<Vec<Release>, Error> {
 /// 固定された版(無ければ最新版)が今の版と違えば落として次回起動に回す。
 async fn check<R: Runtime>(app: &AppHandle<R>) -> Result<(), Error> {
     let root = root(app)?;
-    let versions = fetch_index().await?;
-
-    let target = {
-        let _guard = STATE_LOCK.lock().unwrap();
-        let state = read_state(&root);
-        let target = match state.pinned {
-            Some(pinned) => pinned,
-            None => versions.last().ok_or("no versions published")?.version.clone(),
-        };
-        let current = state
-            .version
-            .filter(|_| state.native == NATIVE)
-            .unwrap_or_else(|| app.package_info().version.to_string());
-        if target == current || state.bad.as_ref() == Some(&target) {
-            return Ok(());
-        }
-        target
+    let state = read_state(&root);
+    let versions = fetch_index(state.channel).await?;
+    let target = match state.pinned {
+        Some(pinned) => pinned,
+        None => versions.last().ok_or("no versions published")?.version.clone(),
     };
+    let current =
+        state.version.filter(|_| state.native == NATIVE).unwrap_or_else(|| app.package_info().version.to_string());
+    if target == current || state.bad.as_ref() == Some(&target) {
+        return Ok(());
+    }
     let release = versions.iter().find(|release| release.version == target).ok_or("version is not published")?;
 
     let bundle = fetch(format!("{BASE_URL}/{NATIVE}/{target}.zip")).await?;
@@ -172,17 +182,19 @@ async fn set_enabled<R: Runtime>(app: AppHandle<R>, enabled: bool) -> Result<(),
 }
 
 #[tauri::command]
-async fn list_versions() -> Result<Vec<String>, String> {
-    let versions = fetch_index().await.map_err(|e| e.to_string())?;
-    Ok(versions.into_iter().rev().map(|release| release.version).collect())
+async fn list_versions(channel: Channel) -> Result<Vec<Release>, String> {
+    let mut versions = fetch_index(channel).await.map_err(|e| e.to_string())?;
+    versions.reverse();
+    Ok(versions)
 }
 
 #[tauri::command]
-async fn set_pinned<R: Runtime>(app: AppHandle<R>, version: Option<String>) -> Result<(), String> {
+async fn set_pinned<R: Runtime>(app: AppHandle<R>, channel: Channel, version: Option<String>) -> Result<(), String> {
     let root = root(&app).map_err(|e| e.to_string())?;
     {
         let _guard = STATE_LOCK.lock().unwrap();
         let mut state = read_state(&root);
+        state.channel = channel;
         state.pinned = version;
         state.bad = None;
         write_state(&root, &state).map_err(|e| e.to_string())?;

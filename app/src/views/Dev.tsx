@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { version } from '~build/package'
 import { useTranslation } from 'react-i18next'
@@ -27,20 +27,23 @@ export const DevView = () => {
 
     const [ota, setOta] = useState<{
         enabled: boolean
+        channel: 'release' | 'beta'
         pinned: string | null
         version: string | null
         bad: string | null
     }>()
-    const [otaVersions, setOtaVersions] = useState<string[]>([])
+    const [otaVersions, setOtaVersions] = useState<Record<string, { version: string; date: string }[]>>({})
     useEffect(() => {
         void invoke<typeof ota>('plugin:ota|get_status').then(setOta)
     }, [])
     const otaEnabled = ota?.enabled
     useEffect(() => {
         if (!otaEnabled) return
-        void invoke<string[]>('plugin:ota|list_versions')
-            .then(setOtaVersions)
-            .catch((e) => setResult(String(e)))
+        for (const channel of ['release', 'beta']) {
+            void invoke<{ version: string; date: string }[]>('plugin:ota|list_versions', { channel })
+                .then((versions) => setOtaVersions((prev) => ({ ...prev, [channel]: versions })))
+                .catch((e) => setResult(String(e)))
+        }
     }, [otaEnabled])
     const updateOta = (cmd: string, args: Record<string, unknown>) => {
         void invoke(cmd, args)
@@ -84,14 +87,29 @@ export const DevView = () => {
                         </div>
                     </ListItem>
                     {ota?.enabled &&
-                        [null, ...otaVersions].map((v) => (
-                            <ListItem
-                                key={v ?? 'auto'}
-                                endIcon={ota.pinned === v && <MdCheck size={24} />}
-                                onClick={() => updateOta('plugin:ota|set_pinned', { version: v })}
-                            >
-                                {v ?? t('otaAuto')}
-                            </ListItem>
+                        (['release', 'beta'] as const).map((channel) => (
+                            <Fragment key={channel}>
+                                <ListItem
+                                    endIcon={ota.channel === channel && ota.pinned === null && <MdCheck size={24} />}
+                                    onClick={() => updateOta('plugin:ota|set_pinned', { channel, version: null })}
+                                >
+                                    {t(channel === 'release' ? 'otaAutoRelease' : 'otaAutoBeta')}
+                                </ListItem>
+                                {otaVersions[channel]?.map(({ version, date }) => (
+                                    <ListItem
+                                        key={version}
+                                        endIcon={
+                                            ota.channel === channel && ota.pinned === version && <MdCheck size={24} />
+                                        }
+                                        onClick={() => updateOta('plugin:ota|set_pinned', { channel, version })}
+                                    >
+                                        <div style={{ display: 'flex', flexDirection: 'column' }}>
+                                            {version}
+                                            <Text variant="caption">{new Date(date).toLocaleString()}</Text>
+                                        </div>
+                                    </ListItem>
+                                ))}
+                            </Fragment>
                         ))}
                     <ListItem
                         startIcon={<MdInventory2 size={24} />}
