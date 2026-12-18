@@ -144,6 +144,18 @@ mockIPC(
             case 'plugin:opener|open_url':
                 window.open(args.url, '_blank')
                 return null
+            case 'plugin:ota|get_status':
+                return {
+                    enabled: false,
+                    channel: 'release',
+                    pinned: null,
+                    native: '',
+                    version: null,
+                    phase: 'staged',
+                    bad: null
+                }
+            case 'plugin:ota|mark_healthy':
+                return null
             default:
                 throw new Error(`devMock: ${cmd} is not mocked`)
         }

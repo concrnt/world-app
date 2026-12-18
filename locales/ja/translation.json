@@ -349,7 +349,12 @@
             "mockHome": "ホーム画面 mock",
             "mockExplorer": "探索画面 mock",
             "mockID": "ID画面 mock",
-            "inventory": "インベントリ"
+            "inventory": "インベントリ",
+            "ota": "OTA アップデート(ベータ)",
+            "otaAutoRelease": "リリース版の最新に自動追従",
+            "otaAutoBeta": "main の最新に自動追従",
+            "otaPending": "再起動すると v{{version}} になります",
+            "otaBad": "v{{version}} は起動に失敗したため同梱版に戻しました"
         },
         "id": {
             "title": "ID管理",

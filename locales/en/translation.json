@@ -349,7 +349,12 @@
             "mockHome": "Home screen mock",
             "mockExplorer": "Explorer screen mock",
             "mockID": "ID screen mock",
-            "inventory": "Inventory"
+            "inventory": "Inventory",
+            "ota": "OTA updates (beta)",
+            "otaAutoRelease": "Follow the latest release",
+            "otaAutoBeta": "Follow the latest main",
+            "otaPending": "Restart to switch to v{{version}}",
+            "otaBad": "v{{version}} failed to start; reverted to the bundled version"
         },
         "id": {
             "title": "ID Management",
