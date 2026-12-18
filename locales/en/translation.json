@@ -346,6 +346,7 @@
         },
         "dev": {
             "developerMode": "Developer Mode",
+            "showMessageURI": "Show URI on posts",
             "mockHome": "Home screen mock",
             "mockExplorer": "Explorer screen mock",
             "mockID": "ID screen mock",

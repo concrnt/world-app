@@ -19,6 +19,7 @@ export const DevView = () => {
     const { client } = useClient()
     const stack = useStack()
     const [developerMode, setDeveloperMode] = usePreference('developerMode')
+    const [showMessageURI, setShowMessageURI] = usePreference('showMessageURI')
 
     const [uriDraft, setURIDraft] = useState('')
     const [result, setResult] = useState<string>('')
@@ -69,6 +70,9 @@ export const DevView = () => {
                 <List>
                     <ListItem secondaryAction={<Switch checked={developerMode} onChange={setDeveloperMode} />}>
                         {t('developerMode')}
+                    </ListItem>
+                    <ListItem secondaryAction={<Switch checked={showMessageURI} onChange={setShowMessageURI} />}>
+                        {t('showMessageURI')}
                     </ListItem>
                     <ListItem
                         secondaryAction={

@@ -346,6 +346,7 @@
         },
         "dev": {
             "developerMode": "開発者モード",
+            "showMessageURI": "投稿にURIを表示",
             "mockHome": "ホーム画面 mock",
             "mockExplorer": "探索画面 mock",
             "mockID": "ID画面 mock",
