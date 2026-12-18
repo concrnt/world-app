@@ -86,7 +86,7 @@ const Note = (props: {
 }) => {
     const { t } = useTranslation('', { keyPrefix: 'components.activitypubNote' })
     const { push } = useStack()
-    const [devmode] = usePreference('developerMode')
+    const [showMessageURI] = usePreference('showMessageURI')
 
     const note = use(props.notePromise)
     const author = use(props.authorPromise)
@@ -277,7 +277,7 @@ const Note = (props: {
                                 {t('openRemote')}
                             </ExternalLink>
                         )}
-                        {devmode && <Text variant="caption">{props.noteURL}</Text>}
+                        {showMessageURI && <Text variant="caption">{props.noteURL}</Text>}
                         {props.message && <MessageFooter message={props.message} rerouted={props.rerouted} />}
                     </MessageTranslationProvider>
                 </RenderedBodyProvider>

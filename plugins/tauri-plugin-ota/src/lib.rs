@@ -5,6 +5,7 @@ use std::{
     io::{Cursor, Read},
     path::{Path, PathBuf},
     sync::{Mutex, OnceLock},
+    time::{SystemTime, UNIX_EPOCH},
 };
 
 use base64::prelude::*;
@@ -25,6 +26,9 @@ const PUBLIC_KEY: &str = include_str!("../public_key.pem");
 type Error = Box<dyn std::error::Error + Send + Sync>;
 
 static STATE_LOCK: Mutex<()> = Mutex::new(());
+// state.json に持つと、ダウンロード中にアプリが落ちたとき「準備中」のまま残る
+static DOWNLOADING: Mutex<Option<String>> = Mutex::new(None);
+static CHECK_ERROR: Mutex<Option<String>> = Mutex::new(None);
 
 #[derive(Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -55,6 +59,17 @@ struct State {
     version: Option<String>,
     phase: Phase,
     bad: Option<String>,
+    /// 版一覧を最後に取得できた時刻(unix ミリ秒)
+    checked_at: Option<u64>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Status {
+    #[serde(flatten)]
+    state: State,
+    downloading: Option<String>,
+    check_error: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -119,10 +134,18 @@ async fn fetch_index(channel: Channel) -> Result<Vec<Release>, Error> {
 }
 
 /// 固定された版(無ければ最新版)が今の版と違えば落として次回起動に回す。
-async fn check<R: Runtime>(app: &AppHandle<R>) -> Result<(), Error> {
+async fn stage<R: Runtime>(app: &AppHandle<R>) -> Result<(), Error> {
     let root = root(app)?;
     let state = read_state(&root);
     let versions = fetch_index(state.channel).await?;
+    {
+        let _guard = STATE_LOCK.lock().unwrap();
+        let mut state = read_state(&root);
+        if state.enabled {
+            state.checked_at = Some(SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis() as u64);
+            write_state(&root, &state)?;
+        }
+    }
     let target = match state.pinned {
         Some(pinned) => pinned,
         None => versions.last().ok_or("no versions published")?.version.clone(),
@@ -134,7 +157,10 @@ async fn check<R: Runtime>(app: &AppHandle<R>) -> Result<(), Error> {
     }
     let release = versions.iter().find(|release| release.version == target).ok_or("version is not published")?;
 
-    let bundle = fetch(format!("{BASE_URL}/{NATIVE}/{target}.zip")).await?;
+    *DOWNLOADING.lock().unwrap() = Some(target.clone());
+    let bundle = fetch(format!("{BASE_URL}/{NATIVE}/{target}.zip")).await;
+    *DOWNLOADING.lock().unwrap() = None;
+    let bundle = bundle?;
     if format!("{:x}", Sha256::digest(&bundle)) != release.sha256 {
         return Err("bundle hash mismatch".into());
     }
@@ -158,9 +184,19 @@ async fn check<R: Runtime>(app: &AppHandle<R>) -> Result<(), Error> {
     Ok(())
 }
 
+async fn check<R: Runtime>(app: &AppHandle<R>) -> Result<(), Error> {
+    let result = stage(app).await;
+    *CHECK_ERROR.lock().unwrap() = result.as_ref().err().map(|e| e.to_string());
+    result
+}
+
 #[tauri::command]
-fn get_status<R: Runtime>(app: AppHandle<R>) -> Result<State, String> {
-    Ok(read_state(&root(&app).map_err(|e| e.to_string())?))
+fn get_status<R: Runtime>(app: AppHandle<R>) -> Result<Status, String> {
+    Ok(Status {
+        state: read_state(&root(&app).map_err(|e| e.to_string())?),
+        downloading: DOWNLOADING.lock().unwrap().clone(),
+        check_error: CHECK_ERROR.lock().unwrap().clone(),
+    })
 }
 
 #[tauri::command]

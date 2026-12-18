@@ -19,6 +19,7 @@ export interface Preference {
     themeVariant: 'classic' | 'world'
     fontSize: FontSize
     developerMode: boolean
+    showMessageURI: boolean
     hapticsEnabled: boolean
     // タブバー・サイドバー・OSアイコンの未読バッジ表示
     unreadBadgeEnabled: boolean
@@ -33,6 +34,7 @@ export const defaultPreference: Preference = {
     themeVariant: 'classic',
     fontSize: 'medium',
     developerMode: false,
+    showMessageURI: false,
     hapticsEnabled: true,
     unreadBadgeEnabled: true,
     listOrder: {},

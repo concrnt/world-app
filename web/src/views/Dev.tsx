@@ -15,6 +15,7 @@ export const DevView = () => {
     const { t } = useTranslation('', { keyPrefix: 'views.dev' })
     const { client } = useClient()
     const [developerMode, setDeveloperMode] = usePreference('developerMode')
+    const [showMessageURI, setShowMessageURI] = usePreference('showMessageURI')
     const navigate = useNavigate()
 
     const [uriDraft, setURIDraft] = useState('')
@@ -38,6 +39,9 @@ export const DevView = () => {
                 <List>
                     <ListItem secondaryAction={<Switch checked={developerMode} onChange={setDeveloperMode} />}>
                         {t('developerMode')}
+                    </ListItem>
+                    <ListItem secondaryAction={<Switch checked={showMessageURI} onChange={setShowMessageURI} />}>
+                        {t('showMessageURI')}
                     </ListItem>
                     <ListItem
                         startIcon={<MdInventory2 size={24} />}

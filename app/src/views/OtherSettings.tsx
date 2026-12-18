@@ -1,10 +1,14 @@
 import { View, Text, List, ListItem } from '@concrnt/ui'
-import { MdCached } from 'react-icons/md'
-import { Fragment, useState } from 'react'
+import { MdCached, MdChevronRight, MdHub, MdInfoOutline } from 'react-icons/md'
+import { Fragment, useEffect, useState } from 'react'
+import { invoke } from '@tauri-apps/api/core'
 import { useTranslation } from 'react-i18next'
 import { CssVar } from '../types/Theme'
 import { Header } from '../ui/Header'
 import { useClient } from '../contexts/Client'
+import { useStack } from '../layouts/Stack'
+import { IntegrationSettingsView } from './IntegrationSettings'
+import { OtaView } from './Ota'
 import { getResourceCache } from '../lib/cache'
 import { usePreference } from '../contexts/Preference'
 import buildTime from '~build/time'
@@ -22,9 +26,34 @@ const appInfoRows = [
 export const OtherSettingsView = () => {
     const { t } = useTranslation('', { keyPrefix: 'views.otherSettings' })
     const { client } = useClient()
+    const stack = useStack()
+    const activitypubEnabled = 'net.concrnt.activitypub.settings' in (client.server?.endpoints ?? {})
+    const blueskyEnabled = 'world.concrnt.atproto.info' in (client.server?.endpoints ?? {})
+    const integrationsEnabled = activitypubEnabled || blueskyEnabled
 
     const [developerMode, setDeveloperMode] = usePreference('developerMode')
     const [, setAppInfoTapCount] = useState(0)
+
+    const [ota, setOta] = useState<{
+        enabled: boolean
+        channel: 'release' | 'beta'
+        pinned: string | null
+        version: string | null
+        checkedAt: number | null
+        downloading: string | null
+        checkError: string | null
+    }>()
+    useEffect(() => {
+        void invoke<typeof ota>('plugin:ota|get_status').then(setOta)
+    }, [])
+    const otaDownloading = ota?.downloading
+    useEffect(() => {
+        if (!otaDownloading) return
+        const timer = setInterval(() => {
+            void invoke<typeof ota>('plugin:ota|get_status').then(setOta)
+        }, 1000)
+        return () => clearInterval(timer)
+    }, [otaDownloading])
 
     const handleAppInfoClick = () => {
         if (developerMode) return
@@ -54,6 +83,15 @@ export const OtherSettingsView = () => {
                 }}
             >
                 <List>
+                    {integrationsEnabled && (
+                        <ListItem
+                            startIcon={<MdHub size={24} />}
+                            endIcon={<MdChevronRight size={24} />}
+                            onClick={() => stack.push(<IntegrationSettingsView />)}
+                        >
+                            {t('integrations')}
+                        </ListItem>
+                    )}
                     <ListItem
                         startIcon={<MdCached size={24} />}
                         onClick={async () => {
@@ -78,9 +116,12 @@ export const OtherSettingsView = () => {
                         userSelect: 'none'
                     }}
                 >
-                    <Text variant="caption" style={{ margin: 0, fontWeight: 700 }}>
-                        {t('appInfo.title')}
-                    </Text>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <Text variant="caption" style={{ margin: 0, fontWeight: 700 }}>
+                            {t('appInfo.title')}
+                        </Text>
+                        {developerMode && <MdInfoOutline size={20} onClick={() => stack.push(<OtaView />)} />}
+                    </div>
                     <dl
                         style={{
                             margin: 0,
@@ -97,6 +138,28 @@ export const OtherSettingsView = () => {
                                 <dd style={{ margin: 0, minWidth: 0, wordBreak: 'break-all' }}>{value}</dd>
                             </Fragment>
                         ))}
+                        {ota?.enabled && (
+                            <>
+                                <dt style={{ margin: 0 }}>{t('appInfo.otaChannel')}</dt>
+                                <dd style={{ margin: 0, minWidth: 0, wordBreak: 'break-all' }}>{ota.channel}</dd>
+                                <dt style={{ margin: 0 }}>{t('appInfo.otaCheckedAt')}</dt>
+                                <dd style={{ margin: 0, minWidth: 0, wordBreak: 'break-all' }}>
+                                    {ota.checkedAt ? new Date(ota.checkedAt).toLocaleString() : '-'}
+                                </dd>
+                                <dt style={{ margin: 0 }}>{t('appInfo.otaStatus')}</dt>
+                                <dd style={{ margin: 0, minWidth: 0, wordBreak: 'break-all' }}>
+                                    {ota.downloading
+                                        ? t('appInfo.otaDownloading', { version: ota.downloading })
+                                        : ota.version && ota.version !== version
+                                          ? t('appInfo.otaReady', { version: ota.version })
+                                          : ota.checkError
+                                            ? t('appInfo.otaCheckFailed', { error: ota.checkError })
+                                            : ota.pinned
+                                              ? t('appInfo.otaPinned', { version: ota.pinned })
+                                              : t('appInfo.otaUpToDate')}
+                                </dd>
+                            </>
+                        )}
                     </dl>
                 </div>
             </div>

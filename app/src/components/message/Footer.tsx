@@ -19,7 +19,7 @@ export interface ReactionState {
 }
 
 export const MessageFooter = (props: Props) => {
-    const [devmode] = usePreference('developerMode')
+    const [showMessageURI] = usePreference('showMessageURI')
     const { client } = useClient()
     const [reactionState, updateReactionState] = useOptimistic<ReactionState>(
         (() => {
@@ -37,7 +37,7 @@ export const MessageFooter = (props: Props) => {
 
     return (
         <>
-            {devmode && <Text variant="caption">{props.message.uri}</Text>}
+            {showMessageURI && <Text variant="caption">{props.message.uri}</Text>}
             <MessageReactions
                 message={props.message}
                 rerouted={props.rerouted}

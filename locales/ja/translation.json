@@ -34,29 +34,36 @@
     "views": {
         "settings": {
             "title": "設定",
-            "id": "ID管理",
+            "id": "アイデンティティ",
             "notifications": "通知",
-            "lists": "リスト",
             "display": "表示とカスタマイズ",
             "media": "メディア",
-            "integrations": "外部連携",
             "devTools": "開発者ツール",
             "logout": "ログアウト",
             "logoutConfirmTitle": "ログアウトしますか？",
             "cancel": "キャンセル",
             "other": "その他",
-            "mutedUsers": "ミュート中のユーザー",
+            "muteBlock": "ミュートとブロック",
             "invitation": "招待"
         },
         "otherSettings": {
             "title": "その他",
+            "integrations": "外部連携",
             "clearCache": "キャッシュを削除",
             "appInfo": {
                 "title": "アプリ情報",
                 "version": "バージョン",
                 "buildTime": "ビルド日時",
                 "branch": "ブランチ",
-                "commit": "コミット"
+                "commit": "コミット",
+                "otaChannel": "OTA チャンネル",
+                "otaPinned": "v{{version}} に固定中",
+                "otaCheckFailed": "チェックに失敗 ({{error}})",
+                "otaCheckedAt": "最終チェック",
+                "otaStatus": "OTA の状態",
+                "otaUpToDate": "最新",
+                "otaDownloading": "更新準備中 (v{{version}})",
+                "otaReady": "更新準備完了 (v{{version}})"
             }
         },
         "displaySettings": {
@@ -346,18 +353,22 @@
         },
         "dev": {
             "developerMode": "開発者モード",
+            "showMessageURI": "投稿にURIを表示",
             "mockHome": "ホーム画面 mock",
             "mockExplorer": "探索画面 mock",
             "mockID": "ID画面 mock",
-            "inventory": "インベントリ",
-            "ota": "OTA アップデート(ベータ)",
-            "otaAutoRelease": "リリース版の最新に自動追従",
-            "otaAutoBeta": "main の最新に自動追従",
-            "otaPending": "再起動すると v{{version}} になります",
-            "otaBad": "v{{version}} は起動に失敗したため同梱版に戻しました"
+            "inventory": "インベントリ"
+        },
+        "ota": {
+            "title": "OTA アップデート",
+            "enable": "OTA アップデート(ベータ)",
+            "autoRelease": "リリース版の最新に自動追従",
+            "autoBeta": "main の最新に自動追従",
+            "pending": "再起動すると v{{version}} になります",
+            "bad": "v{{version}} は起動に失敗したため同梱版に戻しました"
         },
         "id": {
-            "title": "ID管理",
+            "title": "アイデンティティ",
             "aliasNotSet": "<未設定>",
             "passportDescription": "現在のID、登録サーバー、認証情報を確認できます。",
             "alias": "エイリアス",
@@ -583,9 +594,12 @@
             "createFailed": "リストの作成に失敗しました。もう一度お試しください。",
             "pinFailed": "リストは作成されましたが、ピン留めに失敗しました。リスト一覧から後でピン留めできます。"
         },
-        "mutedUsers": {
-            "title": "ミュート中のユーザー",
-            "empty": "ミュート中のユーザーはいません"
+        "muteBlock": {
+            "title": "ミュートとブロック",
+            "mute": "ミュート",
+            "block": "ブロック",
+            "muteEmpty": "ミュート中のユーザーはいません",
+            "blockEmpty": "ブロック中のユーザーはいません"
         },
         "invitationSettings": {
             "title": "招待",
@@ -1417,7 +1431,7 @@
             "confirmDelete": "このアカウントの情報(マスターキーを含む)をこのブラウザから削除します。よろしいですか？"
         },
         "storeMocks": {
-            "idTitle": "ID管理",
+            "idTitle": "アイデンティティ",
             "passportDescription": "現在のID、登録サーバー、認証情報を確認できます。",
             "openIdSettings": "ID設定を開く",
             "communities": "コミュニティ",

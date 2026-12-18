@@ -8,11 +8,9 @@ import { useStack } from '../layouts/Stack'
 import { IDView } from './ID'
 import { DevView } from './Dev'
 import { DisplaySettingsView } from './DisplaySettings'
-import { IntegrationSettingsView } from './IntegrationSettings'
 import { NotificationSettingsView } from './NotificationSettings'
 import { MediaSettingsView } from './MediaSettings'
-import { ListsView } from './Lists'
-import { MutedUsersView } from './MutedUsers'
+import { MuteBlockView } from './MuteBlock'
 import { InvitationSettingsView } from './InvitationSettings'
 import { OtherSettingsView } from './OtherSettings'
 import {
@@ -20,8 +18,6 @@ import {
     MdChevronRight,
     MdDisplaySettings,
     MdGroupAdd,
-    MdHub,
-    MdList,
     MdMoreHoriz,
     MdVolumeOff,
     MdNotifications,
@@ -40,9 +36,6 @@ export const SettingsView = () => {
     const stack = useStack()
     const [developerMode] = usePreference('developerMode')
 
-    const activitypubEnabled = 'net.concrnt.activitypub.settings' in (client.server?.endpoints ?? {})
-    const blueskyEnabled = 'world.concrnt.atproto.info' in (client.server?.endpoints ?? {})
-    const integrationsEnabled = activitypubEnabled || blueskyEnabled
     const mediaEnabled = 'net.concrnt.storage.list' in (client.server?.endpoints ?? {})
 
     return (
@@ -68,6 +61,13 @@ export const SettingsView = () => {
                         {t('id')}
                     </ListItem>
                     <ListItem
+                        startIcon={<MdDisplaySettings size={24} />}
+                        endIcon={<MdChevronRight size={24} />}
+                        onClick={() => stack.push(<DisplaySettingsView />)}
+                    >
+                        {t('display')}
+                    </ListItem>
+                    <ListItem
                         startIcon={<MdNotifications size={24} />}
                         endIcon={<MdChevronRight size={24} />}
                         onClick={() => stack.push(<NotificationSettingsView />)}
@@ -75,32 +75,11 @@ export const SettingsView = () => {
                         {t('notifications')}
                     </ListItem>
                     <ListItem
-                        startIcon={<MdList size={24} />}
-                        endIcon={<MdChevronRight size={24} />}
-                        onClick={() => stack.push(<ListsView />)}
-                    >
-                        {t('lists')}
-                    </ListItem>
-                    <ListItem
                         startIcon={<MdVolumeOff size={24} />}
                         endIcon={<MdChevronRight size={24} />}
-                        onClick={() => stack.push(<MutedUsersView />)}
+                        onClick={() => stack.push(<MuteBlockView />)}
                     >
-                        {t('mutedUsers')}
-                    </ListItem>
-                    <ListItem
-                        startIcon={<MdGroupAdd size={24} />}
-                        endIcon={<MdChevronRight size={24} />}
-                        onClick={() => stack.push(<InvitationSettingsView />)}
-                    >
-                        {t('invitation')}
-                    </ListItem>
-                    <ListItem
-                        startIcon={<MdDisplaySettings size={24} />}
-                        endIcon={<MdChevronRight size={24} />}
-                        onClick={() => stack.push(<DisplaySettingsView />)}
-                    >
-                        {t('display')}
+                        {t('muteBlock')}
                     </ListItem>
                     {mediaEnabled && (
                         <ListItem
@@ -111,15 +90,13 @@ export const SettingsView = () => {
                             {t('media')}
                         </ListItem>
                     )}
-                    {integrationsEnabled && (
-                        <ListItem
-                            startIcon={<MdHub size={24} />}
-                            endIcon={<MdChevronRight size={24} />}
-                            onClick={() => stack.push(<IntegrationSettingsView />)}
-                        >
-                            {t('integrations')}
-                        </ListItem>
-                    )}
+                    <ListItem
+                        startIcon={<MdGroupAdd size={24} />}
+                        endIcon={<MdChevronRight size={24} />}
+                        onClick={() => stack.push(<InvitationSettingsView />)}
+                    >
+                        {t('invitation')}
+                    </ListItem>
                     {developerMode && (
                         <ListItem
                             startIcon={<MdTerminal size={24} />}

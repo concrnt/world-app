@@ -34,29 +34,36 @@
     "views": {
         "settings": {
             "title": "Settings",
-            "id": "ID Management",
+            "id": "Identity",
             "notifications": "Notifications",
-            "lists": "Lists",
             "display": "Display & Customization",
             "media": "Media",
-            "integrations": "Integrations",
             "devTools": "Developer Tools",
             "logout": "Logout",
             "logoutConfirmTitle": "Log out?",
             "cancel": "Cancel",
             "other": "Other",
-            "mutedUsers": "Muted users",
+            "muteBlock": "Mute & Block",
             "invitation": "Invitations"
         },
         "otherSettings": {
             "title": "Other",
+            "integrations": "Integrations",
             "clearCache": "Clear Cache",
             "appInfo": {
                 "title": "App Info",
                 "version": "Version",
                 "buildTime": "Build Time",
                 "branch": "Branch",
-                "commit": "Commit"
+                "commit": "Commit",
+                "otaChannel": "OTA channel",
+                "otaPinned": "Pinned to v{{version}}",
+                "otaCheckFailed": "Check failed ({{error}})",
+                "otaCheckedAt": "Last checked",
+                "otaStatus": "OTA status",
+                "otaUpToDate": "Up to date",
+                "otaDownloading": "Preparing update (v{{version}})",
+                "otaReady": "Update ready (v{{version}})"
             }
         },
         "displaySettings": {
@@ -346,18 +353,22 @@
         },
         "dev": {
             "developerMode": "Developer Mode",
+            "showMessageURI": "Show URI on posts",
             "mockHome": "Home screen mock",
             "mockExplorer": "Explorer screen mock",
             "mockID": "ID screen mock",
-            "inventory": "Inventory",
-            "ota": "OTA updates (beta)",
-            "otaAutoRelease": "Follow the latest release",
-            "otaAutoBeta": "Follow the latest main",
-            "otaPending": "Restart to switch to v{{version}}",
-            "otaBad": "v{{version}} failed to start; reverted to the bundled version"
+            "inventory": "Inventory"
+        },
+        "ota": {
+            "title": "OTA updates",
+            "enable": "OTA updates (beta)",
+            "autoRelease": "Follow the latest release",
+            "autoBeta": "Follow the latest main",
+            "pending": "Restart to switch to v{{version}}",
+            "bad": "v{{version}} failed to start; reverted to the bundled version"
         },
         "id": {
-            "title": "ID Management",
+            "title": "Identity",
             "aliasNotSet": "<Not set>",
             "passportDescription": "View your current ID, registered server, and credentials.",
             "alias": "Alias",
@@ -584,9 +595,12 @@
             "createFailed": "Failed to create the list. Please try again.",
             "pinFailed": "The list was created, but pinning failed. You can pin it later from the list."
         },
-        "mutedUsers": {
-            "title": "Muted users",
-            "empty": "No muted users"
+        "muteBlock": {
+            "title": "Mute & Block",
+            "mute": "Muted",
+            "block": "Blocked",
+            "muteEmpty": "No muted users",
+            "blockEmpty": "No blocked users"
         },
         "invitationSettings": {
             "title": "Invitations",
@@ -1418,7 +1432,7 @@
             "confirmDelete": "This will remove this account (including its master key) from this browser. Are you sure?"
         },
         "storeMocks": {
-            "idTitle": "ID Management",
+            "idTitle": "Identity",
             "passportDescription": "View your current ID, registered server, and credentials.",
             "openIdSettings": "Open ID settings",
             "communities": "Communities",
