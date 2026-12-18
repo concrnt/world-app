@@ -154,7 +154,8 @@ mockIPC(
                     phase: 'staged',
                     bad: null,
                     checkedAt: null,
-                    downloading: null
+                    downloading: null,
+                    checkError: null
                 }
             case 'plugin:ota|mark_healthy':
                 return null

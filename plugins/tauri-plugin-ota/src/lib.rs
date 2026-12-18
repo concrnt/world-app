@@ -28,6 +28,7 @@ type Error = Box<dyn std::error::Error + Send + Sync>;
 static STATE_LOCK: Mutex<()> = Mutex::new(());
 // state.json に持つと、ダウンロード中にアプリが落ちたとき「準備中」のまま残る
 static DOWNLOADING: Mutex<Option<String>> = Mutex::new(None);
+static CHECK_ERROR: Mutex<Option<String>> = Mutex::new(None);
 
 #[derive(Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -68,6 +69,7 @@ struct Status {
     #[serde(flatten)]
     state: State,
     downloading: Option<String>,
+    check_error: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -132,7 +134,7 @@ async fn fetch_index(channel: Channel) -> Result<Vec<Release>, Error> {
 }
 
 /// 固定された版(無ければ最新版)が今の版と違えば落として次回起動に回す。
-async fn check<R: Runtime>(app: &AppHandle<R>) -> Result<(), Error> {
+async fn stage<R: Runtime>(app: &AppHandle<R>) -> Result<(), Error> {
     let root = root(app)?;
     let state = read_state(&root);
     let versions = fetch_index(state.channel).await?;
@@ -182,11 +184,18 @@ async fn check<R: Runtime>(app: &AppHandle<R>) -> Result<(), Error> {
     Ok(())
 }
 
+async fn check<R: Runtime>(app: &AppHandle<R>) -> Result<(), Error> {
+    let result = stage(app).await;
+    *CHECK_ERROR.lock().unwrap() = result.as_ref().err().map(|e| e.to_string());
+    result
+}
+
 #[tauri::command]
 fn get_status<R: Runtime>(app: AppHandle<R>) -> Result<Status, String> {
     Ok(Status {
         state: read_state(&root(&app).map_err(|e| e.to_string())?),
         downloading: DOWNLOADING.lock().unwrap().clone(),
+        check_error: CHECK_ERROR.lock().unwrap().clone(),
     })
 }
 

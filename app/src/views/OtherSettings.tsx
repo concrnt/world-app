@@ -41,6 +41,7 @@ export const OtherSettingsView = () => {
         version: string | null
         checkedAt: number | null
         downloading: string | null
+        checkError: string | null
     }>()
     useEffect(() => {
         void invoke<typeof ota>('plugin:ota|get_status').then(setOta)
@@ -140,10 +141,7 @@ export const OtherSettingsView = () => {
                         {ota?.enabled && (
                             <>
                                 <dt style={{ margin: 0 }}>{t('appInfo.otaChannel')}</dt>
-                                <dd style={{ margin: 0, minWidth: 0, wordBreak: 'break-all' }}>
-                                    {ota.channel}
-                                    {ota.pinned && ` (${t('appInfo.otaPinned', { version: ota.pinned })})`}
-                                </dd>
+                                <dd style={{ margin: 0, minWidth: 0, wordBreak: 'break-all' }}>{ota.channel}</dd>
                                 <dt style={{ margin: 0 }}>{t('appInfo.otaCheckedAt')}</dt>
                                 <dd style={{ margin: 0, minWidth: 0, wordBreak: 'break-all' }}>
                                     {ota.checkedAt ? new Date(ota.checkedAt).toLocaleString() : '-'}
@@ -154,7 +152,11 @@ export const OtherSettingsView = () => {
                                         ? t('appInfo.otaDownloading', { version: ota.downloading })
                                         : ota.version && ota.version !== version
                                           ? t('appInfo.otaReady', { version: ota.version })
-                                          : t('appInfo.otaUpToDate')}
+                                          : ota.checkError
+                                            ? t('appInfo.otaCheckFailed', { error: ota.checkError })
+                                            : ota.pinned
+                                              ? t('appInfo.otaPinned', { version: ota.pinned })
+                                              : t('appInfo.otaUpToDate')}
                                 </dd>
                             </>
                         )}
