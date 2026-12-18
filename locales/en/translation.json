@@ -55,7 +55,14 @@
                 "version": "Version",
                 "buildTime": "Build Time",
                 "branch": "Branch",
-                "commit": "Commit"
+                "commit": "Commit",
+                "otaChannel": "OTA channel",
+                "otaPinned": "pinned to v{{version}}",
+                "otaCheckedAt": "Last checked",
+                "otaStatus": "OTA status",
+                "otaUpToDate": "Up to date",
+                "otaDownloading": "Preparing update (v{{version}})",
+                "otaReady": "Update ready (v{{version}})"
             }
         },
         "displaySettings": {

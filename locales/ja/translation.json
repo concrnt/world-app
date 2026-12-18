@@ -55,7 +55,14 @@
                 "version": "バージョン",
                 "buildTime": "ビルド日時",
                 "branch": "ブランチ",
-                "commit": "コミット"
+                "commit": "コミット",
+                "otaChannel": "OTA チャンネル",
+                "otaPinned": "v{{version}} に固定",
+                "otaCheckedAt": "最終チェック",
+                "otaStatus": "OTA の状態",
+                "otaUpToDate": "最新",
+                "otaDownloading": "更新準備中 (v{{version}})",
+                "otaReady": "更新準備完了 (v{{version}})"
             }
         },
         "displaySettings": {

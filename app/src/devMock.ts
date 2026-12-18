@@ -152,7 +152,9 @@ mockIPC(
                     native: '',
                     version: null,
                     phase: 'staged',
-                    bad: null
+                    bad: null,
+                    checkedAt: null,
+                    downloading: null
                 }
             case 'plugin:ota|mark_healthy':
                 return null

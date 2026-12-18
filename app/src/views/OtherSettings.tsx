@@ -1,6 +1,7 @@
 import { View, Text, List, ListItem } from '@concrnt/ui'
 import { MdCached, MdChevronRight, MdHub, MdInfoOutline } from 'react-icons/md'
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
+import { invoke } from '@tauri-apps/api/core'
 import { useTranslation } from 'react-i18next'
 import { CssVar } from '../types/Theme'
 import { Header } from '../ui/Header'
@@ -32,6 +33,26 @@ export const OtherSettingsView = () => {
 
     const [developerMode, setDeveloperMode] = usePreference('developerMode')
     const [, setAppInfoTapCount] = useState(0)
+
+    const [ota, setOta] = useState<{
+        enabled: boolean
+        channel: 'release' | 'beta'
+        pinned: string | null
+        version: string | null
+        checkedAt: number | null
+        downloading: string | null
+    }>()
+    useEffect(() => {
+        void invoke<typeof ota>('plugin:ota|get_status').then(setOta)
+    }, [])
+    const otaDownloading = ota?.downloading
+    useEffect(() => {
+        if (!otaDownloading) return
+        const timer = setInterval(() => {
+            void invoke<typeof ota>('plugin:ota|get_status').then(setOta)
+        }, 1000)
+        return () => clearInterval(timer)
+    }, [otaDownloading])
 
     const handleAppInfoClick = () => {
         if (developerMode) return
@@ -116,6 +137,27 @@ export const OtherSettingsView = () => {
                                 <dd style={{ margin: 0, minWidth: 0, wordBreak: 'break-all' }}>{value}</dd>
                             </Fragment>
                         ))}
+                        {ota?.enabled && (
+                            <>
+                                <dt style={{ margin: 0 }}>{t('appInfo.otaChannel')}</dt>
+                                <dd style={{ margin: 0, minWidth: 0, wordBreak: 'break-all' }}>
+                                    {ota.channel}
+                                    {ota.pinned && ` (${t('appInfo.otaPinned', { version: ota.pinned })})`}
+                                </dd>
+                                <dt style={{ margin: 0 }}>{t('appInfo.otaCheckedAt')}</dt>
+                                <dd style={{ margin: 0, minWidth: 0, wordBreak: 'break-all' }}>
+                                    {ota.checkedAt ? new Date(ota.checkedAt).toLocaleString() : '-'}
+                                </dd>
+                                <dt style={{ margin: 0 }}>{t('appInfo.otaStatus')}</dt>
+                                <dd style={{ margin: 0, minWidth: 0, wordBreak: 'break-all' }}>
+                                    {ota.downloading
+                                        ? t('appInfo.otaDownloading', { version: ota.downloading })
+                                        : ota.version && ota.version !== version
+                                          ? t('appInfo.otaReady', { version: ota.version })
+                                          : t('appInfo.otaUpToDate')}
+                                </dd>
+                            </>
+                        )}
                     </dl>
                 </div>
             </div>
