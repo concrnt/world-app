@@ -20,7 +20,8 @@ import {
     InMemoryAuthProvider,
     InMemoryKVS,
     ServerOfflineError,
-    CacheMissError
+    CacheMissError,
+    splitHint
 } from '@concrnt/client'
 import type {
     ListSchema,
@@ -830,6 +831,10 @@ export class Client {
     }
 
     getMessage<T>(uri: string, hint?: string): Promise<Message<T> | null> {
+        const [bare, embedded] = splitHint(uri)
+        uri = bare
+        hint ??= embedded
+
         // hintなしの失敗結果がhint付き呼び出しを巻き込まないよう、hint込みでキャッシュを分ける
         const cacheKey = `${uri}\0${hint ?? ''}`
         const cached = this.messageCache[cacheKey]
@@ -867,6 +872,7 @@ export class Client {
     // キャッシュ済みの結果(存在しなかった場合のnull含む)を破棄して次回getMessageを再取得させる。
     // rerouteメッセージの場合はネストされたMessageContainerが表示するtargetも古いので巻き込んで破棄する
     invalidateMessage(uri: string): void {
+        ;[uri] = splitHint(uri)
         const target = this.rerouteTargets[uri]
         for (const key of Object.keys(this.messageCache)) {
             if (key.startsWith(`${uri}\0`) || (target && key.startsWith(`${target}\0`))) {
