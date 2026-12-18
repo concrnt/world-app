@@ -691,6 +691,22 @@
             "openRemote": "Open on bsky.app",
             "notFound": "This post could not be fetched"
         },
+        "urlSummaryCard": {
+            "vrchatWorld": "VRChat World",
+            "vrchatInstance": "VRChat Instance #{{number}}",
+            "resoniteWorld": "Resonite World",
+            "resoniteSession": "Resonite Session",
+            "public": "Public",
+            "groupPublic": "Group Public",
+            "ageGate": "18+",
+            "visits": "{{n}} visits",
+            "favorites": "{{n}} favorites",
+            "capacity": "Capacity {{n}}",
+            "recommended": "Recommended {{n}}",
+            "participants": "{{current}} / {{max}} users",
+            "ended": "Session ended",
+            "openInResonite": "Open in Resonite"
+        },
         "followAck": {
             "userFollowed": "{{name}} followed",
             "loading": "Loading..."

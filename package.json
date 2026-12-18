@@ -12,14 +12,14 @@
     "prepare": "husky"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261202.1",
+    "@cloudflare/workers-types": "^5.20261209.1",
     "@tauri-apps/cli": "^2.13.0",
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.3",
-    "oxfmt": "^0.81.0",
-    "oxlint": "^1.96.0",
+    "lint-staged": "^17.7.0",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
     "oxlint-tsgolint": "^7.0.2009",
-    "wrangler": "^4.171.0"
+    "wrangler": "^4.173.1"
   },
   "packageManager": "pnpm@10.33.0",
   "volta": {

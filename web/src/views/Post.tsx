@@ -32,6 +32,7 @@ type PostTab = 'replies' | 'reroutes' | 'favorites' | 'reactions'
 
 interface Props {
     uri: string
+    hint?: string
     // ビューアのパネル等に埋め込むとき: 自前のヘッダー/FABを出さない
     embedded?: boolean
 }
@@ -79,8 +80,8 @@ export const PostView = (props: Props) => {
     const messagePromise = useMemo(() => {
         // oxlint-disable-next-line no-unused-expressions -- 参照しないと exhaustive-deps が依存を不要と判定する
         messageRevision // キャッシュ破棄後に取り直す
-        return client?.getMessage<any>(props.uri)
-    }, [client, props.uri, messageRevision])
+        return client?.getMessage<any>(props.uri, props.hint)
+    }, [client, props.uri, props.hint, messageRevision])
 
     useEffect(() => {
         messagePromise?.then((msg) => setMessage(msg ?? null)).catch(() => setMessage(null))
@@ -113,7 +114,11 @@ export const PostView = (props: Props) => {
             try {
                 if (targetTab === 'reactions') {
                     // リアクションは種別ごとのカウントを取得
-                    const counts = await client.api.getAssociationCounts(props.uri, Schemas.reactionAssociation)
+                    const counts = await client.api.getAssociationCounts(
+                        props.uri,
+                        Schemas.reactionAssociation,
+                        props.hint
+                    )
                     setReactionCounts(counts)
                     setSelectedReaction(null)
                     setReactionMembers([])
@@ -123,9 +128,11 @@ export const PostView = (props: Props) => {
                         reroutes: Schemas.rerouteAssociation,
                         favorites: Schemas.likeAssociation
                     }
-                    const sds = await client.api.getAssociationsAll(props.uri, {
-                        schema: schemaMap[targetTab]
-                    })
+                    const sds = await client.api.getAssociationsAll(
+                        props.uri,
+                        { schema: schemaMap[targetTab] },
+                        props.hint
+                    )
                     const associations = sds.map((sd) => Association.fromSignedDocument(sd))
 
                     switch (targetTab) {
@@ -146,7 +153,7 @@ export const PostView = (props: Props) => {
                 setLoadedTab(targetTab)
             }
         },
-        [client, props.uri]
+        [client, props.uri, props.hint]
     )
 
     // 特定リアクションのメンバー一覧を取得
@@ -156,10 +163,11 @@ export const PostView = (props: Props) => {
             setSelectedReaction(imageUrl)
             setLoadingMembers(true)
             try {
-                const sds = await client.api.getAssociationsAll(props.uri, {
-                    schema: Schemas.reactionAssociation,
-                    variant: imageUrl
-                })
+                const sds = await client.api.getAssociationsAll(
+                    props.uri,
+                    { schema: Schemas.reactionAssociation, variant: imageUrl },
+                    props.hint
+                )
                 const members = sds.map((sd) =>
                     Association.fromSignedDocument(sd)
                 ) as Association<ReactionAssociationSchema>[]
@@ -170,7 +178,7 @@ export const PostView = (props: Props) => {
                 setLoadingMembers(false)
             }
         },
-        [client, props.uri]
+        [client, props.uri, props.hint]
     )
 
     useEffect(() => {
@@ -208,7 +216,7 @@ export const PostView = (props: Props) => {
                         <QueryTimelineContext.Provider value={queryTimeline}>
                             <ErrorBoundary FallbackComponent={RenderError}>
                                 <Suspense fallback={<MessageSkeleton />}>
-                                    <MessageContainer uri={props.uri} forceExpanded detail />
+                                    <MessageContainer uri={props.uri} hint={props.hint} forceExpanded detail />
                                 </Suspense>
                             </ErrorBoundary>
                         </QueryTimelineContext.Provider>

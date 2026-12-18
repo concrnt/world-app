@@ -46,7 +46,8 @@ function extractUrls(text: string): string[] {
         .replace(/&amp;/g, '&')
 
     // extract urls
-    const urls = replaced.match(/(https?:\/\/[\w.\-?=/&%#,@+:!~]+)/g) ?? []
+    // 括弧は対で現れるものだけ URL に含める(VRChat のインスタンス ID は ~region(jp) のような括弧を持つ)
+    const urls = replaced.match(/(https?:\/\/(?:[\w.\-?=/&%#,@+:!~]|\([\w.\-?=/&%#,@+:!~]*\))+)/g) ?? []
 
     // deduplicate
     return [...new Set(urls)]

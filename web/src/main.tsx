@@ -9,16 +9,7 @@ import { EmergencyKit } from './components/EmergencyKit'
 import { ErrorBoundary } from 'react-error-boundary'
 import { IsCCID, realtimeDiagnostics } from '@concrnt/client'
 import { postPath, profilePath, semantics } from '@concrnt/worldlib'
-import {
-    BrowserRouter,
-    Navigate,
-    Route,
-    Routes,
-    useLocation,
-    useNavigate,
-    useParams,
-    useSearchParams
-} from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom'
 
 import { LoadingFull } from './components/LoadingFull'
 import { ClientProvider, readStoredString, useClient, useClientSetupProgress } from './contexts/Client'
@@ -103,11 +94,10 @@ const ClientLoadingScreen = () => {
     )
 }
 
-// /:id[/profile/:profile][/post/:postId]。idは<ccid>か@<alias>。
+// /:id[/profile/:profile][/post/:postId]。idは<ccid>[@<hint>]か@<alias>。
 // ビューはccidの文字列比較で本人・ブロック判定をするので、aliasはここでentityを引いてccidに寄せてから渡す
 const IdRoute = ({ guest }: { guest?: boolean }) => {
     const { id = '', profile, postId } = useParams()
-    const [searchParams] = useSearchParams()
     const { client } = useClient()
     const [resolved, setResolved] = useState<{ alias: string; ccid?: string; hint?: string }>()
 
@@ -127,9 +117,7 @@ const IdRoute = ({ guest }: { guest?: boolean }) => {
         }
     }, [client, id])
 
-    let ccid: string | undefined = id
-    // explorer等から未知の外部ユーザーを開くとき、所在ドメインを?hint=で運んで解決に使う
-    let hint = searchParams.get('hint') ?? undefined
+    let [ccid, hint]: (string | undefined)[] = id.split('@')
     if (id.startsWith('@')) {
         if (resolved?.alias !== id) return null
         ccid = resolved.ccid
@@ -140,7 +128,7 @@ const IdRoute = ({ guest }: { guest?: boolean }) => {
     // keyで対象切替時にビューごと再マウントする(タブやドロワー等のstateを持ち越さない)
     if (postId) {
         const uri = semantics.post(ccid, profile ?? 'main', postId)
-        return guest ? <GuestPostView key={uri} uri={uri} /> : <PostView key={uri} uri={uri} />
+        return guest ? <GuestPostView key={uri} uri={uri} hint={hint} /> : <PostView key={uri} uri={uri} hint={hint} />
     }
     const key = `${ccid}/${profile ?? ''}`
     return guest ? (
@@ -153,8 +141,7 @@ const IdRoute = ({ guest }: { guest?: boolean }) => {
 // 旧URL /profile/:ccid/:profile? は現行のパスへ置き換える
 const OldProfileRoute = () => {
     const { ccid = '', profile } = useParams()
-    const { search } = useLocation()
-    return <Navigate to={profilePath(ccid, profile) + search} replace />
+    return <Navigate to={profilePath(ccid, profile)} replace />
 }
 
 const UriRoute = ({ kind }: { kind: 'post' | 'timeline' | 'list' | 'apView' | 'bskyView' }) => {

@@ -690,6 +690,22 @@
             "openRemote": "bsky.appで開く",
             "notFound": "この投稿は取得できませんでした"
         },
+        "urlSummaryCard": {
+            "vrchatWorld": "VRChat ワールド",
+            "vrchatInstance": "VRChat インスタンス #{{number}}",
+            "resoniteWorld": "Resonite ワールド",
+            "resoniteSession": "Resonite セッション",
+            "public": "Public",
+            "groupPublic": "Group Public",
+            "ageGate": "18+",
+            "visits": "訪問 {{n}}",
+            "favorites": "お気に入り {{n}}",
+            "capacity": "定員 {{n}}",
+            "recommended": "推奨 {{n}}",
+            "participants": "参加者 {{current}} / {{max}}",
+            "ended": "終了したセッション",
+            "openInResonite": "Resoniteで開く"
+        },
         "followAck": {
             "userFollowed": "{{name}} がフォローしました",
             "loading": "読み込み中..."

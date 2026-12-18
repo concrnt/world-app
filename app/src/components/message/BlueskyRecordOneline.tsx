@@ -26,7 +26,7 @@ const onelineSkeleton = (
 )
 
 // リプライ元などの1行表示用。BlueskyRecordと同じ解決経路(ブリッジのresolve)で投稿を引き、本文を1行で流す。
-// ブリッジが輸出したconcrnt投稿(resolveがconcrntURIを返す)なら、ActivitypubNoteのinReplyToがブリッジURLの場合と
+// concrntから輸出された投稿(record.cckvを持つ)なら、ActivitypubNoteのinReplyToがブリッジURLの場合と
 // 同じくネイティブのonelineに委譲する
 export const BlueskyRecordOneline = (props: Props) => {
     const { client } = useClient()
@@ -53,10 +53,10 @@ const Post = (props: {
 
     const post = use(props.postPromise)
 
-    if (post?.concrntURI) {
+    if (post?.record.cckv) {
         return (
             <Suspense fallback={onelineSkeleton}>
-                <MessageContainer oneline uri={post.concrntURI} />
+                <MessageContainer oneline uri={post.record.cckv} />
             </Suspense>
         )
     }

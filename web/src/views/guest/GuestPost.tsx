@@ -26,6 +26,7 @@ type PostTab = 'replies' | 'reroutes' | 'favorites' | 'reactions'
 
 interface Props {
     uri: string
+    hint?: string
     // ビューアのパネル等に埋め込むとき: 自前のヘッダーを出さない
     embedded?: boolean
 }
@@ -57,7 +58,11 @@ export const GuestPostView = (props: Props) => {
             try {
                 if (targetTab === 'reactions') {
                     // リアクションは種別ごとのカウントを取得
-                    const counts = await client.api.getAssociationCounts(props.uri, Schemas.reactionAssociation)
+                    const counts = await client.api.getAssociationCounts(
+                        props.uri,
+                        Schemas.reactionAssociation,
+                        props.hint
+                    )
                     setReactionCounts(counts)
                     setSelectedReaction(null)
                     setReactionMembers([])
@@ -67,9 +72,11 @@ export const GuestPostView = (props: Props) => {
                         reroutes: Schemas.rerouteAssociation,
                         favorites: Schemas.likeAssociation
                     }
-                    const sds = await client.api.getAssociationsAll(props.uri, {
-                        schema: schemaMap[targetTab]
-                    })
+                    const sds = await client.api.getAssociationsAll(
+                        props.uri,
+                        { schema: schemaMap[targetTab] },
+                        props.hint
+                    )
                     const associations = sds.map((sd) => Association.fromSignedDocument(sd))
 
                     switch (targetTab) {
@@ -90,7 +97,7 @@ export const GuestPostView = (props: Props) => {
                 setLoadedTab(targetTab)
             }
         },
-        [client, props.uri]
+        [client, props.uri, props.hint]
     )
 
     // 特定リアクションのメンバー一覧を取得
@@ -100,10 +107,11 @@ export const GuestPostView = (props: Props) => {
             setSelectedReaction(imageUrl)
             setLoadingMembers(true)
             try {
-                const sds = await client.api.getAssociationsAll(props.uri, {
-                    schema: Schemas.reactionAssociation,
-                    variant: imageUrl
-                })
+                const sds = await client.api.getAssociationsAll(
+                    props.uri,
+                    { schema: Schemas.reactionAssociation, variant: imageUrl },
+                    props.hint
+                )
                 const members = sds.map((sd) =>
                     Association.fromSignedDocument(sd)
                 ) as Association<ReactionAssociationSchema>[]
@@ -114,7 +122,7 @@ export const GuestPostView = (props: Props) => {
                 setLoadingMembers(false)
             }
         },
-        [client, props.uri]
+        [client, props.uri, props.hint]
     )
 
     useEffect(() => {
@@ -135,8 +143,8 @@ export const GuestPostView = (props: Props) => {
                     >
                         <ErrorBoundary FallbackComponent={RestrictedFallback}>
                             <Suspense fallback={<MessageSkeleton />}>
-                                {!props.embedded && <PostHead uri={props.uri} />}
-                                <MessageContainer uri={props.uri} forceExpanded detail />
+                                {!props.embedded && <PostHead uri={props.uri} hint={props.hint} />}
+                                <MessageContainer uri={props.uri} hint={props.hint} forceExpanded detail />
                             </Suspense>
                         </ErrorBoundary>
                     </div>
@@ -354,9 +362,9 @@ const jsonLdSchemas = new Set<string>([
     Schemas.replyMessage
 ])
 
-const PostHead = (props: { uri: string }) => {
+const PostHead = (props: { uri: string; hint?: string }) => {
     const { client } = useClient()
-    const message = use(client.getMessage<any>(props.uri))
+    const message = use(client.getMessage<any>(props.uri, props.hint))
     if (!message) return <meta name="robots" content="noindex" />
 
     // どのドメインで配信されても同じ投稿なので、canonicalと構造化データのURLはconcrnt.worldに統一する

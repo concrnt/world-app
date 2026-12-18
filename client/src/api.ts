@@ -11,7 +11,7 @@ import {
 } from './util'
 import type { CSID, FQDN, Document, SignedDocument, Entity } from './model'
 import { IsCCID, IsCSID } from './model'
-import { parseCCURI } from './core'
+import { parseCCURI, splitHint } from './core'
 import type { ChunklineItem } from './chunkline'
 import type { JwtPayload } from './crypto'
 import { CheckJwtIsValid } from './crypto'
@@ -203,7 +203,7 @@ export class Api {
                 sub: 'concrnt',
                 jti: crypto.randomUUID(),
                 iat: Math.floor(new Date().getTime() / 1000).toString(),
-                exp: Math.floor((new Date().getTime() + 5 * 60 * 1000) / 1000).toString()
+                exp: Math.floor((new Date().getTime() + 30 * 60 * 1000) / 1000).toString()
             },
             opts
         )
@@ -714,6 +714,10 @@ export class Api {
     }
 
     async getResource<T>(uri: string, hint?: string, opts?: FetchOptions<T>): Promise<T> {
+        const [bare, embedded] = splitHint(uri)
+        uri = bare
+        hint ??= embedded
+
         const parsed = URL.parse(uri)
         if (!parsed) {
             throw new Error(`invalid URI: ${uri}`)
@@ -750,6 +754,10 @@ export class Api {
         },
         hint?: string
     ): Promise<QueryResult> {
+        const [bare, embedded] = splitHint(uri)
+        uri = bare
+        hint ??= embedded
+
         const parsed = new URL(uri)
         const owner = parsed.host
 
@@ -790,6 +798,10 @@ export class Api {
 
     // net.concrnt.association-counts
     async getAssociationCounts(uri: string, schema?: string, hint?: string): Promise<Record<string, number>> {
+        const [bare, embedded] = splitHint(uri)
+        uri = bare
+        hint ??= embedded
+
         const parsed = new URL(uri)
         const owner = parsed.host
 

@@ -72,6 +72,13 @@ export class CCURI {
     }
 }
 
+// `cckv://<owner>@<hint>/<key>` を、hintを外したURIとhintに分ける。hintの無いURIはそのまま返す。
+// hintは所在の手がかりで、リソースの同一性(キャッシュキーやサーバーへの問い合わせ)には含めない
+export function splitHint(uri: string): [uri: string, hint: string | undefined] {
+    const m = uri.match(/^(cc(?:kv|fs):\/\/)([^@/]+)@([^/]+)(.*)$/)
+    return m ? [m[1] + m[2] + m[4], m[3]] : [uri, undefined]
+}
+
 export function parseCCURI(escaped: string): CCURI {
     const uriString = queryUnescapeOrThrow(escaped, 'invalid uri encoding')
 

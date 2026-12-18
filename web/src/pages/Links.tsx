@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { IsCCID } from '@concrnt/client'
 import { Avatar, CssVar, Text, ThemeProvider } from '@concrnt/ui'
@@ -27,8 +27,6 @@ interface Loaded {
 export const LinksPage = () => {
     const { t } = useTranslation('', { keyPrefix: 'web.links' })
     const { id = '', profile: profileName = 'main' } = useParams()
-    const [searchParams] = useSearchParams()
-    const hintParam = searchParams.get('hint') ?? undefined
     // undefined: ロード中 / null: 取得失敗
     const [loaded, setLoaded] = useState<Loaded | null>()
 
@@ -36,10 +34,9 @@ export const LinksPage = () => {
         let client: Client | undefined
         let cancelled = false
         const load = async () => {
-            const guest = await Client.createAsGuest(hintParam ?? resolveEntrypoint())
+            let [ccid, hint] = id.startsWith('@') ? [id] : id.split('@')
+            const guest = await Client.createAsGuest(hint ?? resolveEntrypoint())
             client = guest
-            let ccid = id
-            let hint = hintParam
             if (id.startsWith('@')) {
                 const entity = await guest.api.getEntity(id)
                 ccid = entity.author
@@ -78,7 +75,7 @@ export const LinksPage = () => {
             cancelled = true
             client?.dispose()
         }
-    }, [id, profileName, hintParam])
+    }, [id, profileName])
 
     if (loaded === undefined)
         return (
@@ -165,7 +162,10 @@ export const LinksPage = () => {
                                 maxWidth: '480px'
                             }}
                         >
-                            <Link to={path + '?hint=' + encodeURIComponent(loaded.user.domain)} style={buttonStyle}>
+                            <Link
+                                to={profilePath(loaded.user.ccid, profileName, loaded.user.alias, loaded.user.domain)}
+                                style={buttonStyle}
+                            >
                                 <img
                                     src="/192.png"
                                     alt=""

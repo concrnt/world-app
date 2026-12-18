@@ -25,13 +25,11 @@ export const QueryView = () => {
         try {
             const target = await resolveQueryTarget(client, input)
             switch (target.kind) {
-                case 'profile': {
-                    const path = profilePath(target.ccid, target.profileName)
-                    navigate(target.hint ? `${path}?hint=${encodeURIComponent(target.hint)}` : path)
+                case 'profile':
+                    navigate(profilePath(target.ccid, target.profileName, undefined, target.hint))
                     break
-                }
                 case 'post':
-                    navigate(postPath(target.uri))
+                    navigate(postPath(target.uri, undefined, target.hint))
                     break
                 case 'timeline':
                     navigate('/timeline/' + encodeURIComponent(target.uri))

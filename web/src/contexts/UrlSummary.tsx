@@ -10,6 +10,29 @@ export interface Summary {
     thumbnail: string
     sitename: string
     url: string
+    vrchat?: {
+        author: string
+        capacity: number
+        recommendedCapacity: number
+        visits: number
+        favorites: number
+        instance?: {
+            number: string
+            region: string
+            group: boolean
+            ageGate: boolean
+        }
+    }
+    resonite?: {
+        type: 'world' | 'session'
+        ended: boolean
+        titleParts: { text: string; color?: string }[]
+        creator: string
+        launch: string
+        visits: number
+        currentUsers: number
+        maxUsers: number
+    }
 }
 
 export interface UrlSummaryState {

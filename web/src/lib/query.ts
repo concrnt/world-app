@@ -8,7 +8,7 @@ import { Schemas, isStaticTimelineURI, parseWebPath, semantics } from '@concrnt/
 // それ以外の https:// は静的タイムライン(manifest)として扱う。AP/Blueskyの外部URLそのものは照会の対象外。
 export type QueryTarget =
     | { kind: 'profile'; ccid: string; profileName?: string; hint?: string }
-    | { kind: 'post'; uri: string }
+    | { kind: 'post'; uri: string; hint?: string }
     | { kind: 'timeline'; uri: string }
     | { kind: 'list'; uri: string }
     // ActivityPubのperson/note(app: ApView、web: /activitypub/view/:uri)
@@ -30,7 +30,7 @@ const CONCRNT_WORLD_HOST = 'concrnt.world'
 
 // https://concrnt.world/... の共有URLを開く対象へ。concrnt.world のURLでなければ null。
 // ここで扱うのは旧形式の profile/post と、web/src/main.tsx のルート定義と1対1のパス:
-//   profile/:ccid/:profile?(+?hint=) / post/:uri / timeline/:uri / lists/:uri /
+//   profile/:ccid/:profile? / post/:uri / timeline/:uri / lists/:uri /
 //   activitypub/(person|note|view)/:uri / bluesky/(person|post|view)/:uri
 // concrnt.world だが知らないパス(設定画面など)は unsupported、%エンコードが壊れている等は invalid
 export const parseConcrntWorldURL = (input: string): QueryTarget | null => {
@@ -59,8 +59,7 @@ export const parseConcrntWorldURL = (input: string): QueryTarget | null => {
         return {
             kind: 'profile',
             ccid,
-            profileName: profileName && profileName !== 'main' ? profileName : undefined,
-            hint: url.searchParams.get('hint') ?? undefined
+            profileName: profileName && profileName !== 'main' ? profileName : undefined
         }
     }
     if ((m = path.match(/^\/post\/([^/]+)$/))) return { kind: 'post', uri: decode(m[1]) }
@@ -76,7 +75,7 @@ export const resolveQueryTarget = async (client: Client, input: string): Promise
     if (raw === '') throw new QueryResolveError('invalid')
 
     // https:// は既定で静的タイムライン扱いなので、concrnt.world の共有URLはその前に拾う
-    // 現行の共有URL: https://concrnt.world/<ccid|@alias>[/profile/<name>][/post/<postId>]
+    // 現行の共有URL: https://concrnt.world/<ccid[@hint]|@alias>[/profile/<name>][/post/<postId>]
     const url = URL.parse(raw)
     const web =
         url?.protocol === 'https:' && url.hostname === CONCRNT_WORLD_HOST
@@ -84,7 +83,7 @@ export const resolveQueryTarget = async (client: Client, input: string): Promise
             : undefined
     if (url && web) {
         let ccid = web.id
-        let hint = url.searchParams.get('hint') ?? undefined
+        let hint = web.hint
         if (web.id.startsWith('@')) {
             let entity
             try {
@@ -96,7 +95,7 @@ export const resolveQueryTarget = async (client: Client, input: string): Promise
             ccid = entity.author
             hint = entity.value.domain
         }
-        if (web.postId) return { kind: 'post', uri: semantics.post(ccid, web.profileName ?? 'main', web.postId) }
+        if (web.postId) return { kind: 'post', uri: semantics.post(ccid, web.profileName ?? 'main', web.postId), hint }
         return { kind: 'profile', ccid, profileName: web.profileName !== 'main' ? web.profileName : undefined, hint }
     }
 
@@ -165,7 +164,7 @@ export const resolveQueryTarget = async (client: Client, input: string): Promise
         case Schemas.mfmMessage:
         case Schemas.apNote:
         case Schemas.atprotoRecord:
-            return { kind: 'post', uri }
+            return { kind: 'post', uri, hint: parsed.hint }
         case Schemas.list:
             return { kind: 'list', uri }
         default:

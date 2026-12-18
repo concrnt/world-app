@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { type Summary, useUrlSummary } from '../contexts/UrlSummary'
 import { useMediaProxy } from '../contexts/MediaProxy'
 import { CssVar } from '../types/Theme'
@@ -10,6 +11,7 @@ interface Props {
 }
 
 export const UrlSummaryCard = (props: Props) => {
+    const { t, i18n } = useTranslation('', { keyPrefix: 'components.urlSummaryCard' })
     const service = useUrlSummary()
     const { getImageURL } = useMediaProxy()
     const [fetched, setFetched] = useState<Summary | undefined>(undefined)
@@ -95,6 +97,103 @@ export const UrlSummaryCard = (props: Props) => {
                         }}
                     />
                 </div>
+            </div>
+        )
+    }
+
+    const { vrchat, resonite } = preview
+    if (vrchat || resonite) {
+        const compact = new Intl.NumberFormat(i18n.language, { notation: 'compact' })
+        const stats: string[] = []
+        if (vrchat) {
+            if (vrchat.instance) {
+                stats.push(t(vrchat.instance.group ? 'groupPublic' : 'public'))
+                if (vrchat.instance.region) stats.push(vrchat.instance.region)
+                if (vrchat.instance.ageGate) stats.push(t('ageGate'))
+            } else {
+                stats.push(t('visits', { n: compact.format(vrchat.visits) }))
+                stats.push(t('favorites', { n: compact.format(vrchat.favorites) }))
+            }
+            if (vrchat.capacity) stats.push(t('capacity', { n: vrchat.capacity }))
+            if (vrchat.recommendedCapacity) stats.push(t('recommended', { n: vrchat.recommendedCapacity }))
+        } else if (resonite) {
+            if (resonite.type === 'world') stats.push(t('visits', { n: compact.format(resonite.visits) }))
+            else if (resonite.ended) stats.push(t('ended'))
+            else stats.push(t('participants', { current: resonite.currentUsers, max: resonite.maxUsers }))
+        }
+
+        return (
+            <div
+                style={{
+                    width: '100%',
+                    maxWidth: '500px',
+                    overflow: 'hidden',
+                    borderRadius: CssVar.round(1),
+                    border: `1px solid ${CssVar.divider}`,
+                    backgroundColor: '#11151d',
+                    color: '#e1e1e0'
+                }}
+            >
+                <ExternalLink href={props.url} style={{ display: 'block', textDecoration: 'none', color: 'inherit' }}>
+                    {preview.thumbnail && (
+                        <div
+                            style={{
+                                aspectRatio: '16 / 9',
+                                backgroundSize: 'cover',
+                                backgroundPosition: 'center',
+                                backgroundImage: `url(${getImageURL(preview.thumbnail, { maxWidth: 1024 })})`
+                            }}
+                        />
+                    )}
+                    <div
+                        style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '2px',
+                            padding: '8px 10px',
+                            lineHeight: 1.3,
+                            overflowWrap: 'anywhere'
+                        }}
+                    >
+                        <div style={{ fontSize: '11px', opacity: 0.7 }}>
+                            {vrchat
+                                ? vrchat.instance
+                                    ? t('vrchatInstance', { number: vrchat.instance.number })
+                                    : t('vrchatWorld')
+                                : t(resonite?.type === 'session' ? 'resoniteSession' : 'resoniteWorld')}
+                        </div>
+                        <div style={{ fontWeight: 'bold', fontSize: '15px' }}>
+                            {resonite
+                                ? resonite.titleParts.map((part, i) => (
+                                      <span
+                                          key={i}
+                                          style={{
+                                              // 暗いパネルの上でも読めるように元の色を白に寄せる
+                                              color: part.color && `color-mix(in srgb, ${part.color} 65%, white)`
+                                          }}
+                                      >
+                                          {part.text}
+                                      </span>
+                                  ))
+                                : preview.title}
+                        </div>
+                        <div style={{ fontSize: '12px', opacity: 0.7 }}>{vrchat?.author ?? resonite?.creator}</div>
+                        {preview.description && (
+                            <div
+                                style={{
+                                    fontSize: '12px',
+                                    overflow: 'hidden',
+                                    display: '-webkit-box',
+                                    WebkitLineClamp: 2,
+                                    WebkitBoxOrient: 'vertical'
+                                }}
+                            >
+                                {preview.description}
+                            </div>
+                        )}
+                        <div style={{ fontSize: '11px', opacity: 0.7 }}>{stats.join(' · ')}</div>
+                    </div>
+                </ExternalLink>
             </div>
         )
     }
