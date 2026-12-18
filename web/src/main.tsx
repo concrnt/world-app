@@ -295,14 +295,6 @@ const AuthedRoutes = () => (
                                                                                     }
                                                                                 />
                                                                                 <Route
-                                                                                    path="settings/lists"
-                                                                                    element={
-                                                                                        <SettingsBackProvider>
-                                                                                            <ListsView />
-                                                                                        </SettingsBackProvider>
-                                                                                    }
-                                                                                />
-                                                                                <Route
                                                                                     path="settings/muted"
                                                                                     element={
                                                                                         <SettingsBackProvider>

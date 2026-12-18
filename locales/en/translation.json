@@ -34,12 +34,10 @@
     "views": {
         "settings": {
             "title": "Settings",
-            "id": "ID Management",
+            "id": "Identity",
             "notifications": "Notifications",
-            "lists": "Lists",
             "display": "Display & Customization",
             "media": "Media",
-            "integrations": "Integrations",
             "devTools": "Developer Tools",
             "logout": "Logout",
             "logoutConfirmTitle": "Log out?",
@@ -50,6 +48,7 @@
         },
         "otherSettings": {
             "title": "Other",
+            "integrations": "Integrations",
             "clearCache": "Clear Cache",
             "appInfo": {
                 "title": "App Info",
@@ -358,7 +357,7 @@
             "otaBad": "v{{version}} failed to start; reverted to the bundled version"
         },
         "id": {
-            "title": "ID Management",
+            "title": "Identity",
             "aliasNotSet": "<Not set>",
             "passportDescription": "View your current ID, registered server, and credentials.",
             "alias": "Alias",
@@ -1419,7 +1418,7 @@
             "confirmDelete": "This will remove this account (including its master key) from this browser. Are you sure?"
         },
         "storeMocks": {
-            "idTitle": "ID Management",
+            "idTitle": "Identity",
             "passportDescription": "View your current ID, registered server, and credentials.",
             "openIdSettings": "Open ID settings",
             "communities": "Communities",

@@ -34,12 +34,10 @@
     "views": {
         "settings": {
             "title": "設定",
-            "id": "ID管理",
+            "id": "アイデンティティ",
             "notifications": "通知",
-            "lists": "リスト",
             "display": "表示とカスタマイズ",
             "media": "メディア",
-            "integrations": "外部連携",
             "devTools": "開発者ツール",
             "logout": "ログアウト",
             "logoutConfirmTitle": "ログアウトしますか？",
@@ -50,6 +48,7 @@
         },
         "otherSettings": {
             "title": "その他",
+            "integrations": "外部連携",
             "clearCache": "キャッシュを削除",
             "appInfo": {
                 "title": "アプリ情報",
@@ -358,7 +357,7 @@
             "otaBad": "v{{version}} は起動に失敗したため同梱版に戻しました"
         },
         "id": {
-            "title": "ID管理",
+            "title": "アイデンティティ",
             "aliasNotSet": "<未設定>",
             "passportDescription": "現在のID、登録サーバー、認証情報を確認できます。",
             "alias": "エイリアス",
@@ -1418,7 +1417,7 @@
             "confirmDelete": "このアカウントの情報(マスターキーを含む)をこのブラウザから削除します。よろしいですか？"
         },
         "storeMocks": {
-            "idTitle": "ID管理",
+            "idTitle": "アイデンティティ",
             "passportDescription": "現在のID、登録サーバー、認証情報を確認できます。",
             "openIdSettings": "ID設定を開く",
             "communities": "コミュニティ",

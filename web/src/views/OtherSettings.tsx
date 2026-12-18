@@ -1,10 +1,12 @@
 import { Text, List, ListItem } from '@concrnt/ui'
-import { MdCached } from 'react-icons/md'
+import { MdCached, MdChevronRight, MdHub } from 'react-icons/md'
 import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CssVar } from '../types/Theme'
 import { Header } from '../components/Header'
 import { View } from '../components/View'
+import { useClient } from '../contexts/Client'
+import { useNavigate } from 'react-router-dom'
 import { resourceCache } from '../lib/cache'
 import { usePreference } from '../contexts/Preference'
 import buildTime from '~build/time'
@@ -21,6 +23,11 @@ const appInfoRows = [
 
 export const OtherSettingsView = () => {
     const { t } = useTranslation('', { keyPrefix: 'views.otherSettings' })
+    const { client } = useClient()
+    const navigate = useNavigate()
+    const activitypubEnabled = 'net.concrnt.activitypub.settings' in (client.server?.endpoints ?? {})
+    const blueskyEnabled = 'world.concrnt.atproto.info' in (client.server?.endpoints ?? {})
+    const integrationsEnabled = activitypubEnabled || blueskyEnabled
     const [developerMode, setDeveloperMode] = usePreference('developerMode')
     const [, setAppInfoTapCount] = useState(0)
 
@@ -51,6 +58,15 @@ export const OtherSettingsView = () => {
                 }}
             >
                 <List>
+                    {integrationsEnabled && (
+                        <ListItem
+                            startIcon={<MdHub size={24} />}
+                            endIcon={<MdChevronRight size={24} />}
+                            onClick={() => navigate('/settings/integrations')}
+                        >
+                            {t('integrations')}
+                        </ListItem>
+                    )}
                     <ListItem
                         startIcon={<MdCached size={24} />}
                         onClick={async () => {
