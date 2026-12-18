@@ -43,7 +43,7 @@
             "logoutConfirmTitle": "ログアウトしますか？",
             "cancel": "キャンセル",
             "other": "その他",
-            "mutedUsers": "ミュート中のユーザー",
+            "muteBlock": "ミュートとブロック",
             "invitation": "招待"
         },
         "otherSettings": {
@@ -583,9 +583,12 @@
             "createFailed": "リストの作成に失敗しました。もう一度お試しください。",
             "pinFailed": "リストは作成されましたが、ピン留めに失敗しました。リスト一覧から後でピン留めできます。"
         },
-        "mutedUsers": {
-            "title": "ミュート中のユーザー",
-            "empty": "ミュート中のユーザーはいません"
+        "muteBlock": {
+            "title": "ミュートとブロック",
+            "mute": "ミュート",
+            "block": "ブロック",
+            "muteEmpty": "ミュート中のユーザーはいません",
+            "blockEmpty": "ブロック中のユーザーはいません"
         },
         "invitationSettings": {
             "title": "招待",

@@ -48,7 +48,7 @@ import { ProfileView } from './views/Profile'
 import { PostView } from './views/Post'
 import { TimelineView } from './views/Timeline'
 import { ListsView } from './views/Lists'
-import { MutedUsersView } from './views/MutedUsers'
+import { MuteBlockView } from './views/MuteBlock'
 import { InvitationSettingsView } from './views/InvitationSettings'
 import { ListView } from './views/List'
 import { QueryView } from './views/Query'
@@ -295,10 +295,10 @@ const AuthedRoutes = () => (
                                                                                     }
                                                                                 />
                                                                                 <Route
-                                                                                    path="settings/muted"
+                                                                                    path="settings/mute-block"
                                                                                     element={
                                                                                         <SettingsBackProvider>
-                                                                                            <MutedUsersView />
+                                                                                            <MuteBlockView />
                                                                                         </SettingsBackProvider>
                                                                                     }
                                                                                 />

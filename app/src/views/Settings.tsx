@@ -10,7 +10,7 @@ import { DevView } from './Dev'
 import { DisplaySettingsView } from './DisplaySettings'
 import { NotificationSettingsView } from './NotificationSettings'
 import { MediaSettingsView } from './MediaSettings'
-import { MutedUsersView } from './MutedUsers'
+import { MuteBlockView } from './MuteBlock'
 import { InvitationSettingsView } from './InvitationSettings'
 import { OtherSettingsView } from './OtherSettings'
 import {
@@ -77,9 +77,9 @@ export const SettingsView = () => {
                     <ListItem
                         startIcon={<MdVolumeOff size={24} />}
                         endIcon={<MdChevronRight size={24} />}
-                        onClick={() => stack.push(<MutedUsersView />)}
+                        onClick={() => stack.push(<MuteBlockView />)}
                     >
-                        {t('mutedUsers')}
+                        {t('muteBlock')}
                     </ListItem>
                     {mediaEnabled && (
                         <ListItem

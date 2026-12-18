@@ -43,7 +43,7 @@
             "logoutConfirmTitle": "Log out?",
             "cancel": "Cancel",
             "other": "Other",
-            "mutedUsers": "Muted users",
+            "muteBlock": "Mute & Block",
             "invitation": "Invitations"
         },
         "otherSettings": {
@@ -584,9 +584,12 @@
             "createFailed": "Failed to create the list. Please try again.",
             "pinFailed": "The list was created, but pinning failed. You can pin it later from the list."
         },
-        "mutedUsers": {
-            "title": "Muted users",
-            "empty": "No muted users"
+        "muteBlock": {
+            "title": "Mute & Block",
+            "mute": "Muted",
+            "block": "Blocked",
+            "muteEmpty": "No muted users",
+            "blockEmpty": "No blocked users"
         },
         "invitationSettings": {
             "title": "Invitations",

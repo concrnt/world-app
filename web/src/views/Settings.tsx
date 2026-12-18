@@ -68,9 +68,9 @@ export const SettingsView = () => {
                     <ListItem
                         startIcon={<MdVolumeOff size={24} />}
                         endIcon={<MdChevronRight size={24} />}
-                        onClick={() => navigate('/settings/muted')}
+                        onClick={() => navigate('/settings/mute-block')}
                     >
-                        {t('mutedUsers')}
+                        {t('muteBlock')}
                     </ListItem>
                     {mediaEnabled && (
                         <ListItem
