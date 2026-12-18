@@ -281,6 +281,7 @@ const HomeMain = ({
                             groupId="home-timeline-tabs"
                             style={{
                                 color: CssVar.contentText,
+                                minHeight: '48px',
                                 flex: '0 0 auto',
                                 width: 'auto',
                                 minWidth: '90px',

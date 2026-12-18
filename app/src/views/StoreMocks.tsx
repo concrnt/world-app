@@ -300,6 +300,7 @@ export const StoreMockHomeView = () => {
                             groupId="store-mock-home-tabs"
                             style={{
                                 color: CssVar.contentText,
+                                minHeight: '48px',
                                 width: '120px'
                             }}
                         >
