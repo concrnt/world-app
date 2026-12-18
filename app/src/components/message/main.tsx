@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { createContext, use, useContext, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ErrorBoundary } from 'react-error-boundary'
 import { Button, CssVar, Text } from '@concrnt/ui'
 
 import { useClient } from '../../contexts/Client'
@@ -27,6 +28,7 @@ import { ActivitypubNoteOneline } from './ActivitypubNoteOneline'
 import { BlueskyRecord } from './BlueskyRecord'
 import { BlueskyRecordOneline } from './BlueskyRecordOneline'
 import { ErrorNotice } from './ErrorNotice'
+import { RenderError } from './RenderError'
 
 interface Props {
     uri?: string
@@ -47,7 +49,21 @@ export const MessageSnapshotContext = createContext<Map<string, Message<any>> | 
 // ミュートしたユーザーの投稿を折りたたむ範囲。タイムラインが提供し、プロフィールや個別投稿ページでは提供しない
 export const MuteFilterContext = createContext(false)
 
-export const MessageContainer = (props: Props): ReactNode | null => {
+// 表示に失敗したメッセージのuriやhintをエラー表示に渡すため、境界をここに置く
+export const MessageContainer = (props: Props): ReactNode => {
+    const hint = props.hint ?? (props.source ? new URL(props.source).hostname : undefined)
+    return (
+        <ErrorBoundary
+            fallbackRender={(fallback) => (
+                <RenderError {...fallback} uri={props.uri} hint={hint} source={props.source} content={props.content} />
+            )}
+        >
+            <MessageBody {...props} hint={hint} />
+        </ErrorBoundary>
+    )
+}
+
+const MessageBody = (props: Props): ReactNode | null => {
     const { client } = useClient()
     const { t } = useTranslation('', { keyPrefix: 'components.renderError' })
     const { t: tm } = useTranslation('', { keyPrefix: 'components.mutedMessage' })
@@ -55,12 +71,10 @@ export const MessageContainer = (props: Props): ReactNode | null => {
     const [mutedUsers] = usePreference('mutedUsers')
     const [revealed, setRevealed] = useState(false)
 
-    const sourceDomain = props.source ? new URL(props.source).hostname : undefined
-    const hint = props.hint ?? sourceDomain
     const snapshot = useContext(MessageSnapshotContext)?.get(props.uri ?? '')
     const message = props.content
         ? JSON.parse(props.content)
-        : (snapshot ?? use(client.getMessage<any>(props.uri!, hint)))
+        : (snapshot ?? use(client.getMessage<any>(props.uri!, props.hint)))
 
     if (!message) return <div>Message not found</div>
 

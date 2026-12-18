@@ -6,7 +6,14 @@ import type { FallbackProps } from 'react-error-boundary'
 import { ErrorNotice } from './ErrorNotice'
 import { useDomainStatus } from '../../hooks/useDomainStatus'
 
-export const RenderError = ({ error, resetErrorBoundary }: FallbackProps) => {
+interface Props extends FallbackProps {
+    uri?: string
+    hint?: string
+    source?: string
+    content?: string
+}
+
+export const RenderError = ({ error, resetErrorBoundary, uri, hint, source, content }: Props) => {
     const { t } = useTranslation('', { keyPrefix: 'components.renderError' })
 
     if (error instanceof NotFoundError) {
@@ -23,7 +30,17 @@ export const RenderError = ({ error, resetErrorBoundary }: FallbackProps) => {
 
     const message = error instanceof Error ? error.message : String(error)
     // エラー内容はiボタンのドロワーで常に確認できるようにする(開発者モードでの出し分けはしない)
-    const detail = (error as any)?.stack ? String((error as any).stack) : message
+    // WebKitのstackにはメッセージが含まれないので、含まれていなければ先頭に足す
+    const stack = String((error as any)?.stack ?? '')
+    const detail = [
+        uri && `uri: ${uri}`,
+        hint && `hint: ${hint}`,
+        source && `source: ${source}`,
+        content && `content: ${content}`,
+        stack.includes(message) ? stack : `${message}\n${stack}`
+    ]
+        .filter(Boolean)
+        .join('\n')
     // 到達できなかったホスト。ServerOfflineErrorはApiの判定済み、Timeout/NetworkErrorはゲート前の生の失敗
     const offlineHost =
         error instanceof ServerOfflineError
@@ -33,7 +50,15 @@ export const RenderError = ({ error, resetErrorBoundary }: FallbackProps) => {
               : undefined
 
     if (offlineHost) {
-        return <OfflineFallback host={offlineHost} detail={detail} resetErrorBoundary={resetErrorBoundary} />
+        return (
+            <OfflineFallback
+                host={offlineHost}
+                detail={detail}
+                uri={uri}
+                hint={hint}
+                resetErrorBoundary={resetErrorBoundary}
+            />
+        )
     }
 
     return (
@@ -42,7 +67,7 @@ export const RenderError = ({ error, resetErrorBoundary }: FallbackProps) => {
                 padding: '0 8px'
             }}
         >
-            <ErrorNotice message={t('cannotDisplay')} detail={detail} />
+            <ErrorNotice message={t('cannotDisplay')} detail={detail} uri={uri} hint={hint} />
         </div>
     )
 }
@@ -50,13 +75,15 @@ export const RenderError = ({ error, resetErrorBoundary }: FallbackProps) => {
 interface OfflineFallbackProps {
     host: string
     detail: string
+    uri?: string
+    hint?: string
     resetErrorBoundary: () => void
 }
 
 // 失敗したホストの復帰を購読し、戻ったら境界をresetして取り直させる。
 // worldlib側がそのホスト由来の失敗キャッシュを通知前に破棄しているので、resetは新しい取得になる。
 // 同じ失敗を即再throwしてこのfallbackが再マウントしてもerrorAtが更新されるため、reset→失敗→resetのループにはならない
-const OfflineFallback = ({ host, detail, resetErrorBoundary }: OfflineFallbackProps) => {
+const OfflineFallback = ({ host, detail, uri, hint, resetErrorBoundary }: OfflineFallbackProps) => {
     const { t } = useTranslation('', { keyPrefix: 'components.renderError' })
     const { t: tc } = useTranslation('', { keyPrefix: 'components.connectionStatus' })
     const status = useDomainStatus(host)
@@ -83,7 +110,7 @@ const OfflineFallback = ({ host, detail, resetErrorBoundary }: OfflineFallbackPr
                 padding: '0 8px'
             }}
         >
-            <ErrorNotice message={t('serverOffline')} detail={detail} />
+            <ErrorNotice message={t('serverOffline')} detail={detail} uri={uri} hint={hint} />
             <Text variant="caption">
                 {host}
                 {status.online
