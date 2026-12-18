@@ -1,5 +1,5 @@
 import { View, Text, List, ListItem } from '@concrnt/ui'
-import { MdCached, MdChevronRight, MdHub } from 'react-icons/md'
+import { MdCached, MdChevronRight, MdHub, MdInfoOutline } from 'react-icons/md'
 import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CssVar } from '../types/Theme'
@@ -7,6 +7,7 @@ import { Header } from '../ui/Header'
 import { useClient } from '../contexts/Client'
 import { useStack } from '../layouts/Stack'
 import { IntegrationSettingsView } from './IntegrationSettings'
+import { OtaView } from './Ota'
 import { getResourceCache } from '../lib/cache'
 import { usePreference } from '../contexts/Preference'
 import buildTime from '~build/time'
@@ -93,9 +94,12 @@ export const OtherSettingsView = () => {
                         userSelect: 'none'
                     }}
                 >
-                    <Text variant="caption" style={{ margin: 0, fontWeight: 700 }}>
-                        {t('appInfo.title')}
-                    </Text>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <Text variant="caption" style={{ margin: 0, fontWeight: 700 }}>
+                            {t('appInfo.title')}
+                        </Text>
+                        {developerMode && <MdInfoOutline size={20} onClick={() => stack.push(<OtaView />)} />}
+                    </div>
                     <dl
                         style={{
                             margin: 0,

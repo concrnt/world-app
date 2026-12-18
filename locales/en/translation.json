@@ -349,12 +349,15 @@
             "mockHome": "Home screen mock",
             "mockExplorer": "Explorer screen mock",
             "mockID": "ID screen mock",
-            "inventory": "Inventory",
-            "ota": "OTA updates (beta)",
-            "otaAutoRelease": "Follow the latest release",
-            "otaAutoBeta": "Follow the latest main",
-            "otaPending": "Restart to switch to v{{version}}",
-            "otaBad": "v{{version}} failed to start; reverted to the bundled version"
+            "inventory": "Inventory"
+        },
+        "ota": {
+            "title": "OTA updates",
+            "enable": "OTA updates (beta)",
+            "autoRelease": "Follow the latest release",
+            "autoBeta": "Follow the latest main",
+            "pending": "Restart to switch to v{{version}}",
+            "bad": "v{{version}} failed to start; reverted to the bundled version"
         },
         "id": {
             "title": "Identity",
