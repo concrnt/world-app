@@ -157,6 +157,88 @@ jobs:
       packages: write
       id-token: write
 
+  # アプリ版の Web バンドルを OTA で配る。置き場所は tauri-plugin-ota の build.rs と同じ値(src-tauri と plugins の tree)で分け、
+  # 同じネイティブでビルドされたアプリだけが取りに来る
+  publish-ota:
+    needs: [version, tag]
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Stamp version
+        run: |
+          jq --arg v "$VERSION" '.version = $v' app/package.json > app/package.json.tmp
+          mv app/package.json.tmp app/package.json
+
+      - name: Build
+        run: pnpm build
+
+      - name: Pack
+        run: |
+          echo "NATIVE=$(git rev-parse HEAD:src-tauri HEAD:plugins | paste -sd-)" >> "$GITHUB_ENV"
+          (cd app/dist && zip -qr "$RUNNER_TEMP/$VERSION.zip" .)
+
+      # index.json は公開順の版一覧(末尾が最新)で、アプリは署名を確かめてから使う
+      - name: Sign index
+        working-directory: ${{ runner.temp }}
+        env:
+          OTA_SIGNING_KEY: ${{ secrets.OTA_SIGNING_KEY }}
+          URL: https://app-releases.concrnt.world/ota
+          PUBLIC_KEY: ${{ github.workspace }}/plugins/tauri-plugin-ota/public_key.pem
+        run: |
+          (umask 077 && printf '%s\n' "$OTA_SIGNING_KEY" > key.pem)
+          code=$(curl -s -o index.json -w '%{http_code}' "$URL/$NATIVE/index.json")
+          if [ "$code" = 200 ]; then
+            # R2 側で書き換えられた一覧にそのまま署名し直さない
+            curl -sf -o index.json.sig "$URL/$NATIVE/index.json.sig"
+            openssl dgst -sha256 -verify "$PUBLIC_KEY" -signature index.json.sig index.json
+          elif [ "$code" = 404 ]; then
+            jq -n --arg native "$NATIVE" '{native: $native, versions: []}' > index.json
+          else
+            echo "failed to fetch index.json: $code" >&2
+            exit 1
+          fi
+          jq --arg version "$VERSION" --arg sha256 "$(sha256sum "$VERSION.zip" | cut -d' ' -f1)" \
+            '.versions |= map(select(.version != $version)) + [{version: $version, sha256: $sha256}]' index.json > index.next.json
+          mv index.next.json index.json
+          openssl dgst -sha256 -sign key.pem -out index.json.sig index.json
+          rm key.pem
+          # secret がアプリに埋めた公開鍵と対になっていなければ、配っても全端末で検証に落ちる
+          openssl dgst -sha256 -verify "$PUBLIC_KEY" -signature index.json.sig index.json
+
+      # index.json が指す zip を先に置く
+      - name: Upload to R2
+        working-directory: ${{ runner.temp }}
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.RELEASE_BUCKET_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.RELEASE_BUCKET_SECRET_ACCESS_KEY_ID }}
+          AWS_ENDPOINT_URL: https://${{ secrets.RELEASE_BUCKET_ACCOUNT_ID }}.r2.cloudflarestorage.com
+          AWS_DEFAULT_REGION: auto
+        run: |
+          dest="s3://world-app-releases/ota/$NATIVE"
+          aws s3 cp "$VERSION.zip" "$dest/$VERSION.zip"
+          aws s3 cp index.json.sig "$dest/index.json.sig" --cache-control no-store
+          aws s3 cp index.json "$dest/index.json" --cache-control no-store --content-type application/json
+
   # 鍵は置かず、OIDC トークンを play-publisher に交換する(concrnt/gcloud の terraform/release.tf)。
   # GCP 側は release.yaml@main からの run しか受け付けない
   publish-android:

@@ -7,6 +7,9 @@ pub(crate) type Error = concrnt::Error;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let mut context = tauri::generate_context!();
+    tauri_plugin_ota::install(&mut context);
+
     let mut builder = tauri::Builder::default();
 
     #[cfg(target_os = "ios")]
@@ -34,6 +37,7 @@ pub fn run() {
         .plugin(tauri_plugin_file_saver::init())
         .plugin(tauri_plugin_share::init())
         .plugin(tauri_plugin_push::init())
+        .plugin(tauri_plugin_ota::init())
         .manage(accounts::AccountsLock::default())
         .invoke_handler(tauri::generate_handler![
             commands::auth_available,
@@ -53,6 +57,6 @@ pub fn run() {
             backup::backup_masterkey,
             backup::save_backup_file,
         ])
-        .run(tauri::generate_context!())
+        .run(context)
         .expect("error while running tauri application");
 }

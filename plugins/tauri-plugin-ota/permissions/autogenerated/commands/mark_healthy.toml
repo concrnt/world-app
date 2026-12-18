@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-mark-healthy"
+description = "Enables the mark_healthy command without any pre-configured scope."
+commands.allow = ["mark_healthy"]
+
+[[permission]]
+identifier = "deny-mark-healthy"
+description = "Denies the mark_healthy command without any pre-configured scope."
+commands.deny = ["mark_healthy"]

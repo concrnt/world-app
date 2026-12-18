@@ -80,6 +80,10 @@ export const WelcomeView = () => {
     const [accounts, setAccounts] = useState<AccountSummary[]>([])
 
     useEffect(() => {
+        void invoke('plugin:ota|mark_healthy')
+    }, [])
+
+    useEffect(() => {
         const load = async () => {
             // アカウント読み取り(get_active_ccid)の失敗だけをエラー画面に落とす。
             // 失敗を「アカウント無し」とみなしてオンボーディングに落とすと、鍵が端末に残っているのに

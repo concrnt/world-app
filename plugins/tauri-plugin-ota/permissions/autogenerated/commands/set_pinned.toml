@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-set-pinned"
+description = "Enables the set_pinned command without any pre-configured scope."
+commands.allow = ["set_pinned"]
+
+[[permission]]
+identifier = "deny-set-pinned"
+description = "Denies the set_pinned command without any pre-configured scope."
+commands.deny = ["set_pinned"]

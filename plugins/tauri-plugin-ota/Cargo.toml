@@ -1,0 +1,20 @@
+[package]
+name = "tauri-plugin-ota"
+version = "0.1.0"
+description = "Web バンドルの OTA 更新"
+edition = "2021"
+build = "build.rs"
+links = "tauri-plugin-ota"
+
+[dependencies]
+base64 = "0.22"
+tauri = { version = "2.9.5" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
+secp256k1 = "0.29"
+sha2 = "0.10"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[build-dependencies]
+tauri-plugin = { version = "2.5.2", features = ["build"] }

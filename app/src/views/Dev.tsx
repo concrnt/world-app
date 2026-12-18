@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { invoke } from '@tauri-apps/api/core'
+import { version } from '~build/package'
 import { useTranslation } from 'react-i18next'
 import { Button, TextField, View, Text, Divider, List, ListItem, Switch } from '@concrnt/ui'
 import { Header } from '../ui/Header'
@@ -8,7 +10,7 @@ import { UserPicker } from '../components/UserPicker'
 import { useStack } from '../layouts/Stack'
 import { StoreMockExplorerView, StoreMockHomeView, StoreMockIDView } from './StoreMocks'
 import { InventoryView } from './Inventory'
-import { MdBadge, MdChevronRight, MdExplore, MdHome, MdInventory2 } from 'react-icons/md'
+import { MdBadge, MdCheck, MdChevronRight, MdExplore, MdHome, MdInventory2 } from 'react-icons/md'
 import { usePreference } from '../contexts/Preference'
 import { realtimeDiagnostics } from '@concrnt/client'
 
@@ -22,6 +24,30 @@ export const DevView = () => {
     const [result, setResult] = useState<string>('')
 
     const [selected, setSelected] = useState<string[]>([])
+
+    const [ota, setOta] = useState<{
+        enabled: boolean
+        pinned: string | null
+        version: string | null
+        bad: string | null
+    }>()
+    const [otaVersions, setOtaVersions] = useState<string[]>([])
+    useEffect(() => {
+        void invoke<typeof ota>('plugin:ota|get_status').then(setOta)
+    }, [])
+    const otaEnabled = ota?.enabled
+    useEffect(() => {
+        if (!otaEnabled) return
+        void invoke<string[]>('plugin:ota|list_versions')
+            .then(setOtaVersions)
+            .catch((e) => setResult(String(e)))
+    }, [otaEnabled])
+    const updateOta = (cmd: string, args: Record<string, unknown>) => {
+        void invoke(cmd, args)
+            .catch((e) => setResult(String(e)))
+            .then(() => invoke<typeof ota>('plugin:ota|get_status'))
+            .then(setOta)
+    }
 
     return (
         <View>
@@ -41,6 +67,32 @@ export const DevView = () => {
                     <ListItem secondaryAction={<Switch checked={developerMode} onChange={setDeveloperMode} />}>
                         {t('developerMode')}
                     </ListItem>
+                    <ListItem
+                        secondaryAction={
+                            <Switch
+                                checked={ota?.enabled ?? false}
+                                onChange={(enabled) => updateOta('plugin:ota|set_enabled', { enabled })}
+                            />
+                        }
+                    >
+                        <div style={{ display: 'flex', flexDirection: 'column' }}>
+                            {t('ota')}
+                            {ota?.version && ota.version !== version && (
+                                <Text variant="caption">{t('otaPending', { version: ota.version })}</Text>
+                            )}
+                            {ota?.bad && <Text variant="caption">{t('otaBad', { version: ota.bad })}</Text>}
+                        </div>
+                    </ListItem>
+                    {ota?.enabled &&
+                        [null, ...otaVersions].map((v) => (
+                            <ListItem
+                                key={v ?? 'auto'}
+                                endIcon={ota.pinned === v && <MdCheck size={24} />}
+                                onClick={() => updateOta('plugin:ota|set_pinned', { version: v })}
+                            >
+                                {v ?? t('otaAuto')}
+                            </ListItem>
+                        ))}
                     <ListItem
                         startIcon={<MdInventory2 size={24} />}
                         endIcon={<MdChevronRight size={24} />}
