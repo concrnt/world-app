@@ -14,6 +14,7 @@
         "reload": "Reload",
         "recoverTools": "Recovery Tools",
         "whenToUseTools": "If reloading doesn’t help after 3 tries ↓",
+        "rollback": "Switch to the stable version",
         "softReset": "Reset everything except login info and reload",
         "hardReset": "Reset everything (login info will also be lost)",
         "support": "Support",
@@ -50,6 +51,7 @@
             "title": "Other",
             "integrations": "Integrations",
             "clearCache": "Clear Cache",
+            "updateOnMeteredNetwork": "Update the app over mobile data too",
             "appInfo": {
                 "title": "App Info",
                 "version": "Version",

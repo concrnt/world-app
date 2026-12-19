@@ -38,6 +38,7 @@ pub fn run() {
         .plugin(tauri_plugin_share::init())
         .plugin(tauri_plugin_push::init())
         .plugin(tauri_plugin_ota::init())
+        .plugin(tauri_plugin_network::init())
         .manage(accounts::AccountsLock::default())
         .invoke_handler(tauri::generate_handler![
             commands::auth_available,

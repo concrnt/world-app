@@ -5,5 +5,7 @@ permissions = [
     "allow-list-versions",
     "allow-set-enabled",
     "allow-set-pinned",
+    "allow-check",
     "allow-mark-healthy",
+    "allow-rollback",
 ]

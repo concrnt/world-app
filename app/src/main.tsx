@@ -33,6 +33,7 @@ import { BackHandlerProvider } from './contexts/BackHandler'
 import { OverlayStackBackBridge } from './components/OverlayStackBackBridge'
 import { AgeGateProvider } from './contexts/AgeGate'
 import { GuestNoticeProvider } from './contexts/GuestNotice'
+import { OtaProvider } from './contexts/Ota'
 import { CssVar, OverlayStackProvider, Text } from '@concrnt/ui'
 import { isTauri } from '@tauri-apps/api/core'
 
@@ -56,71 +57,73 @@ const ClientLoadingScreen = () => {
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
     <ErrorBoundary FallbackComponent={EmergencyKit}>
-        {/* AgeGateやClientProviderのローディング画面はThemeProviderの外にあるため、
-            ここで前回のテーマを適用しておく。本来のThemeProviderがマウントされると
-            CSS変数が上書きされ実際のテーマが優先される */}
-        <CachedThemeProvider>
-            <KeyboardProvider>
-                <BackHandlerProvider>
-                    <AgeGateProvider>
-                        <ClientProvider
-                            loading={<ClientLoadingScreen />}
-                            failed={
-                                <OverlayStackProvider>
-                                    <OverlayStackBackBridge />
-                                    <WelcomeView />
-                                </OverlayStackProvider>
-                            }
-                        >
-                            <PreferenceProvider>
-                                <HapticsProvider>
-                                    <ThemeProvider>
-                                        <MediaProxyProvider>
-                                            <ImageCropperProvider>
-                                                <OverlayStackProvider>
-                                                    <OverlayStackBackBridge />
-                                                    <GuestNoticeProvider>
-                                                        <EmojiPickerProvider>
-                                                            <ComposerDraftProvider>
-                                                                <TimelineSearchProvider>
-                                                                    <ComposerProvider>
-                                                                        <ScannerProvider>
-                                                                            <AudioPlayerProvider>
-                                                                                <OverlayProvider>
-                                                                                    <MediaViewerProvider
-                                                                                        renderPost={(uri) => (
-                                                                                            <PostView
-                                                                                                uri={uri}
-                                                                                                embedded
-                                                                                            />
-                                                                                        )}
-                                                                                    >
-                                                                                        <TickerProvider>
-                                                                                            <UrlSummaryProvider>
-                                                                                                <TranslationProvider>
-                                                                                                    <App />
-                                                                                                </TranslationProvider>
-                                                                                            </UrlSummaryProvider>
-                                                                                        </TickerProvider>
-                                                                                    </MediaViewerProvider>
-                                                                                </OverlayProvider>
-                                                                            </AudioPlayerProvider>
-                                                                        </ScannerProvider>
-                                                                    </ComposerProvider>
-                                                                </TimelineSearchProvider>
-                                                            </ComposerDraftProvider>
-                                                        </EmojiPickerProvider>
-                                                    </GuestNoticeProvider>
-                                                </OverlayStackProvider>
-                                            </ImageCropperProvider>
-                                        </MediaProxyProvider>
-                                    </ThemeProvider>
-                                </HapticsProvider>
-                            </PreferenceProvider>
-                        </ClientProvider>
-                    </AgeGateProvider>
-                </BackHandlerProvider>
-            </KeyboardProvider>
-        </CachedThemeProvider>
+        <OtaProvider>
+            {/* AgeGateやClientProviderのローディング画面はThemeProviderの外にあるため、
+                ここで前回のテーマを適用しておく。本来のThemeProviderがマウントされると
+                CSS変数が上書きされ実際のテーマが優先される */}
+            <CachedThemeProvider>
+                <KeyboardProvider>
+                    <BackHandlerProvider>
+                        <AgeGateProvider>
+                            <ClientProvider
+                                loading={<ClientLoadingScreen />}
+                                failed={
+                                    <OverlayStackProvider>
+                                        <OverlayStackBackBridge />
+                                        <WelcomeView />
+                                    </OverlayStackProvider>
+                                }
+                            >
+                                <PreferenceProvider>
+                                    <HapticsProvider>
+                                        <ThemeProvider>
+                                            <MediaProxyProvider>
+                                                <ImageCropperProvider>
+                                                    <OverlayStackProvider>
+                                                        <OverlayStackBackBridge />
+                                                        <GuestNoticeProvider>
+                                                            <EmojiPickerProvider>
+                                                                <ComposerDraftProvider>
+                                                                    <TimelineSearchProvider>
+                                                                        <ComposerProvider>
+                                                                            <ScannerProvider>
+                                                                                <AudioPlayerProvider>
+                                                                                    <OverlayProvider>
+                                                                                        <MediaViewerProvider
+                                                                                            renderPost={(uri) => (
+                                                                                                <PostView
+                                                                                                    uri={uri}
+                                                                                                    embedded
+                                                                                                />
+                                                                                            )}
+                                                                                        >
+                                                                                            <TickerProvider>
+                                                                                                <UrlSummaryProvider>
+                                                                                                    <TranslationProvider>
+                                                                                                        <App />
+                                                                                                    </TranslationProvider>
+                                                                                                </UrlSummaryProvider>
+                                                                                            </TickerProvider>
+                                                                                        </MediaViewerProvider>
+                                                                                    </OverlayProvider>
+                                                                                </AudioPlayerProvider>
+                                                                            </ScannerProvider>
+                                                                        </ComposerProvider>
+                                                                    </TimelineSearchProvider>
+                                                                </ComposerDraftProvider>
+                                                            </EmojiPickerProvider>
+                                                        </GuestNoticeProvider>
+                                                    </OverlayStackProvider>
+                                                </ImageCropperProvider>
+                                            </MediaProxyProvider>
+                                        </ThemeProvider>
+                                    </HapticsProvider>
+                                </PreferenceProvider>
+                            </ClientProvider>
+                        </AgeGateProvider>
+                    </BackHandlerProvider>
+                </KeyboardProvider>
+            </CachedThemeProvider>
+        </OtaProvider>
     </ErrorBoundary>
 )

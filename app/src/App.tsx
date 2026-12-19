@@ -1,15 +1,9 @@
-import { useEffect } from 'react'
-import { invoke } from '@tauri-apps/api/core'
 import { MainView } from './views/Main'
 import { AccountSwitchingBanner } from './components/AccountSwitchingBanner'
 import { useClient } from './contexts/Client'
 
 function App() {
     const { client } = useClient()
-
-    useEffect(() => {
-        void invoke('plugin:ota|mark_healthy')
-    }, [])
 
     return (
         <div

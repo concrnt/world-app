@@ -157,6 +157,9 @@ mockIPC(
                     downloading: null,
                     checkError: null
                 }
+            case 'plugin:network|is_metered':
+                return false
+            case 'plugin:ota|check':
             case 'plugin:ota|mark_healthy':
                 return null
             default:

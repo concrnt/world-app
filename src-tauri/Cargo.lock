@@ -4760,6 +4760,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "tauri-plugin-network"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "tauri",
+ "tauri-plugin",
+]
+
+[[package]]
 name = "tauri-plugin-opener"
 version = "2.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6207,6 +6216,7 @@ dependencies = [
  "tauri-plugin-haptics",
  "tauri-plugin-keyboard",
  "tauri-plugin-keychain",
+ "tauri-plugin-network",
  "tauri-plugin-opener",
  "tauri-plugin-ota",
  "tauri-plugin-push",

@@ -14,6 +14,7 @@
         "reload": "リロード",
         "recoverTools": "復旧ツール",
         "whenToUseTools": "3回くらい再読み込みしても解決しないなら↓",
+        "rollback": "安定バージョンに切り替える",
         "softReset": "ログイン情報以外をリセットして再読み込み",
         "hardReset": "すべてリセットする(ログイン情報も失われます)",
         "support": "Support",
@@ -50,6 +51,7 @@
             "title": "その他",
             "integrations": "外部連携",
             "clearCache": "キャッシュを削除",
+            "updateOnMeteredNetwork": "モバイル回線でもアプリを更新する",
             "appInfo": {
                 "title": "アプリ情報",
                 "version": "バージョン",
