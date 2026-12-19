@@ -48,7 +48,7 @@ enum Channel {
     Beta,
 }
 
-#[derive(Default, Serialize, Deserialize)]
+#[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct State {
     enabled: bool,
@@ -61,6 +61,21 @@ struct State {
     bad: Option<String>,
     /// 版一覧を最後に取得できた時刻(unix ミリ秒)
     checked_at: Option<u64>,
+}
+
+impl Default for State {
+    fn default() -> Self {
+        Self {
+            enabled: true,
+            channel: Channel::default(),
+            pinned: None,
+            native: String::new(),
+            version: None,
+            phase: Phase::default(),
+            bad: None,
+            checked_at: None,
+        }
+    }
 }
 
 #[derive(Serialize)]
@@ -205,7 +220,7 @@ async fn set_enabled<R: Runtime>(app: AppHandle<R>, enabled: bool) -> Result<(),
     if !enabled {
         let _guard = STATE_LOCK.lock().unwrap();
         let _ = fs::remove_dir_all(&root);
-        return Ok(());
+        return write_state(&root, &State { enabled: false, ..State::default() }).map_err(|e| e.to_string());
     }
     {
         let _guard = STATE_LOCK.lock().unwrap();

@@ -361,7 +361,7 @@
         },
         "ota": {
             "title": "OTA updates",
-            "enable": "OTA updates (beta)",
+            "enable": "OTA updates",
             "autoRelease": "Follow the latest release",
             "autoBeta": "Follow the latest main",
             "pending": "Restart to switch to v{{version}}",
