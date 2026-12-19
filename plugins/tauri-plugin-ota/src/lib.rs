@@ -4,7 +4,10 @@ use std::{
     fs,
     io::{Cursor, Read},
     path::{Path, PathBuf},
-    sync::{Mutex, OnceLock},
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        Mutex, OnceLock,
+    },
     time::{SystemTime, UNIX_EPOCH},
 };
 
@@ -29,6 +32,7 @@ static STATE_LOCK: Mutex<()> = Mutex::new(());
 // state.json に持つと、ダウンロード中にアプリが落ちたとき「準備中」のまま残る
 static DOWNLOADING: Mutex<Option<String>> = Mutex::new(None);
 static CHECK_ERROR: Mutex<Option<String>> = Mutex::new(None);
+static ROLLED_BACK: AtomicBool = AtomicBool::new(false);
 
 #[derive(Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -48,7 +52,7 @@ enum Channel {
     Beta,
 }
 
-#[derive(Default, Serialize, Deserialize)]
+#[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct State {
     enabled: bool,
@@ -61,6 +65,21 @@ struct State {
     bad: Option<String>,
     /// 版一覧を最後に取得できた時刻(unix ミリ秒)
     checked_at: Option<u64>,
+}
+
+impl Default for State {
+    fn default() -> Self {
+        Self {
+            enabled: true,
+            channel: Channel::default(),
+            pinned: None,
+            native: String::new(),
+            version: None,
+            phase: Phase::default(),
+            bad: None,
+            checked_at: None,
+        }
+    }
 }
 
 #[derive(Serialize)]
@@ -137,6 +156,9 @@ async fn fetch_index(channel: Channel) -> Result<Vec<Release>, Error> {
 async fn stage<R: Runtime>(app: &AppHandle<R>) -> Result<(), Error> {
     let root = root(app)?;
     let state = read_state(&root);
+    if !state.enabled {
+        return Ok(());
+    }
     let versions = fetch_index(state.channel).await?;
     {
         let _guard = STATE_LOCK.lock().unwrap();
@@ -184,9 +206,11 @@ async fn stage<R: Runtime>(app: &AppHandle<R>) -> Result<(), Error> {
     Ok(())
 }
 
-async fn check<R: Runtime>(app: &AppHandle<R>) -> Result<(), Error> {
-    let result = stage(app).await;
-    *CHECK_ERROR.lock().unwrap() = result.as_ref().err().map(|e| e.to_string());
+/// いつ確認するか(回線や間隔)は Web 側が決める。
+#[tauri::command]
+async fn check<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
+    let result = stage(&app).await.map_err(|e| e.to_string());
+    *CHECK_ERROR.lock().unwrap() = result.clone().err();
     result
 }
 
@@ -205,7 +229,7 @@ async fn set_enabled<R: Runtime>(app: AppHandle<R>, enabled: bool) -> Result<(),
     if !enabled {
         let _guard = STATE_LOCK.lock().unwrap();
         let _ = fs::remove_dir_all(&root);
-        return Ok(());
+        return write_state(&root, &State { enabled: false, ..State::default() }).map_err(|e| e.to_string());
     }
     {
         let _guard = STATE_LOCK.lock().unwrap();
@@ -214,7 +238,7 @@ async fn set_enabled<R: Runtime>(app: AppHandle<R>, enabled: bool) -> Result<(),
         state.bad = None;
         write_state(&root, &state).map_err(|e| e.to_string())?;
     }
-    check(&app).await.map_err(|e| e.to_string())
+    check(app).await
 }
 
 #[tauri::command]
@@ -235,7 +259,7 @@ async fn set_pinned<R: Runtime>(app: AppHandle<R>, channel: Channel, version: Op
         state.bad = None;
         write_state(&root, &state).map_err(|e| e.to_string())?;
     }
-    check(&app).await.map_err(|e| e.to_string())
+    check(app).await
 }
 
 #[tauri::command]
@@ -250,20 +274,35 @@ fn mark_healthy<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
     Ok(())
 }
 
+/// 同梱版に戻す。呼んだ側がリロードすれば、再起動を待たずに同梱版が配られる。
+#[tauri::command]
+fn rollback<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
+    let root = root(&app).map_err(|e| e.to_string())?;
+    let _guard = STATE_LOCK.lock().unwrap();
+    let mut state = read_state(&root);
+    if let Some(version) = state.version.take() {
+        let _ = fs::remove_file(root.join(format!("{version}.zip")));
+        // Staged は次回起動用にまだ動かしていない版なので、壊れていたのはそれではない
+        if state.phase != Phase::Staged {
+            state.bad = Some(version);
+        }
+        write_state(&root, &state).map_err(|e| e.to_string())?;
+    }
+    ROLLED_BACK.store(true, Ordering::Relaxed);
+    Ok(())
+}
+
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
     Builder::new("ota")
-        .invoke_handler(tauri::generate_handler![get_status, list_versions, set_enabled, set_pinned, mark_healthy])
-        .setup(|app, _api| {
-            if read_state(&root(app)?).enabled {
-                let app = app.clone();
-                tauri::async_runtime::spawn(async move {
-                    if let Err(e) = check(&app).await {
-                        eprintln!("[ota] {e}");
-                    }
-                });
-            }
-            Ok(())
-        })
+        .invoke_handler(tauri::generate_handler![
+            get_status,
+            list_versions,
+            set_enabled,
+            set_pinned,
+            check,
+            mark_healthy,
+            rollback
+        ])
         .build()
 }
 
@@ -292,6 +331,12 @@ fn load(path: &Path) -> Result<BTreeMap<String, Vec<u8>>, Error> {
 struct OtaAssets<R: Runtime> {
     embedded: Box<dyn Assets<R>>,
     active: OnceLock<BTreeMap<String, Vec<u8>>>,
+}
+
+impl<R: Runtime> OtaAssets<R> {
+    fn active(&self) -> Option<&BTreeMap<String, Vec<u8>>> {
+        self.active.get().filter(|_| !ROLLED_BACK.load(Ordering::Relaxed))
+    }
 }
 
 // active があるときは同梱版へファイル単位でフォールバックしない。index.html だけ新しく chunk が古い、という混在を作らないため
@@ -329,14 +374,14 @@ impl<R: Runtime> Assets<R> for OtaAssets<R> {
     }
 
     fn get(&self, key: &AssetKey) -> Option<Cow<'_, [u8]>> {
-        match self.active.get() {
+        match self.active() {
             Some(active) => active.get(key.as_ref()).map(|bytes| Cow::Borrowed(bytes.as_slice())),
             None => self.embedded.get(key),
         }
     }
 
     fn iter(&self) -> Box<AssetsIter<'_>> {
-        match self.active.get() {
+        match self.active() {
             Some(active) => Box::new(
                 active.iter().map(|(key, bytes)| (Cow::Borrowed(key.as_str()), Cow::Borrowed(bytes.as_slice()))),
             ),
@@ -345,7 +390,7 @@ impl<R: Runtime> Assets<R> for OtaAssets<R> {
     }
 
     fn csp_hashes(&self, html_path: &AssetKey) -> Box<dyn Iterator<Item = CspHash<'_>> + '_> {
-        match self.active.get() {
+        match self.active() {
             Some(_) => Box::new(std::iter::empty()),
             None => self.embedded.csp_hashes(html_path),
         }

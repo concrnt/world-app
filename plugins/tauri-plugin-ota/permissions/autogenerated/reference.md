@@ -8,7 +8,9 @@ Default permissions for the plugin
 - `allow-list-versions`
 - `allow-set-enabled`
 - `allow-set-pinned`
+- `allow-check`
 - `allow-mark-healthy`
+- `allow-rollback`
 
 ## Permission Table
 
@@ -18,6 +20,32 @@ Default permissions for the plugin
 <th>Description</th>
 </tr>
 
+
+<tr>
+<td>
+
+`ota:allow-check`
+
+</td>
+<td>
+
+Enables the check command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`ota:deny-check`
+
+</td>
+<td>
+
+Denies the check command without any pre-configured scope.
+
+</td>
+</tr>
 
 <tr>
 <td>
@@ -93,6 +121,32 @@ Enables the mark_healthy command without any pre-configured scope.
 <td>
 
 Denies the mark_healthy command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`ota:allow-rollback`
+
+</td>
+<td>
+
+Enables the rollback command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`ota:deny-rollback`
+
+</td>
+<td>
+
+Denies the rollback command without any pre-configured scope.
 
 </td>
 </tr>

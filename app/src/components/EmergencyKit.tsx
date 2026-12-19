@@ -54,6 +54,10 @@ export function EmergencyKit({ error }: FallbackProps): ReactNode {
     const { t } = useTranslation('', { keyPrefix: 'emergency' })
     // window.alert is unreliable in Tauri webviews, so report feedback is shown inline
     const [reportStatus, setReportStatus] = useState<string | null>(null)
+    const [otaVersion, setOtaVersion] = useState<string | null>(null)
+    useEffect(() => {
+        void invoke<{ version: string | null }>('plugin:ota|get_status').then((status) => setOtaVersion(status.version))
+    }, [])
 
     useEffect(() => {
         // do not refresh in 5 minutes
@@ -199,6 +203,16 @@ buildTime: ${buildTime.toLocaleString()}`
                         {t('recoverTools')}
                     </h2>
                     <div style={{ opacity: 0.78, lineHeight: 1.7, textAlign: 'center' }}>{t('whenToUseTools')}</div>
+                    {otaVersion && (
+                        <KitButton
+                            variant="outlined"
+                            onClick={() => {
+                                void invoke('plugin:ota|rollback').then(() => window.location.reload())
+                            }}
+                        >
+                            {t('rollback')}
+                        </KitButton>
+                    )}
                     <KitButton variant="outlined" onClick={softReset}>
                         {t('softReset')}
                     </KitButton>

@@ -1,0 +1,14 @@
+[package]
+name = "tauri-plugin-network"
+version = "0.1.0"
+description = "つながっている回線の種類"
+edition = "2021"
+build = "build.rs"
+links = "tauri-plugin-network"
+
+[dependencies]
+tauri = { version = "2.10.3" }
+serde = { version = "1", features = ["derive"] }
+
+[build-dependencies]
+tauri-plugin = { version = "2.5.4", features = ["build"] }

@@ -64,6 +64,7 @@ tauri-plugin-push = { version = "0.1.0", path = "../plugins/tauri-plugin-push" }
 tauri-plugin-scroll-killer = { version = "0.1.0", path = "../plugins/tauri-plugin-scroll-killer" }
 tauri-plugin-translation = { version = "0.1.0", path = "../plugins/tauri-plugin-translation" }
 tauri-plugin-ota = { version = "0.1.0", path = "../plugins/tauri-plugin-ota" }
+tauri-plugin-network = { version = "0.1.0", path = "../plugins/tauri-plugin-network" }
 
 [target.'cfg(any(target_os = "ios"))'.dependencies]
 tauri-plugin-ageverify = { version = "0.1.0", path = "../plugins/tauri-plugin-ageverify" }

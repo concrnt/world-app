@@ -1,4 +1,4 @@
-import { View, Text, List, ListItem } from '@concrnt/ui'
+import { View, Text, List, ListItem, Switch } from '@concrnt/ui'
 import { MdCached, MdChevronRight, MdHub, MdInfoOutline } from 'react-icons/md'
 import { Fragment, useEffect, useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
@@ -11,6 +11,7 @@ import { IntegrationSettingsView } from './IntegrationSettings'
 import { OtaView } from './Ota'
 import { getResourceCache } from '../lib/cache'
 import { usePreference } from '../contexts/Preference'
+import { useOta } from '../contexts/Ota'
 import buildTime from '~build/time'
 import { branch, sha } from '~build/git'
 import { version } from '~build/package'
@@ -32,6 +33,7 @@ export const OtherSettingsView = () => {
     const integrationsEnabled = activitypubEnabled || blueskyEnabled
 
     const [developerMode, setDeveloperMode] = usePreference('developerMode')
+    const { updateOnMeteredNetwork, setUpdateOnMeteredNetwork } = useOta()
     const [, setAppInfoTapCount] = useState(0)
 
     const [ota, setOta] = useState<{
@@ -100,6 +102,13 @@ export const OtherSettingsView = () => {
                         }}
                     >
                         {t('clearCache')}
+                    </ListItem>
+                    <ListItem
+                        secondaryAction={
+                            <Switch checked={updateOnMeteredNetwork} onChange={setUpdateOnMeteredNetwork} />
+                        }
+                    >
+                        {t('updateOnMeteredNetwork')}
                     </ListItem>
                 </List>
 
