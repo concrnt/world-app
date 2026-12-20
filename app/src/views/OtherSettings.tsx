@@ -37,7 +37,6 @@ export const OtherSettingsView = () => {
     const [, setAppInfoTapCount] = useState(0)
 
     const [ota, setOta] = useState<{
-        enabled: boolean
         channel: 'release' | 'beta'
         pinned: string | null
         version: string | null
@@ -147,7 +146,7 @@ export const OtherSettingsView = () => {
                                 <dd style={{ margin: 0, minWidth: 0, wordBreak: 'break-all' }}>{value}</dd>
                             </Fragment>
                         ))}
-                        {ota?.enabled && (
+                        {ota && (
                             <>
                                 <dt style={{ margin: 0 }}>{t('appInfo.otaChannel')}</dt>
                                 <dd style={{ margin: 0, minWidth: 0, wordBreak: 'break-all' }}>{ota.channel}</dd>

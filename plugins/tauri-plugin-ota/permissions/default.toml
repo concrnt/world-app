@@ -3,7 +3,6 @@ description = "Default permissions for the plugin"
 permissions = [
     "allow-get-status",
     "allow-list-versions",
-    "allow-set-enabled",
     "allow-set-pinned",
     "allow-check",
     "allow-mark-healthy",

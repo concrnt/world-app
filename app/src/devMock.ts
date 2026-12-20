@@ -146,7 +146,6 @@ mockIPC(
                 return null
             case 'plugin:ota|get_status':
                 return {
-                    enabled: false,
                     channel: 'release',
                     pinned: null,
                     native: '',
@@ -155,7 +154,8 @@ mockIPC(
                     bad: null,
                     checkedAt: null,
                     downloading: null,
-                    checkError: null
+                    checkError: null,
+                    bundledVersion: '0.0.0'
                 }
             case 'plugin:network|is_metered':
                 return false

@@ -363,7 +363,7 @@
         },
         "ota": {
             "title": "OTA アップデート",
-            "enable": "OTA アップデート",
+            "pinBundled": "同梱版 (v{{version}}) に固定",
             "autoRelease": "リリース版の最新に自動追従",
             "autoBeta": "main の最新に自動追従",
             "pending": "再起動すると v{{version}} になります",

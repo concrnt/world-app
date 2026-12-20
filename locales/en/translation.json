@@ -363,7 +363,7 @@
         },
         "ota": {
             "title": "OTA updates",
-            "enable": "OTA updates",
+            "pinBundled": "Pin to the bundled version (v{{version}})",
             "autoRelease": "Follow the latest release",
             "autoBeta": "Follow the latest main",
             "pending": "Restart to switch to v{{version}}",

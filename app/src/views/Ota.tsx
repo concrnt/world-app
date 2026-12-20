@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { version } from '~build/package'
 import { useTranslation } from 'react-i18next'
-import { View, Text, List, ListItem, Switch } from '@concrnt/ui'
+import { View, Text, List, ListItem } from '@concrnt/ui'
 import { MdCheck } from 'react-icons/md'
 import { Header } from '../ui/Header'
 import { CssVar } from '../types/Theme'
@@ -12,9 +12,9 @@ export const OtaView = () => {
 
     const [error, setError] = useState('')
     const [ota, setOta] = useState<{
-        enabled: boolean
         channel: 'release' | 'beta'
         pinned: string | null
+        bundledVersion: string
         version: string | null
         bad: string | null
     }>()
@@ -22,15 +22,13 @@ export const OtaView = () => {
     useEffect(() => {
         void invoke<typeof ota>('plugin:ota|get_status').then(setOta)
     }, [])
-    const otaEnabled = ota?.enabled
     useEffect(() => {
-        if (!otaEnabled) return
         for (const channel of ['release', 'beta']) {
             void invoke<{ version: string; date: string }[]>('plugin:ota|list_versions', { channel })
                 .then((versions) => setOtaVersions((prev) => ({ ...prev, [channel]: versions })))
                 .catch((e) => setError(String(e)))
         }
-    }, [otaEnabled])
+    }, [])
     const updateOta = (cmd: string, args: Record<string, unknown>) => {
         void invoke(cmd, args)
             .catch((e) => setError(String(e)))
@@ -53,23 +51,21 @@ export const OtaView = () => {
                 }}
             >
                 <List>
-                    <ListItem
-                        secondaryAction={
-                            <Switch
-                                checked={ota?.enabled ?? false}
-                                onChange={(enabled) => updateOta('plugin:ota|set_enabled', { enabled })}
-                            />
-                        }
-                    >
-                        <div style={{ display: 'flex', flexDirection: 'column' }}>
-                            {t('enable')}
-                            {ota?.version && ota.version !== version && (
-                                <Text variant="caption">{t('pending', { version: ota.version })}</Text>
-                            )}
-                            {ota?.bad && <Text variant="caption">{t('bad', { version: ota.bad })}</Text>}
-                        </div>
-                    </ListItem>
-                    {ota?.enabled &&
+                    {ota?.version && ota.version !== version && (
+                        <ListItem>{t('pending', { version: ota.version })}</ListItem>
+                    )}
+                    {ota?.bad && <ListItem>{t('bad', { version: ota.bad })}</ListItem>}
+                    {ota && (
+                        <ListItem
+                            endIcon={ota.pinned === ota.bundledVersion && <MdCheck size={24} />}
+                            onClick={() =>
+                                updateOta('plugin:ota|set_pinned', { channel: 'release', version: ota.bundledVersion })
+                            }
+                        >
+                            {t('pinBundled', { version: ota.bundledVersion })}
+                        </ListItem>
+                    )}
+                    {ota &&
                         (['release', 'beta'] as const).map((channel) => (
                             <Fragment key={channel}>
                                 <ListItem
