@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { CssVar } from '../types/Theme'
 import { HorizontalLayout } from './HorizontalLayout'
+import styles from './Tabs.module.css'
 
 interface Props {
     children: ReactNode
@@ -11,6 +12,7 @@ interface Props {
 export const Tabs = (props: Props) => {
     return (
         <HorizontalLayout
+            className={styles.tabs}
             style={{
                 justifyContent: 'space-around',
                 flexShrink: 0,
