@@ -6,7 +6,6 @@ Default permissions for the plugin
 
 - `allow-get-status`
 - `allow-list-versions`
-- `allow-set-enabled`
 - `allow-set-pinned`
 - `allow-check`
 - `allow-mark-healthy`
@@ -147,32 +146,6 @@ Enables the rollback command without any pre-configured scope.
 <td>
 
 Denies the rollback command without any pre-configured scope.
-
-</td>
-</tr>
-
-<tr>
-<td>
-
-`ota:allow-set-enabled`
-
-</td>
-<td>
-
-Enables the set_enabled command without any pre-configured scope.
-
-</td>
-</tr>
-
-<tr>
-<td>
-
-`ota:deny-set-enabled`
-
-</td>
-<td>
-
-Denies the set_enabled command without any pre-configured scope.
 
 </td>
 </tr>

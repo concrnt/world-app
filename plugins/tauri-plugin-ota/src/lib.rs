@@ -52,10 +52,9 @@ enum Channel {
     Beta,
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct State {
-    enabled: bool,
     channel: Channel,
     /// None なら channel の最新版へ自動追従
     pinned: Option<String>,
@@ -67,21 +66,6 @@ struct State {
     checked_at: Option<u64>,
 }
 
-impl Default for State {
-    fn default() -> Self {
-        Self {
-            enabled: true,
-            channel: Channel::default(),
-            pinned: None,
-            native: String::new(),
-            version: None,
-            phase: Phase::default(),
-            bad: None,
-            checked_at: None,
-        }
-    }
-}
-
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct Status {
@@ -89,6 +73,7 @@ struct Status {
     state: State,
     downloading: Option<String>,
     check_error: Option<String>,
+    bundled_version: String,
 }
 
 #[derive(Deserialize)]
@@ -156,24 +141,29 @@ async fn fetch_index(channel: Channel) -> Result<Vec<Release>, Error> {
 async fn stage<R: Runtime>(app: &AppHandle<R>) -> Result<(), Error> {
     let root = root(app)?;
     let state = read_state(&root);
-    if !state.enabled {
+    let bundled = app.package_info().version.to_string();
+    // 同梱版は配信に載っているとは限らない(手元のビルド)ので、一覧は取らず保存済みのバンドルを捨てるだけにする
+    if state.pinned.as_ref() == Some(&bundled) {
+        let _guard = STATE_LOCK.lock().unwrap();
+        let mut state = read_state(&root);
+        if let Some(version) = state.version.take() {
+            let _ = fs::remove_file(root.join(format!("{version}.zip")));
+            write_state(&root, &state)?;
+        }
         return Ok(());
     }
     let versions = fetch_index(state.channel).await?;
     {
         let _guard = STATE_LOCK.lock().unwrap();
         let mut state = read_state(&root);
-        if state.enabled {
-            state.checked_at = Some(SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis() as u64);
-            write_state(&root, &state)?;
-        }
+        state.checked_at = Some(SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis() as u64);
+        write_state(&root, &state)?;
     }
     let target = match state.pinned {
         Some(pinned) => pinned,
         None => versions.last().ok_or("no versions published")?.version.clone(),
     };
-    let current =
-        state.version.filter(|_| state.native == NATIVE).unwrap_or_else(|| app.package_info().version.to_string());
+    let current = state.version.filter(|_| state.native == NATIVE).unwrap_or(bundled);
     if target == current || state.bad.as_ref() == Some(&target) {
         return Ok(());
     }
@@ -191,11 +181,6 @@ async fn stage<R: Runtime>(app: &AppHandle<R>) -> Result<(), Error> {
 
     let _guard = STATE_LOCK.lock().unwrap();
     let mut state = read_state(&root);
-    if !state.enabled {
-        // ダウンロード中に OFF にされた
-        let _ = fs::remove_file(bundle_path);
-        return Ok(());
-    }
     let previous = state.version.replace(target);
     state.native = NATIVE.to_owned();
     state.phase = Phase::Staged;
@@ -220,25 +205,8 @@ fn get_status<R: Runtime>(app: AppHandle<R>) -> Result<Status, String> {
         state: read_state(&root(&app).map_err(|e| e.to_string())?),
         downloading: DOWNLOADING.lock().unwrap().clone(),
         check_error: CHECK_ERROR.lock().unwrap().clone(),
+        bundled_version: app.package_info().version.to_string(),
     })
-}
-
-#[tauri::command]
-async fn set_enabled<R: Runtime>(app: AppHandle<R>, enabled: bool) -> Result<(), String> {
-    let root = root(&app).map_err(|e| e.to_string())?;
-    if !enabled {
-        let _guard = STATE_LOCK.lock().unwrap();
-        let _ = fs::remove_dir_all(&root);
-        return write_state(&root, &State { enabled: false, ..State::default() }).map_err(|e| e.to_string());
-    }
-    {
-        let _guard = STATE_LOCK.lock().unwrap();
-        let mut state = read_state(&root);
-        state.enabled = true;
-        state.bad = None;
-        write_state(&root, &state).map_err(|e| e.to_string())?;
-    }
-    check(app).await
 }
 
 #[tauri::command]
@@ -297,7 +265,6 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
         .invoke_handler(tauri::generate_handler![
             get_status,
             list_versions,
-            set_enabled,
             set_pinned,
             check,
             mark_healthy,
@@ -347,7 +314,7 @@ impl<R: Runtime> Assets<R> for OtaAssets<R> {
         let Ok(root) = root(app.handle()) else { return };
         let _guard = STATE_LOCK.lock().unwrap();
         let mut state = read_state(&root);
-        let Some(version) = state.version.clone().filter(|_| state.enabled) else { return };
+        let Some(version) = state.version.clone() else { return };
         let bundle_path = root.join(format!("{version}.zip"));
 
         // Trying のまま起動してきた = 前回の起動で Web 側が mark_healthy まで辿り着けなかった

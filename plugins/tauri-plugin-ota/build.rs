@@ -1,6 +1,6 @@
 use std::process::Command;
 
-const COMMANDS: &[&str] = &["get_status", "list_versions", "set_enabled", "set_pinned", "check", "mark_healthy", "rollback"];
+const COMMANDS: &[&str] = &["get_status", "list_versions", "set_pinned", "check", "mark_healthy", "rollback"];
 
 fn main() {
     // Web バンドルが前提にするネイティブ側(command・plugin・capability)の同一性を、src-tauri と plugins の tree で表す。
