@@ -366,7 +366,9 @@
             "pinBundled": "同梱版 (v{{version}}) に固定",
             "autoRelease": "リリース版の最新に自動追従",
             "autoBeta": "main の最新に自動追従",
-            "pending": "再起動すると v{{version}} になります",
+            "current": "現在",
+            "downloading": "準備中",
+            "ready": "準備完了",
             "bad": "v{{version}} は起動に失敗したため同梱版に戻しました"
         },
         "id": {
