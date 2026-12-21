@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from 'react'
 interface Props {
     children: ReactNode
     style?: CSSProperties
+    className?: string
 }
 
 // 横スクロールコンテナ。実際にあふれている時はpointerdownを親に流さず、
@@ -10,6 +11,7 @@ interface Props {
 export const HorizontalLayout = (props: Props) => {
     return (
         <div
+            className={props.className}
             style={{
                 display: 'flex',
                 overflowX: 'auto',

@@ -68,11 +68,25 @@ export const TabLayout = (props: Props) => {
                 </>
             )}
 
-            {Object.entries(props.tabs).map(([key, tab]) => (
-                <ActivityProvider mode={key === props.selectedTab ? 'visible' : 'hidden'} key={key}>
-                    {mountedTabs.has(key) ? tab.body : null}
-                </ActivityProvider>
-            ))}
+            {/* 全タブの本体を同じグリッドセルに重ねる。縦に並べると、タブ切替のコミット中に新旧両方が表示される一瞬があり、
+                隠される側が下へ押し出された位置を motion(layoutId) が記録して、次に開いたとき選択インジケーターがそこから飛んでくる */}
+            <div
+                style={{
+                    flex: 1,
+                    minHeight: 0,
+                    display: 'grid',
+                    gridTemplateColumns: 'minmax(0, 1fr)',
+                    gridTemplateRows: 'minmax(0, 1fr)'
+                }}
+            >
+                {Object.entries(props.tabs).map(([key, tab]) => (
+                    <ActivityProvider mode={key === props.selectedTab ? 'visible' : 'hidden'} key={key}>
+                        <div style={{ gridArea: '1 / 1', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+                            {mountedTabs.has(key) ? tab.body : null}
+                        </div>
+                    </ActivityProvider>
+                ))}
+            </div>
 
             {props.placement !== 'upper' && (
                 <>

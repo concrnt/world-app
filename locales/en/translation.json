@@ -366,7 +366,9 @@
             "pinBundled": "Pin to the bundled version (v{{version}})",
             "autoRelease": "Follow the latest release",
             "autoBeta": "Follow the latest main",
-            "pending": "Restart to switch to v{{version}}",
+            "current": "Current",
+            "downloading": "Preparing",
+            "ready": "Ready",
             "bad": "v{{version}} failed to start; reverted to the bundled version"
         },
         "id": {
@@ -1012,7 +1014,9 @@
         "timelinePicker": {
             "postProfile": "Posting profile",
             "addDestination": "Add destination",
-            "inYourLists": "In your lists"
+            "inYourLists": "In your lists",
+            "home": "Home",
+            "unknown": "Unknown"
         },
         "serverChip": {
             "codeOfConduct": "Code of Conduct",

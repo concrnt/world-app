@@ -78,7 +78,18 @@ const CCUserChipBody = (props: BodyProps) => {
                 )
             }
         >
-            {user?.profile.username ?? 'anonymous'}
+            {/* 長いユーザー名でchipが横に伸びないよう省略する。Chip の中央 div は minWidth:0 を持たないので span 側で効かせる */}
+            <span
+                style={{
+                    display: 'block',
+                    maxWidth: '12em',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap'
+                }}
+            >
+                {user?.profile.username ?? 'anonymous'}
+            </span>
         </Chip>
     )
 }
