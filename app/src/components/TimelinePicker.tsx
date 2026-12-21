@@ -3,7 +3,9 @@ import { Chip } from '@concrnt/ui'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { MdCheckCircle, MdHistory, MdOutlineTag } from 'react-icons/md'
+import { MdCheckCircle, MdHistory, MdOutlineHome, MdOutlineTag } from 'react-icons/md'
+import { SiActivitypub } from 'react-icons/si'
+import { RiBlueskyLine } from 'react-icons/ri'
 import { IoMdCloseCircle } from 'react-icons/io'
 import { IoMdAdd } from 'react-icons/io'
 
@@ -16,6 +18,8 @@ import { ProfileName } from './ProfileName'
 import { useResource } from '../hooks/useResource'
 import { useTimelineSearch } from '../contexts/TimelineSearch'
 import type { SearchHit, SearchProvider } from '../lib/timelineSearch'
+import { isApInboxKey } from '../utils/activitypub'
+import { isBskyInboxKey } from '../utils/bluesky'
 
 interface Props {
     selected: string[]
@@ -127,7 +131,7 @@ export const TimelinePicker = (props: Props) => {
                 return (
                     <Chip
                         key={sel}
-                        headElement={<MdOutlineTag size={16} />}
+                        headElement={<DestinationIcon uri={sel} />}
                         tailElement={
                             <IoMdCloseCircle
                                 size={16}
@@ -137,14 +141,7 @@ export const TimelinePicker = (props: Props) => {
                             />
                         }
                     >
-                        {seen ? (
-                            seen.name
-                        ) : (
-                            // リスト未登録のタイムラインを直接開いた時など、候補に無い投稿先も名前を解決してchipで見せる
-                            <Suspense fallback={<Skeleton height="1em" width="3rem" />}>
-                                <ResolvedTimelineName uri={sel} />
-                            </Suspense>
-                        )}
+                        <DestinationLabel uri={sel} name={seen?.name} />
                     </Chip>
                 )
             })}
@@ -310,8 +307,69 @@ export const TimelinePicker = (props: Props) => {
     )
 }
 
-const ResolvedTimelineName = (props: { uri: string; hint?: string }) => {
+// ホームタイムライン(cckv://<ccid>[@hint]/concrnt.world/profiles/<profile>/home-timeline)は名前を持たないので、持ち主の名前で見せる
+const HOME_TIMELINE = /^cckv:\/\/([^/@]+)(?:@[^/]+)?\/concrnt\.world\/profiles\/([^/]+)\/home-timeline$/
+
+const DestinationIcon = (props: { uri: string }) => {
+    if (isApInboxKey(props.uri)) return <SiActivitypub size={16} />
+    if (isBskyInboxKey(props.uri)) return <RiBlueskyLine size={16} />
+    if (HOME_TIMELINE.test(props.uri)) return <MdOutlineHome size={16} />
+    return <MdOutlineTag size={16} />
+}
+
+// 投稿先chipのラベル。生の cckv:// を出すとchipが横に伸びて削除ボタンが押せなくなるので、
+// 種類の分かるURI(ホーム/ブリッジのinbox)はその旨を、名前の引けないものは「不明」を出す
+const DestinationLabel = (props: { uri: string; name?: string }) => {
+    const { t } = useTranslation('', { keyPrefix: 'components.timelinePicker' })
+    const name = props.name?.trim()
+    if (name && !name.startsWith('cckv://')) return <ChipLabel>{name}</ChipLabel>
+    if (isApInboxKey(props.uri)) return <ChipLabel>ActivityPub</ChipLabel>
+    if (isBskyInboxKey(props.uri)) return <ChipLabel>Bluesky</ChipLabel>
+    const home = HOME_TIMELINE.exec(props.uri)
+    if (home) {
+        return (
+            <Suspense fallback={<ChipLabel>{t('home')}</ChipLabel>}>
+                <HomeOwnerName ccid={home[1]} profile={home[2]} />
+            </Suspense>
+        )
+    }
+    // リスト未登録のタイムラインを直接開いた時など、候補に無い投稿先も名前を解決してchipで見せる
+    return (
+        <Suspense fallback={<Skeleton height="1em" width="3rem" />}>
+            <ResolvedTimelineName uri={props.uri} />
+        </Suspense>
+    )
+}
+
+// Chip の中央 div は minWidth:0 を持たないので、省略記号はこの span 側で効かせる
+const ChipLabel = (props: { children: React.ReactNode }) => (
+    <span
+        style={{
+            display: 'block',
+            maxWidth: '12em',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap'
+        }}
+    >
+        {props.children}
+    </span>
+)
+
+const HomeOwnerName = (props: { ccid: string; profile: string }) => {
+    const { t } = useTranslation('', { keyPrefix: 'components.timelinePicker' })
     const { client } = useClient()
-    const timeline = useResource(`timeline:${props.uri}`, () => client.getTimeline(props.uri, props.hint))
-    return <>{timeline?.name ?? timeline?.shortname ?? props.uri}</>
+    const user = useResource(`picker-user:${props.ccid}`, () => client.getUser(props.ccid).catch(() => null))
+    const username = user?.profile.username?.trim()
+    return (
+        <ChipLabel>{username ? username + (props.profile !== 'main' ? '/' + props.profile : '') : t('home')}</ChipLabel>
+    )
+}
+
+// 失敗を null に畳む(名前が引けなければ「不明」)
+const ResolvedTimelineName = (props: { uri: string }) => {
+    const { t } = useTranslation('', { keyPrefix: 'components.timelinePicker' })
+    const { client } = useClient()
+    const timeline = useResource(`picker-timeline:${props.uri}`, () => client.getTimeline(props.uri).catch(() => null))
+    return <ChipLabel>{timeline?.name?.trim() || timeline?.shortname?.trim() || t('unknown')}</ChipLabel>
 }
