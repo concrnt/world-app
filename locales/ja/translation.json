@@ -1011,7 +1011,9 @@
         "timelinePicker": {
             "postProfile": "投稿元プロフィール",
             "addDestination": "投稿先を追加",
-            "inYourLists": "リストに登録済み"
+            "inYourLists": "リストに登録済み",
+            "home": "ホーム",
+            "unknown": "不明"
         },
         "serverChip": {
             "codeOfConduct": "コード・オブ・コンダクト",

@@ -1012,7 +1012,9 @@
         "timelinePicker": {
             "postProfile": "Posting profile",
             "addDestination": "Add destination",
-            "inYourLists": "In your lists"
+            "inYourLists": "In your lists",
+            "home": "Home",
+            "unknown": "Unknown"
         },
         "serverChip": {
             "codeOfConduct": "Code of Conduct",
