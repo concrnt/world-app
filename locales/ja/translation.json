@@ -1087,6 +1087,7 @@
     },
     "contexts": {
         "commandPalette": {
+            "recent": "最近",
             "tipShortcut": "tips: Ctrl+K でも開けます",
             "tipFab": "tips: 投稿ボタンをドラッグしても開けます",
             "placeholder": "検索、または CCID / cckv:// を照会...",

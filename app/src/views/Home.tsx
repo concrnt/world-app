@@ -303,7 +303,11 @@ const HomeMain = ({
                 </Tabs>
             )}
             {pin && (
-                <PostContextProvider destinations={pin.defaultPostTimelines} profile={pin.defaultProfile}>
+                <PostContextProvider
+                    destinations={pin.defaultPostTimelines}
+                    profile={pin.defaultProfile}
+                    list={pin.uri}
+                >
                     {/*
                       タブ切替はstartTransition内で行うため、切替先リストのitems取得でsuspendすると
                       既存のSuspense境界(表示中)では旧画面が保持され、タブ選択表示も動かず「押しても切り替わらない」ように見える。

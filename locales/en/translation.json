@@ -1088,6 +1088,7 @@
     },
     "contexts": {
         "commandPalette": {
+            "recent": "Recent",
             "tipShortcut": "tips: Ctrl+K also opens this",
             "tipFab": "tips: dragging the post button also opens this",
             "placeholder": "Search, or inquire a CCID / cckv://...",
