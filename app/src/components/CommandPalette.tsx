@@ -8,6 +8,7 @@ import { IsCCID } from '@concrnt/client'
 import { CssVar } from '../types/Theme'
 import { type CommunityHit, type UserHit, fetchSearch } from './SearchExplorer'
 import { useClient } from '../contexts/Client'
+import { useKeyboard } from '../contexts/Keyboard'
 import { currentPostContext } from '../contexts/PostContext'
 import { Schemas } from '@concrnt/worldlib'
 import { QueryResolveError, resolveQueryTarget } from '../lib/query'
@@ -63,6 +64,7 @@ interface Results {
 export const CommandPalette = (props: Props) => {
     const { t } = useTranslation('', { keyPrefix: 'contexts.commandPalette' })
     const { client } = useClient()
+    const keyboard = useKeyboard()
 
     const [query, setQuery] = useState(props.initialQuery)
     const [results, setResults] = useState<Results | undefined>(undefined)
@@ -323,7 +325,8 @@ export const CommandPalette = (props: Props) => {
                     style={{
                         marginTop: 'calc(env(safe-area-inset-top) + 5rem)',
                         width: 'min(700px, 90vw)',
-                        maxHeight: '60vh',
+                        maxHeight: `calc(100dvh - env(safe-area-inset-top) - 5rem - ${keyboard.height}px - ${CssVar.space(2)})`,
+                        transition: `max-height ${keyboard.duration}s cubic-bezier(0.22, 1, 0.36, 1)`,
                         display: 'flex',
                         flexDirection: 'column',
                         backgroundColor: CssVar.contentBackground,
