@@ -124,7 +124,6 @@ export const FAB = (props: Props) => {
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
                 onPointerCancel={reset}
-                onPointerLeave={reset}
                 onBlur={reset}
                 style={{
                     backgroundColor: CssVar.uiBackground,
