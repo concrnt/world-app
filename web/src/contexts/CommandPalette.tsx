@@ -2,8 +2,8 @@ import { type ReactNode, createContext, useContext, useEffect, useMemo, useRef, 
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'motion/react'
-import { MdSearch, MdTag, MdTravelExplore } from 'react-icons/md'
-import { Avatar, Divider, List, ListItem, OverlaySurface, Text, TextField } from '@concrnt/ui'
+import { MdClose, MdSearch, MdTag, MdTravelExplore } from 'react-icons/md'
+import { Avatar, Divider, IconButton, List, ListItem, OverlaySurface, Text, TextField } from '@concrnt/ui'
 
 import { IsCCID } from '@concrnt/client'
 import { CssVar } from '../types/Theme'
@@ -281,7 +281,7 @@ export const CommandPaletteProvider = (props: Props) => {
         borderRadius: CssVar.round(1)
     }
 
-    const renderEntry = (entry: Entry, index: number) => (
+    const renderEntry = (entry: Entry, index: number, removable: boolean) => (
         <div
             key={entry.kind + ':' + entry.id}
             data-index={index}
@@ -297,6 +297,20 @@ export const CommandPaletteProvider = (props: Props) => {
                         />
                     ) : (
                         <MdTag size={20} />
+                    )
+                }
+                secondaryAction={
+                    removable && (
+                        <IconButton
+                            onClick={() => {
+                                const next = recents.filter((e) => e !== entry)
+                                localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(next))
+                                setRecents(next)
+                                setSelectedIndex(0)
+                            }}
+                        >
+                            <MdClose size={18} />
+                        </IconButton>
                     )
                 }
                 onClick={() => void go(index)}
@@ -389,7 +403,7 @@ export const CommandPaletteProvider = (props: Props) => {
                                     <Text variant="caption" style={{ padding: `0 ${CssVar.space(1)}`, opacity: 0.6 }}>
                                         {t('recent')}
                                     </Text>
-                                    <List dense>{recents.map((entry, i) => renderEntry(entry, i))}</List>
+                                    <List dense>{recents.map((entry, i) => renderEntry(entry, i, true))}</List>
                                 </>
                             )}
                             {!query && list && list.entries.length > 0 && (
@@ -398,7 +412,7 @@ export const CommandPaletteProvider = (props: Props) => {
                                         {list.title}
                                     </Text>
                                     <List dense>
-                                        {list.entries.map((entry, i) => renderEntry(entry, recents.length + i))}
+                                        {list.entries.map((entry, i) => renderEntry(entry, recents.length + i, false))}
                                     </List>
                                 </>
                             )}
