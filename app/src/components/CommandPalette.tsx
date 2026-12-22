@@ -323,9 +323,9 @@ export const CommandPalette = (props: Props) => {
             >
                 <motion.div
                     style={{
-                        marginTop: 'calc(env(safe-area-inset-top) + 5rem)',
+                        marginTop: 'calc(env(safe-area-inset-top) + 4.5rem)',
                         width: 'min(700px, 90vw)',
-                        maxHeight: `calc(100dvh - env(safe-area-inset-top) - 5rem - ${keyboard.height}px - ${CssVar.space(2)})`,
+                        maxHeight: `calc(100dvh - env(safe-area-inset-top) - 4.5rem - ${keyboard.height}px - ${CssVar.space(2)})`,
                         transition: `max-height ${keyboard.duration}s cubic-bezier(0.22, 1, 0.36, 1)`,
                         display: 'flex',
                         flexDirection: 'column',
@@ -346,7 +346,7 @@ export const CommandPalette = (props: Props) => {
                             variant="caption"
                             style={{
                                 position: 'absolute',
-                                bottom: `calc(100% + ${CssVar.space(0.5)})`,
+                                bottom: `calc(100% + ${CssVar.space(1)})`,
                                 right: 0,
                                 padding: `0 ${CssVar.space(1)}`,
                                 fontSize: '0.7rem',
