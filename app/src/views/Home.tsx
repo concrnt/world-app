@@ -40,9 +40,8 @@ import { sortByListOrder } from '../utils/listOrder'
 import { useStack } from '../layouts/Stack'
 import { useScanner } from '../contexts/Scanner'
 import { ProfileView } from './Profile'
-import { QueryView } from './Query'
 
-export const HomeView = (props: ScrollViewProps & { onScanned: (uri: string) => void }) => {
+export const HomeView = (props: ScrollViewProps & { onScanned: (uri: string) => void; onQuery: () => void }) => {
     const { t } = useTranslation('', { keyPrefix: 'views.home' })
     const { client } = useClient()
     // プロフィール・ピン留めリストは自ドメインのリソース
@@ -159,6 +158,7 @@ export const HomeView = (props: ScrollViewProps & { onScanned: (uri: string) => 
                                 setSelectedTabUri={setSelectedTabUri}
                                 timelineSnapshot={timelineSnapshot}
                                 onScanned={props.onScanned}
+                                onQuery={props.onQuery}
                             />
                         </Suspense>
                     )}
@@ -198,13 +198,15 @@ const HomeMain = ({
     selectedTabUri,
     setSelectedTabUri,
     timelineSnapshot,
-    onScanned
+    onScanned,
+    onQuery
 }: {
     ref?: ScrollViewRef
     selectedTabUri: string
     setSelectedTabUri: (uri: string) => void
     timelineSnapshot: TimelineSnapshot | null
     onScanned: (uri: string) => void
+    onQuery: () => void
 }) => {
     const { client } = useClient()
     const stack = useStack()
@@ -326,7 +328,7 @@ const HomeMain = ({
                             },
                             upLeft: {
                                 icon: <MdTravelExplore size={24} />,
-                                onSelect: () => stack.push(<QueryView />)
+                                onSelect: onQuery
                             },
                             left: {
                                 icon: <MdQrCodeScanner size={24} />,

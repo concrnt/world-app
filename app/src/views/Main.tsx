@@ -13,7 +13,7 @@ import { ProfileView } from './Profile'
 import { ListView } from './List'
 import { ApView } from './ApView'
 import { BskyView } from './BskyView'
-import { QueryView } from './Query'
+import { CommandPalette } from '../components/CommandPalette'
 import { useClient } from '../contexts/Client'
 import { GuestNoticeView } from '../contexts/GuestNotice'
 import { useBackHandler } from '../contexts/BackHandler'
@@ -32,12 +32,14 @@ import type { StackLayoutRef } from '../layouts/Stack'
 import { StackLayout } from '../layouts/Stack'
 import type { ScrollViewHandle } from '../types/ScrollView'
 import { CssVar } from '../types/Theme'
-import { Badge, useTheme } from '@concrnt/ui'
+import { Badge, OverlaySurface, useTheme } from '@concrnt/ui'
 import { useNotificationCounter } from '../hooks/useNotificationCounter'
 import { setAppBadge } from '../lib/push'
 
 export const MainView = () => {
     const [opened, setOpen] = useState(false)
+    const [paletteOpen, setPaletteOpen] = useState(false)
+    const [palette, setPalette] = useState({ query: '', tip: false })
     const { client } = useClient()
 
     const stackRefs = useRef<Record<string, StackLayoutRef | null>>({})
@@ -130,7 +132,7 @@ export const MainView = () => {
     // OSからのdeep link(cckv:// / concrnt-auth://)とサイドバーのQRスキャン結果は同じ入口で振り分ける:
     //   concrnt-auth://(CIP-17 / signal)または wss://(webログイン画面の旧signal QR)→ 同意画面
     //   それ以外(cckv:// / CCID / https://concrnt.world/... / manifest URL)→ 照会と同じ解決で該当ビュー
-    //   解決できなければ照会画面に入れた状態で開き、失敗理由をそこで見せる
+    //   解決できなければクイックスイッチャーに入れた状態で開き、失敗理由をそこで見せる
     const openDeepLink = useCallback(
         (uri: string) => {
             if (!client) return
@@ -177,7 +179,8 @@ export const MainView = () => {
                     }
                 })
                 .catch(() => {
-                    stack?.push(<QueryView initialQuery={uri} autoSubmit />)
+                    setPalette({ query: uri, tip: false })
+                    setPaletteOpen(true)
                 })
         },
         [client]
@@ -195,6 +198,10 @@ export const MainView = () => {
                     >
                         <HomeView
                             onScanned={openDeepLink}
+                            onQuery={() => {
+                                setPalette({ query: '', tip: false })
+                                setPaletteOpen(true)
+                            }}
                             ref={(el) => {
                                 scrollRefs.current['home'] = el
                             }}
@@ -287,6 +294,11 @@ export const MainView = () => {
                         setOpen(false)
                     }}
                     onScanned={openDeepLink}
+                    onQuery={() => {
+                        setOpen(false)
+                        setPalette({ query: '', tip: true })
+                        setPaletteOpen(true)
+                    }}
                 />
             }
         >
@@ -328,6 +340,14 @@ export const MainView = () => {
                     }}
                 />
             </div>
+            <OverlaySurface open={paletteOpen} onClose={() => setPaletteOpen(false)}>
+                <CommandPalette
+                    initialQuery={palette.query}
+                    tip={palette.tip}
+                    onClose={() => setPaletteOpen(false)}
+                    stack={stackRefs.current[selectedTab]}
+                />
+            </OverlaySurface>
         </SidebarLayout>
     )
 }

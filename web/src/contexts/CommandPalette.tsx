@@ -1,16 +1,24 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { type ReactNode, createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'motion/react'
-import { MdSearch, MdTag } from 'react-icons/md'
+import { MdSearch, MdTag, MdTravelExplore } from 'react-icons/md'
 import { Avatar, Divider, List, ListItem, OverlaySurface, Text, TextField } from '@concrnt/ui'
 
+import { IsCCID } from '@concrnt/client'
 import { CssVar } from '../types/Theme'
 import { type CommunityHit, type UserHit, fetchSearch } from '../components/SearchExplorer'
-import { profilePath } from '@concrnt/worldlib'
+import { useClient } from './Client'
+import { QueryResolveError, resolveQueryTarget } from '../lib/query'
+import { postPath, profilePath } from '@concrnt/worldlib'
 
 // v1(concrnt-world)のCommandPaletteのweb移植。Ctrl/Cmd+Kでクイックスイッチャーを開き、
+// 先頭の「照会」行(入力をcckv:// / CCID / 共有URLとして解決)と
 // crawlerのコミュニティ/ユーザー検索結果を矢印キー+Enterで選んで遷移する
+
+const CommandPaletteContext = createContext<{ open: (fromMenu?: boolean) => void }>({ open: () => {} })
+
+export const useCommandPalette = () => useContext(CommandPaletteContext)
 
 interface Props {
     children: ReactNode
@@ -24,11 +32,15 @@ interface Results {
 export const CommandPaletteProvider = (props: Props) => {
     const { t } = useTranslation('', { keyPrefix: 'contexts.commandPalette' })
     const navigate = useNavigate()
+    const { client } = useClient()
 
     const [open, setOpen] = useState(false)
+    const [fromMenu, setFromMenu] = useState(false)
     const [query, setQuery] = useState('')
     const [results, setResults] = useState<Results | undefined>(undefined)
     const [selectedIndex, setSelectedIndex] = useState(0)
+    const [busy, setBusy] = useState(false)
+    const [error, setError] = useState<string | null>(null)
     const listRef = useRef<HTMLDivElement>(null)
 
     const reset = (): void => {
@@ -36,12 +48,24 @@ export const CommandPaletteProvider = (props: Props) => {
         setQuery('')
         setResults(undefined)
         setSelectedIndex(0)
+        setError(null)
     }
+
+    const value = useMemo(
+        () => ({
+            open: (fromMenu = false) => {
+                setFromMenu(fromMenu)
+                setOpen(true)
+            }
+        }),
+        []
+    )
 
     useEffect(() => {
         const onKeyDown = (e: KeyboardEvent): void => {
             if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') {
                 e.preventDefault()
+                setFromMenu(false)
                 setOpen(true)
             }
         }
@@ -69,14 +93,49 @@ export const CommandPaletteProvider = (props: Props) => {
 
     const communities = results?.communities ?? []
     const users = results?.users ?? []
-    const total = communities.length + users.length
+    // 照会できる形(CCID / cckv:// / 共有URL等のhttp(s)://)のときだけ先頭(index 0)に照会行を出す
+    const queryable = IsCCID(query.trim()) || /^(cckv|https?):\/\//.test(query.trim())
+    const offset = queryable ? 1 : 0
+    const total = query ? offset + communities.length + users.length : 0
     const unavailable = results !== undefined && results.communities === null && results.users === null
 
-    const go = (index: number): void => {
-        if (index < communities.length) {
-            navigate('/timeline/' + encodeURIComponent(communities[index].cckv))
+    const go = async (index: number): Promise<void> => {
+        if (queryable && index === 0) {
+            if (busy) return
+            setBusy(true)
+            setError(null)
+            try {
+                const target = await resolveQueryTarget(client, query)
+                switch (target.kind) {
+                    case 'profile':
+                        navigate(profilePath(target.ccid, target.profileName, undefined, target.hint))
+                        break
+                    case 'post':
+                        navigate(postPath(target.uri, undefined, target.hint))
+                        break
+                    case 'timeline':
+                        navigate('/timeline/' + encodeURIComponent(target.uri))
+                        break
+                    case 'list':
+                        navigate('/lists/' + encodeURIComponent(target.uri))
+                        break
+                    case 'apView':
+                        navigate('/activitypub/view/' + encodeURIComponent(target.uri))
+                        break
+                    case 'bskyView':
+                        navigate('/bluesky/view/' + encodeURIComponent(target.uri))
+                        break
+                }
+            } catch (e) {
+                setError(e instanceof QueryResolveError ? t(e.reason) : t('failed', { error: String(e) }))
+                return
+            } finally {
+                setBusy(false)
+            }
+        } else if (index - offset < communities.length) {
+            navigate('/timeline/' + encodeURIComponent(communities[index - offset].cckv))
         } else {
-            const user = users[index - communities.length]
+            const user = users[index - offset - communities.length]
             if (!user) return
             navigate(
                 profilePath(user.ccid) +
@@ -111,7 +170,7 @@ export const CommandPaletteProvider = (props: Props) => {
                 break
             case 'Enter':
                 e.preventDefault()
-                if (total > 0) go(selectedIndex)
+                if (total > 0) void go(selectedIndex)
                 break
         }
     }
@@ -122,7 +181,7 @@ export const CommandPaletteProvider = (props: Props) => {
     }
 
     return (
-        <>
+        <CommandPaletteContext.Provider value={value}>
             {props.children}
             <OverlaySurface open={open} onClose={reset}>
                 <motion.div
@@ -153,13 +212,28 @@ export const CommandPaletteProvider = (props: Props) => {
                             color: CssVar.contentText,
                             borderRadius: CssVar.round(1),
                             padding: CssVar.space(1),
-                            boxSizing: 'border-box'
+                            boxSizing: 'border-box',
+                            position: 'relative'
                         }}
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.95 }}
                         onClick={(e) => e.stopPropagation()}
                     >
+                        {fromMenu && (
+                            <div
+                                style={{
+                                    position: 'absolute',
+                                    bottom: '100%',
+                                    right: 0,
+                                    paddingBottom: CssVar.space(0.5),
+                                    fontSize: '0.7rem',
+                                    color: 'black'
+                                }}
+                            >
+                                {t('tipShortcut')}
+                            </div>
+                        )}
                         <div style={{ display: 'flex', alignItems: 'center', gap: CssVar.space(1) }}>
                             <MdSearch size={24} style={{ flexShrink: 0, opacity: 0.6 }} />
                             <TextField
@@ -168,6 +242,7 @@ export const CommandPaletteProvider = (props: Props) => {
                                 placeholder={t('placeholder')}
                                 onChange={(e) => {
                                     setQuery(e.target.value)
+                                    setError(null)
                                     if (!e.target.value) {
                                         setResults(undefined)
                                         setSelectedIndex(0)
@@ -176,14 +251,33 @@ export const CommandPaletteProvider = (props: Props) => {
                                 onKeyDown={onInputKeyDown}
                             />
                         </div>
-                        {results !== undefined && <Divider style={{ margin: `${CssVar.space(1)} 0` }} />}
+                        {(queryable || results !== undefined) && <Divider style={{ margin: `${CssVar.space(1)} 0` }} />}
                         <div ref={listRef} style={{ overflowY: 'auto', minHeight: 0 }}>
+                            {queryable && (
+                                <List dense>
+                                    <div data-index={0} style={selectedIndex === 0 ? selectedStyle : undefined}>
+                                        <ListItem startIcon={<MdTravelExplore size={20} />} onClick={() => void go(0)}>
+                                            <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+                                                <Text style={ellipsis}>{busy ? t('resolving') : t('query')}</Text>
+                                                {error && (
+                                                    <Text
+                                                        variant="caption"
+                                                        style={{ color: 'red', wordBreak: 'break-all' }}
+                                                    >
+                                                        {error}
+                                                    </Text>
+                                                )}
+                                            </div>
+                                        </ListItem>
+                                    </div>
+                                </List>
+                            )}
                             {unavailable && (
                                 <Text variant="caption" style={{ padding: CssVar.space(1) }}>
                                     {t('unavailable')}
                                 </Text>
                             )}
-                            {results !== undefined && !unavailable && total === 0 && (
+                            {results !== undefined && !unavailable && total === offset && (
                                 <Text variant="caption" style={{ padding: CssVar.space(1) }}>
                                     {t('noResults')}
                                 </Text>
@@ -197,10 +291,13 @@ export const CommandPaletteProvider = (props: Props) => {
                                         {communities.map((c, i) => (
                                             <div
                                                 key={c.id}
-                                                data-index={i}
-                                                style={selectedIndex === i ? selectedStyle : undefined}
+                                                data-index={i + offset}
+                                                style={selectedIndex === i + offset ? selectedStyle : undefined}
                                             >
-                                                <ListItem startIcon={<MdTag size={20} />} onClick={() => go(i)}>
+                                                <ListItem
+                                                    startIcon={<MdTag size={20} />}
+                                                    onClick={() => void go(i + offset)}
+                                                >
                                                     <div
                                                         style={{
                                                             display: 'flex',
@@ -231,7 +328,7 @@ export const CommandPaletteProvider = (props: Props) => {
                                     </Text>
                                     <List dense>
                                         {users.map((u, i) => {
-                                            const index = communities.length + i
+                                            const index = offset + communities.length + i
                                             return (
                                                 <div
                                                     key={u.id}
@@ -246,7 +343,7 @@ export const CommandPaletteProvider = (props: Props) => {
                                                                 style={{ width: 24, height: 24, borderRadius: '4px' }}
                                                             />
                                                         }
-                                                        onClick={() => go(index)}
+                                                        onClick={() => void go(index)}
                                                     >
                                                         <Text style={ellipsis}>{u.username ?? 'Anonymous'}</Text>
                                                     </ListItem>
@@ -260,7 +357,7 @@ export const CommandPaletteProvider = (props: Props) => {
                     </motion.div>
                 </div>
             </OverlaySurface>
-        </>
+        </CommandPaletteContext.Provider>
     )
 }
 
