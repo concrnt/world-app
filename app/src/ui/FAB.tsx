@@ -29,15 +29,21 @@ export const FAB = (props: Props) => {
     const overlay = useOverlay()
 
     const [pressed, setPressed] = useState(false)
-    // 指がボタンの外に出てから放すまでの間だけ値を持つ。x, yはボタンの中心
+    // 指がボタンの外に出るか長押ししてから、放すまでの間だけ値を持つ。x, yはボタンの中心
     const [menu, setMenu] = useState<{ x: number; y: number; active: MenuDirection | null } | null>(null)
     // マウスではドラッグして放してもclickが発火する(pointer captureでdown/upの対象が同じボタンになるため)
     const dragged = useRef(false)
+    const longPressTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
     const handlePointerDown = (e: PointerEvent<HTMLButtonElement>) => {
         e.currentTarget.setPointerCapture(e.pointerId)
         dragged.current = false
         setPressed(true)
+        if (!props.menu) return
+        const rect = e.currentTarget.getBoundingClientRect()
+        longPressTimer.current = setTimeout(() => {
+            setMenu((prev) => prev ?? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, active: null })
+        }, 500)
     }
 
     const handlePointerMove = (e: PointerEvent<HTMLButtonElement>) => {
@@ -62,6 +68,7 @@ export const FAB = (props: Props) => {
     }
 
     const handlePointerUp = () => {
+        clearTimeout(longPressTimer.current)
         setPressed(false)
         if (!menu) return
         dragged.current = true
@@ -70,6 +77,7 @@ export const FAB = (props: Props) => {
     }
 
     const reset = () => {
+        clearTimeout(longPressTimer.current)
         setPressed(false)
         setMenu(null)
     }
