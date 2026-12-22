@@ -339,7 +339,9 @@ export const CommandPalette = (props: Props) => {
                     style={{
                         marginTop: 'calc(env(safe-area-inset-top) + 4.5rem)',
                         width: 'min(700px, 90vw)',
-                        maxHeight: `calc(100dvh - env(safe-area-inset-top) - 4.5rem - ${keyboard.height}px - ${CssVar.space(2)})`,
+                        maxHeight: keyboard.visible
+                            ? `calc(100dvh - env(safe-area-inset-top) - 4.5rem - ${keyboard.height}px - ${CssVar.space(2)})`
+                            : 'calc(100dvh - (env(safe-area-inset-top) + 4.5rem) * 2)',
                         transition: `max-height ${keyboard.duration}s cubic-bezier(0.22, 1, 0.36, 1)`,
                         display: 'flex',
                         flexDirection: 'column',
