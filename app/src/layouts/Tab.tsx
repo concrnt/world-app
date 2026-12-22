@@ -1,7 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { useEffect, useId, useState } from 'react'
+import { Activity, useEffect, useId, useState } from 'react'
 import { Tabs, Tab } from '@concrnt/ui'
-import { ActivityProvider } from '../contexts/Activity'
 
 interface Tab {
     body: ReactNode
@@ -22,8 +21,7 @@ export const TabLayout = (props: Props) => {
 
     // 起動時は選択中のタブだけ中身をマウントし、残りは少し遅らせて温める。
     // 非表示タブ(Explorer/Contacts等)はActivity hidden中でもrender-phaseのフェッチを発行し、
-    // ホームの先頭取得と同一オリジンの接続を取り合うため。ActivityProvider自体は全タブ分マウントしたまま
-    // (Notificationsはバッジ消去にuseActivity()を使う)。requestIdleCallbackは起動直後でも
+    // ホームの先頭取得と同一オリジンの接続を取り合うため。requestIdleCallbackは起動直後でも
     // すぐ発火してしまうので固定の猶予にする
     const [mountedTabs, setMountedTabs] = useState<Set<string>>(() => new Set([props.selectedTab]))
     useEffect(() => {
@@ -80,11 +78,11 @@ export const TabLayout = (props: Props) => {
                 }}
             >
                 {Object.entries(props.tabs).map(([key, tab]) => (
-                    <ActivityProvider mode={key === props.selectedTab ? 'visible' : 'hidden'} key={key}>
+                    <Activity mode={key === props.selectedTab ? 'visible' : 'hidden'} key={key}>
                         <div style={{ gridArea: '1 / 1', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
                             {mountedTabs.has(key) ? tab.body : null}
                         </div>
-                    </ActivityProvider>
+                    </Activity>
                 ))}
             </div>
 

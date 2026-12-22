@@ -9,7 +9,6 @@ import { NotificationFilter } from '../components/NotificationFilter'
 import { useClient } from '../contexts/Client'
 import { semantics } from '@concrnt/worldlib'
 import type { ScrollViewHandle } from '../types/ScrollView'
-import { useActivity } from '../contexts/Activity'
 import { setAppBadge } from '../lib/push'
 
 export const NotificationsView = () => {
@@ -51,18 +50,17 @@ export const NotificationsView = () => {
     // 通知画面が見えた=全部見たとみなして未読を0に戻す(タブ選択・pushディープリンク・
     // 表示中のアプリ復帰すべてここで拾う)。OSのアイコンバッジも同時に消す。
     // 通知タブに居続けている間は再マウントされないので、手動のpull-to-refreshでも同じクリアを呼ぶ
-    const activity = useActivity()
     const clearUnread = useCallback(() => {
         if (!client || document.visibilityState !== 'visible') return
         void client.resetNotificationCounter()
         void setAppBadge(0)
     }, [client])
     useEffect(() => {
-        if (!client || activity !== 'visible') return
+        if (!client) return
         clearUnread()
         document.addEventListener('visibilitychange', clearUnread)
         return () => document.removeEventListener('visibilitychange', clearUnread)
-    }, [client, activity, clearUnread])
+    }, [client, clearUnread])
 
     const query = useMemo(
         () => ({
