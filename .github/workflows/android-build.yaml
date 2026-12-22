@@ -1,15 +1,16 @@
 name: AndroidBuild
 
-# Release workflow から版を渡されて呼ばれる。手動実行はビルドが通るかの確認用で、版は書き込まない
+# Release workflow から版を渡されて呼ばれる。手動実行はビルドが通るかの確認用で、版は書き込まない。
+# PR からは unsigned で呼ばれ、署名鍵に触れずにビルドだけ確かめる
 on:
   workflow_call:
     inputs:
       version:
         type: string
-        required: true
       version-code:
         type: string
-        required: true
+      unsigned:
+        type: boolean
   workflow_dispatch:
 
 jobs:
@@ -85,11 +86,13 @@ jobs:
       # Inject keystore
       # ----------------------
       - name: Restore keystore
+        if: ${{ !inputs.unsigned }}
         run: |
           mkdir -p src-tauri/gen/android
           echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > src-tauri/gen/android/app/keystore.jks
 
       - name: Create keystore.properties
+        if: ${{ !inputs.unsigned }}
         run: |
           cat <<EOF > src-tauri/gen/android/keystore.properties
           keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}

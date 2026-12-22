@@ -1,0 +1,78 @@
+name: PR
+
+# 署名鍵や公開先には触れない。ネイティブと Dockerfile のビルドは、それを変えた PR でだけ確かめる
+on:
+  pull_request:
+    types:
+      - opened
+      - reopened
+      - synchronize
+
+permissions: {}
+
+jobs:
+  build-check:
+    uses: ./.github/workflows/build-check.yaml
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+
+  changes:
+    runs-on: ubuntu-latest
+
+    permissions:
+      pull-requests: read
+
+    outputs:
+      native: ${{ steps.files.outputs.native }}
+      image: ${{ steps.files.outputs.image }}
+
+    steps:
+      - id: files
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          files=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[].filename')
+          echo "native=$(grep -qE '^(src-tauri|plugins)/' <<< "$files" && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "image=$(grep -qx 'web/Dockerfile' <<< "$files" && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+  build-android:
+    needs: [build-check, changes]
+    if: needs.changes.outputs.native == 'true'
+    uses: ./.github/workflows/android-build.yaml
+    with:
+      unsigned: true
+    permissions:
+      contents: read
+
+  build-ios:
+    needs: [build-check, changes]
+    if: needs.changes.outputs.native == 'true'
+    uses: ./.github/workflows/ios-build.yaml
+    with:
+      unsigned: true
+    permissions:
+      contents: read
+
+  build-image:
+    needs: [build-check, changes]
+    if: needs.changes.outputs.image == 'true'
+    uses: ./.github/workflows/image-build.yaml
+    with:
+      push: false
+    permissions:
+      contents: read
+
+  # パスで走らなかった build は required check にできないので、マージの条件はこの 1 つにまとめる
+  check:
+    needs: [build-check, changes, build-android, build-ios, build-image]
+    if: always()
+    runs-on: ubuntu-latest
+
+    permissions: {}
+
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1

@@ -2,12 +2,14 @@ name: iOSBuild
 
 # Release workflow から版を渡されて呼ばれる。手動実行はビルドが通るかの確認用で、版は書き込まない。
 # 配布証明書とプロファイル(APPLE_DISTRIBUTION_P12・APPLE_PROFILE_*)で App Store 向けに署名した ipa を作る。
+# PR からは unsigned で呼ばれ、署名の要らないシミュレータ向けにビルドだけ確かめる
 on:
   workflow_call:
     inputs:
       version:
         type: string
-        required: true
+      unsigned:
+        type: boolean
   workflow_dispatch:
 
 jobs:
@@ -35,7 +37,7 @@ jobs:
       # ----------------------
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-apple-ios
+          targets: ${{ inputs.unsigned && 'aarch64-apple-ios-sim' || 'aarch64-apple-ios' }}
           # Xcode 27 では swift-rs が @_cdecl シンボルを公開し直すのに llvm-objcopy を使う
           components: llvm-tools
 
@@ -60,6 +62,7 @@ jobs:
       # IOS_CERTIFICATE などの Tauri の変数は本体しか手動署名にせず NotifyService が署名できないので、
       # Xcode プロジェクトと ExportOptions を直接書き換えて両方を手動署名にする
       - name: Install signing assets
+        if: ${{ !inputs.unsigned }}
         env:
           P12: ${{ secrets.APPLE_DISTRIBUTION_P12 }}
           P12_PASSWORD: ${{ secrets.APPLE_DISTRIBUTION_P12_PASSWORD }}
@@ -147,12 +150,18 @@ jobs:
       - run: pnpm build
 
       - name: Build iOS
+        if: ${{ !inputs.unsigned }}
         run: pnpm tauri ios build --ci --export-method app-store-connect
+
+      - name: Build iOS for simulator
+        if: inputs.unsigned
+        run: pnpm tauri ios build --ci --target aarch64-sim
 
       # ----------------------
       # artifact
       # ----------------------
       - uses: actions/upload-artifact@v7
+        if: ${{ !inputs.unsigned }}
         with:
           name: ios-build-${{ inputs.version || github.sha }}
           path: src-tauri/gen/apple/build/arm64/*.ipa
