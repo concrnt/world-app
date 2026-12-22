@@ -1,0 +1,49 @@
+name: OtaBuild
+
+# アプリ版の Web バンドルを OTA で配る zip にする。配るのは OtaPublish
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Stamp version
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          jq --arg v "${RELEASE_VERSION:-main-${GITHUB_SHA::7}}" '.version = $v' app/package.json > app/package.json.tmp
+          mv app/package.json.tmp app/package.json
+
+      - name: Build
+        run: pnpm build
+
+      - name: Pack
+        run: cd app/dist && zip -qr "$RUNNER_TEMP/ota.zip" .
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ota-build-${{ inputs.version || github.sha }}
+          path: ${{ runner.temp }}/ota.zip
+          if-no-files-found: error

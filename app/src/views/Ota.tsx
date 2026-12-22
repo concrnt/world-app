@@ -6,6 +6,7 @@ import { View, Text, List, ListItem } from '@concrnt/ui'
 import { MdCheck } from 'react-icons/md'
 import { Header } from '../ui/Header'
 import { CssVar } from '../types/Theme'
+import { useOta } from '../contexts/Ota'
 
 export const OtaView = () => {
     const { t } = useTranslation('', { keyPrefix: 'views.ota' })
@@ -17,11 +18,23 @@ export const OtaView = () => {
         bundledVersion: string
         version: string | null
         bad: string | null
+        downloading: string | null
     }>()
     const [otaVersions, setOtaVersions] = useState<Record<string, { version: string; date: string }[]>>({})
     useEffect(() => {
-        void invoke<typeof ota>('plugin:ota|get_status').then(setOta)
+        const refresh = () => void invoke<typeof ota>('plugin:ota|get_status').then(setOta)
+        refresh()
+        const timer = setInterval(refresh, 1000)
+        return () => clearInterval(timer)
     }, [])
+    const { updateOnMeteredNetwork } = useOta()
+    useEffect(() => {
+        const check = async () => {
+            if (!updateOnMeteredNetwork && (await invoke<boolean>('plugin:network|is_metered'))) return
+            await invoke('plugin:ota|check')
+        }
+        void check().catch((e) => setError(String(e)))
+    }, [updateOnMeteredNetwork])
     useEffect(() => {
         for (const channel of ['release', 'beta']) {
             void invoke<{ version: string; date: string }[]>('plugin:ota|list_versions', { channel })
@@ -51,9 +64,6 @@ export const OtaView = () => {
                 }}
             >
                 <List>
-                    {ota?.version && ota.version !== version && (
-                        <ListItem>{t('pending', { version: ota.version })}</ListItem>
-                    )}
                     {ota?.bad && <ListItem>{t('bad', { version: ota.bad })}</ListItem>}
                     {ota && (
                         <ListItem
@@ -74,16 +84,40 @@ export const OtaView = () => {
                                 >
                                     {t(channel === 'release' ? 'autoRelease' : 'autoBeta')}
                                 </ListItem>
-                                {otaVersions[channel]?.map(({ version, date }) => (
+                                {otaVersions[channel]?.map(({ version: listed, date }) => (
                                     <ListItem
-                                        key={version}
+                                        key={listed}
                                         endIcon={
-                                            ota.channel === channel && ota.pinned === version && <MdCheck size={24} />
+                                            ota.channel === channel && ota.pinned === listed && <MdCheck size={24} />
                                         }
-                                        onClick={() => updateOta('plugin:ota|set_pinned', { channel, version })}
+                                        onClick={() => updateOta('plugin:ota|set_pinned', { channel, version: listed })}
                                     >
                                         <div style={{ display: 'flex', flexDirection: 'column' }}>
-                                            {version}
+                                            <div
+                                                style={{ display: 'flex', alignItems: 'center', gap: CssVar.space(1) }}
+                                            >
+                                                {listed}
+                                                {(listed === version ||
+                                                    listed === ota.downloading ||
+                                                    listed === ota.version) && (
+                                                    <span
+                                                        style={{
+                                                            fontSize: '0.75rem',
+                                                            padding: `0 ${CssVar.space(1)}`,
+                                                            borderRadius: '16px',
+                                                            backgroundColor: `rgb(from ${CssVar.contentText} r g b / 0.1)`
+                                                        }}
+                                                    >
+                                                        {t(
+                                                            listed === version
+                                                                ? 'current'
+                                                                : listed === ota.downloading
+                                                                  ? 'downloading'
+                                                                  : 'ready'
+                                                        )}
+                                                    </span>
+                                                )}
+                                            </div>
                                             <Text variant="caption">{new Date(date).toLocaleString()}</Text>
                                         </div>
                                     </ListItem>

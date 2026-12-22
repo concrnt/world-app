@@ -1,20 +1,12 @@
 name: OtaPublish
 
-# アプリ版の Web バンドルを OTA で配る。main への push は beta(版は main-<sha>)に、Release workflow からの呼び出しは release に載せる。
+# OtaBuild の zip を配る。版を渡されたら release に、無ければ beta(版は main-<sha>)に載せる。
 # 置き場所は tauri-plugin-ota の build.rs と同じ値(src-tauri と plugins の tree)で分け、同じネイティブでビルドされたアプリだけが取りに来る
 on:
-  push:
-    branches: [ 'main' ]
   workflow_call:
     inputs:
       version:
         type: string
-        required: true
-
-# 版一覧は取得して書き足すので、同じ channel の実行を並べない
-concurrency:
-  group: ota-publish-${{ inputs.version && 'release' || 'beta' }}
-  cancel-in-progress: false
 
 jobs:
   publish:
@@ -30,34 +22,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Setup Node
-        uses: actions/setup-node@v7
+      - uses: actions/download-artifact@v8
         with:
-          node-version: 24
+          name: ota-build-${{ inputs.version || github.sha }}
+          path: ${{ runner.temp }}
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Install dependencies
-        run: pnpm install
-
-      - name: Stamp version
+      - name: Describe
         env:
           RELEASE_VERSION: ${{ inputs.version }}
         run: |
-          version="${RELEASE_VERSION:-main-${GITHUB_SHA::7}}"
-          echo "VERSION=$version" >> "$GITHUB_ENV"
-          jq --arg v "$version" '.version = $v' app/package.json > app/package.json.tmp
-          mv app/package.json.tmp app/package.json
-
-      - name: Build
-        run: pnpm build
-
-      - name: Pack
-        run: |
+          echo "VERSION=${RELEASE_VERSION:-main-${GITHUB_SHA::7}}" >> "$GITHUB_ENV"
           echo "NATIVE=$(git rev-parse HEAD:src-tauri HEAD:plugins | paste -sd-)" >> "$GITHUB_ENV"
           echo "DATE=$(git show -s --format=%cI HEAD)" >> "$GITHUB_ENV"
-          (cd app/dist && zip -qr "$RUNNER_TEMP/$VERSION.zip" .)
 
       # <channel>.json は公開順の版一覧(末尾が最新)で、アプリは署名を確かめてから使う
       - name: Sign index
@@ -79,7 +55,7 @@ jobs:
             echo "failed to fetch $CHANNEL.json: $code" >&2
             exit 1
           fi
-          jq --arg version "$VERSION" --arg sha256 "$(sha256sum "$VERSION.zip" | cut -d' ' -f1)" --arg date "$DATE" \
+          jq --arg version "$VERSION" --arg sha256 "$(sha256sum ota.zip | cut -d' ' -f1)" --arg date "$DATE" \
             '.versions |= map(select(.version != $version)) + [{version: $version, sha256: $sha256, date: $date}]' index.json > index.next.json
           # main は日に何度も進むので beta は直近 20 件だけ残す
           if [ "$CHANNEL" = beta ]; then
@@ -104,7 +80,7 @@ jobs:
           AWS_DEFAULT_REGION: auto
         run: |
           dest="s3://world-app-releases/ota/$NATIVE"
-          aws s3 cp "$VERSION.zip" "$dest/$VERSION.zip"
+          aws s3 cp ota.zip "$dest/$VERSION.zip"
           aws s3 cp index.json.sig "$dest/$CHANNEL.json.sig" --cache-control no-store
           aws s3 cp index.json "$dest/$CHANNEL.json" --cache-control no-store --content-type application/json
           while read -r version; do

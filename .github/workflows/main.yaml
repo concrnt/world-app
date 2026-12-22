@@ -1,0 +1,41 @@
+name: Main
+
+# main に入った版を開発版として配る(イメージは :main、OTA は beta)
+on:
+  push:
+    branches: [ 'main' ]
+
+# :main の付け替えも OTA の版一覧の書き足しも、古い実行が後から上書きしないよう並べない
+concurrency:
+  group: main
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  build-image:
+    uses: ./.github/workflows/image-build.yaml
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+
+  publish-image:
+    needs: build-image
+    uses: ./.github/workflows/image-publish.yaml
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+
+  build-ota:
+    uses: ./.github/workflows/ota-build.yaml
+    permissions:
+      contents: read
+
+  publish-ota:
+    needs: build-ota
+    uses: ./.github/workflows/ota-publish.yaml
+    secrets: inherit
+    permissions:
+      contents: read
