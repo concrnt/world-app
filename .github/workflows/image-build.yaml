@@ -1,50 +1,18 @@
-name: WebBuild
+name: ImageBuild
 
-# main への push は開発版の :main を、Release workflow からの呼び出しは :<version> と :latest を作る。
+# web の Docker イメージを arch ごとにビルドし、タグを付けずに digest で ghcr へ置く。タグは ImagePublish が付ける
 on:
-  push:
-    branches: [ 'main' ]
   workflow_call:
     inputs:
       version:
         type: string
-        required: true
-
-# 呼び出し時の github.ref は呼び出し元(main)になるので、main の push と取り合わないよう version で分ける
-concurrency:
-  group: web-build-${{ inputs.version || github.ref }}
-  cancel-in-progress: false
 
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: concrnt/world-app
 
 jobs:
-  prepare:
-    runs-on: ubuntu-latest
-
-    permissions:
-      contents: read
-
-    outputs:
-      tags: ${{ steps.meta.outputs.tags }}
-      labels: ${{ steps.meta.outputs.labels }}
-
-    steps:
-      - name: Docker meta
-        id: meta
-        uses: docker/metadata-action@v6
-        with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-          flavor: latest=false
-          tags: |
-            type=raw,value=main,enable=${{ !inputs.version }}
-            type=raw,value=${{ inputs.version }},enable=${{ !!inputs.version }}
-            type=raw,value=latest,enable=${{ !!inputs.version }}
-
   build:
-    needs: prepare
-
     strategy:
       fail-fast: false
       matrix:
@@ -98,13 +66,21 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Docker meta
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          flavor: latest=false
+          tags: type=raw,value=${{ inputs.version || 'main' }}
+
       - name: Build and push by digest
         id: build
         uses: docker/build-push-action@v7
         with:
           context: .
           file: ./web/Dockerfile
-          labels: ${{ needs.prepare.outputs.labels }}
+          labels: ${{ steps.meta.outputs.labels }}
           outputs: type=image,name=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }},push-by-digest=true,name-canonical=true,push=true
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -125,46 +101,3 @@ jobs:
           path: /tmp/digests/*
           if-no-files-found: error
           retention-days: 1
-
-  manifest:
-    needs: [prepare, build]
-    runs-on: ubuntu-latest
-
-    permissions:
-      contents: read
-      packages: write
-      id-token: write
-
-    steps:
-      - name: Download digests
-        uses: actions/download-artifact@v8
-        with:
-          path: /tmp/digests
-          pattern: digests-*
-          merge-multiple: true
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
-
-      - name: Log into registry
-        uses: docker/login-action@v4
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Create manifest list and push
-        working-directory: /tmp/digests
-        env:
-          TAGS: ${{ needs.prepare.outputs.tags }}
-        run: |
-          docker buildx imagetools create $(printf -- '-t %s ' $TAGS) \
-            $(printf '${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@sha256:%s ' *)
-
-      - name: Inspect image
-        env:
-          TAGS: ${{ needs.prepare.outputs.tags }}
-        run: |
-          for t in $TAGS; do
-            docker buildx imagetools inspect "$t"
-          done

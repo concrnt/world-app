@@ -2,7 +2,7 @@ name: Release
 
 # main の先頭をリリースする。版は semver に収まる YYYY.MDD.N(月日は 0 埋めしない 1 つの数: 11/20 → 1120、1/5 → 105。
 # N は同日の連番で 0 始まり)。Android の versionCode は YYYYMMDDNN。
-# アプリはタグを打つ前に版を書き込んでビルドまで済ませ、全部通ってからタグを打って公開する。
+# タグを打つ前に版を書き込んで全部ビルドまで済ませ、全部通ってからタグを打って公開する。
 on:
   workflow_dispatch:
 
@@ -62,8 +62,8 @@ jobs:
       pull-requests: write
       issues: write
 
-  android:
-    needs: version
+  build-android:
+    needs: [version, check]
     uses: ./.github/workflows/android-build.yaml
     with:
       version: ${{ needs.version.outputs.version }}
@@ -72,8 +72,8 @@ jobs:
     permissions:
       contents: read
 
-  ios:
-    needs: version
+  build-ios:
+    needs: [version, check]
     uses: ./.github/workflows/ios-build.yaml
     with:
       version: ${{ needs.version.outputs.version }}
@@ -81,8 +81,26 @@ jobs:
     permissions:
       contents: read
 
+  build-image:
+    needs: [version, check]
+    uses: ./.github/workflows/image-build.yaml
+    with:
+      version: ${{ needs.version.outputs.version }}
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+
+  build-ota:
+    needs: [version, check]
+    uses: ./.github/workflows/ota-build.yaml
+    with:
+      version: ${{ needs.version.outputs.version }}
+    permissions:
+      contents: read
+
   tag:
-    needs: [version, check, android, ios]
+    needs: [version, build-android, build-ios, build-image, build-ota]
     runs-on: ubuntu-latest
 
     permissions:
@@ -104,7 +122,7 @@ jobs:
   # GITHUB_TOKEN は workflow ファイルを変える push を拒否されるため、.github/workflows だけは release 側のまま残す
   # (ビルドは main 側の定義で動くので release 上の workflow は使われない)。
   # ここだけ失敗した場合は、手元で同じ手順を踏んで release に push する。
-  promote:
+  publish-pages:
     needs: [version, tag]
     runs-on: ubuntu-latest
 
@@ -147,9 +165,9 @@ jobs:
           git commit -m "Release v$VERSION" -m "main $(git rev-parse "v$VERSION^{commit}") のスナップショット(版を書き込み、.github/workflows は release 側のまま)"
           git push origin HEAD:release
 
-  web:
+  publish-image:
     needs: [version, tag]
-    uses: ./.github/workflows/web-build.yaml
+    uses: ./.github/workflows/image-publish.yaml
     with:
       version: ${{ needs.version.outputs.version }}
     permissions:
@@ -221,7 +239,7 @@ jobs:
           xcrun altool --upload-app --type ios --file ios/*.ipa --apiKey "$APPLE_API_KEY_ID" --apiIssuer "$APPLE_API_ISSUER"
 
   github-release:
-    needs: [version, tag, web, publish-android, publish-ios]
+    needs: [version, publish-pages, publish-image, publish-ota, publish-android, publish-ios]
     runs-on: ubuntu-latest
 
     permissions:
