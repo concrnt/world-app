@@ -53,70 +53,6 @@ export const MainView = () => {
         void setAppBadge(unreadCount)
     }, [client, unreadCount])
 
-    // ゲストのホーム以外のタブは案内のビューにする。TabLayoutは裏のタブも先読みでマウントするので本来の中身は置かない
-    const tabs = useMemo(() => {
-        return {
-            home: {
-                body: (
-                    <StackLayout
-                        ref={(el) => {
-                            stackRefs.current['home'] = el
-                        }}
-                    >
-                        <HomeView
-                            ref={(el) => {
-                                scrollRefs.current['home'] = el
-                            }}
-                        />
-                    </StackLayout>
-                ),
-                tab: <MdHome size={24} />
-            },
-            explorer: {
-                body: client.isGuest ? (
-                    <GuestNoticeView />
-                ) : (
-                    <StackLayout
-                        ref={(el) => {
-                            stackRefs.current['explorer'] = el
-                        }}
-                    >
-                        <ExplorerView />
-                    </StackLayout>
-                ),
-                tab: <MdExplore size={24} />
-            },
-            notifications: {
-                body: client.isGuest ? (
-                    <GuestNoticeView />
-                ) : (
-                    <StackLayout
-                        ref={(el) => {
-                            stackRefs.current['notifications'] = el
-                        }}
-                    >
-                        <NotificationsView />
-                    </StackLayout>
-                ),
-                tab: <MdNotifications size={24} />
-            },
-            contacts: {
-                body: client.isGuest ? (
-                    <GuestNoticeView />
-                ) : (
-                    <StackLayout
-                        ref={(el) => {
-                            stackRefs.current['contacts'] = el
-                        }}
-                    >
-                        <ContactsView />
-                    </StackLayout>
-                ),
-                tab: <MdContacts size={24} />
-            }
-        }
-    }, [client.isGuest])
-
     const [selectedTab, setSelectedTab] = useState<string>('home')
 
     const selectTab = useCallback(
@@ -246,6 +182,71 @@ export const MainView = () => {
         },
         [client]
     )
+
+    // ゲストのホーム以外のタブは案内のビューにする。TabLayoutは裏のタブも先読みでマウントするので本来の中身は置かない
+    const tabs = useMemo(() => {
+        return {
+            home: {
+                body: (
+                    <StackLayout
+                        ref={(el) => {
+                            stackRefs.current['home'] = el
+                        }}
+                    >
+                        <HomeView
+                            onScanned={openDeepLink}
+                            ref={(el) => {
+                                scrollRefs.current['home'] = el
+                            }}
+                        />
+                    </StackLayout>
+                ),
+                tab: <MdHome size={24} />
+            },
+            explorer: {
+                body: client.isGuest ? (
+                    <GuestNoticeView />
+                ) : (
+                    <StackLayout
+                        ref={(el) => {
+                            stackRefs.current['explorer'] = el
+                        }}
+                    >
+                        <ExplorerView />
+                    </StackLayout>
+                ),
+                tab: <MdExplore size={24} />
+            },
+            notifications: {
+                body: client.isGuest ? (
+                    <GuestNoticeView />
+                ) : (
+                    <StackLayout
+                        ref={(el) => {
+                            stackRefs.current['notifications'] = el
+                        }}
+                    >
+                        <NotificationsView />
+                    </StackLayout>
+                ),
+                tab: <MdNotifications size={24} />
+            },
+            contacts: {
+                body: client.isGuest ? (
+                    <GuestNoticeView />
+                ) : (
+                    <StackLayout
+                        ref={(el) => {
+                            stackRefs.current['contacts'] = el
+                        }}
+                    >
+                        <ContactsView />
+                    </StackLayout>
+                ),
+                tab: <MdContacts size={24} />
+            }
+        }
+    }, [client.isGuest, openDeepLink])
 
     // Cold start: the URL is held by the plugin until MainView mounts (i.e.
     // after login), so it is consumed here once. Warm start: live event.

@@ -25,7 +25,7 @@ import { ComposeFAB } from '../components/ComposeFAB'
 import { TimelineSkeleton } from '../components/TimelineSkeleton'
 import { PostContextProvider } from '../contexts/PostContext'
 
-import { MdTune } from 'react-icons/md'
+import { MdTune, MdPerson, MdTravelExplore, MdQrCodeScanner } from 'react-icons/md'
 import type { PinnedListItemClass, List } from '@concrnt/worldlib'
 import { semantics } from '@concrnt/worldlib'
 import type { ChunklineItem } from '@concrnt/client'
@@ -37,8 +37,12 @@ import { ProfileEditor } from '../components/ProfileEditor'
 import { useSubscribe } from '../hooks/useSubscribe'
 import { usePreference } from '../contexts/Preference'
 import { sortByListOrder } from '../utils/listOrder'
+import { useStack } from '../layouts/Stack'
+import { useScanner } from '../contexts/Scanner'
+import { ProfileView } from './Profile'
+import { QueryView } from './Query'
 
-export const HomeView = (props: ScrollViewProps) => {
+export const HomeView = (props: ScrollViewProps & { onScanned: (uri: string) => void }) => {
     const { t } = useTranslation('', { keyPrefix: 'views.home' })
     const { client } = useClient()
     // プロフィール・ピン留めリストは自ドメインのリソース
@@ -154,6 +158,7 @@ export const HomeView = (props: ScrollViewProps) => {
                                 selectedTabUri={selectedTabUri}
                                 setSelectedTabUri={setSelectedTabUri}
                                 timelineSnapshot={timelineSnapshot}
+                                onScanned={props.onScanned}
                             />
                         </Suspense>
                     )}
@@ -192,14 +197,18 @@ const HomeMain = ({
     ref,
     selectedTabUri,
     setSelectedTabUri,
-    timelineSnapshot
+    timelineSnapshot,
+    onScanned
 }: {
     ref?: ScrollViewRef
     selectedTabUri: string
     setSelectedTabUri: (uri: string) => void
     timelineSnapshot: TimelineSnapshot | null
+    onScanned: (uri: string) => void
 }) => {
     const { client } = useClient()
+    const stack = useStack()
+    const { scan } = useScanner()
 
     const [pinnedLists] = useSubscribe(client.pinnedLists)
     const [listOrder] = usePreference('listOrder')
@@ -308,7 +317,27 @@ const HomeMain = ({
                         />
                     </Suspense>
                     {/* Suspense境界の内側に置くとタブ切替(境界の付け替え)のたびに再マウントされて出現アニメーションが走るので外に出す */}
-                    <ComposeFAB />
+                    <ComposeFAB
+                        menu={{
+                            up: {
+                                icon: <MdPerson size={24} />,
+                                onSelect: () =>
+                                    stack.push(<ProfileView ccid={client.ccid} profileName={client.currentProfile} />)
+                            },
+                            upLeft: {
+                                icon: <MdTravelExplore size={24} />,
+                                onSelect: () => stack.push(<QueryView />)
+                            },
+                            left: {
+                                icon: <MdQrCodeScanner size={24} />,
+                                onSelect: () => {
+                                    void scan().then((result) => {
+                                        if (result) onScanned(result)
+                                    })
+                                }
+                            }
+                        }}
+                    />
                 </PostContextProvider>
             )}
         </>
