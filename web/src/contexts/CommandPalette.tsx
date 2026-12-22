@@ -347,18 +347,21 @@ export const CommandPaletteProvider = (props: Props) => {
                         onClick={(e) => e.stopPropagation()}
                     >
                         {fromMenu && (
-                            <div
+                            <Text
+                                variant="caption"
                                 style={{
                                     position: 'absolute',
-                                    bottom: '100%',
+                                    bottom: `calc(100% + ${CssVar.space(0.5)})`,
                                     right: 0,
-                                    paddingBottom: CssVar.space(0.5),
+                                    padding: `0 ${CssVar.space(1)}`,
                                     fontSize: '0.7rem',
-                                    color: 'black'
+                                    backgroundColor: `rgb(from ${CssVar.contentBackground} r g b / 0.3)`,
+                                    backdropFilter: 'blur(4px)',
+                                    borderRadius: CssVar.round(1)
                                 }}
                             >
                                 {t('tipShortcut')}
-                            </div>
+                            </Text>
                         )}
                         <div style={{ display: 'flex', alignItems: 'center', gap: CssVar.space(1) }}>
                             <MdSearch size={24} style={{ flexShrink: 0, opacity: 0.6 }} />
