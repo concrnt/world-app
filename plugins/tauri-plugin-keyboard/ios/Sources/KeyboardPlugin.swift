@@ -14,7 +14,24 @@ struct KeyboardChangeEvent: Encodable {
 
 class KeyboardPlugin: Plugin {
 
+    private weak var webview: WKWebView?
+    private var didFocusWebview = false
+
     @objc public override func load(webview: WKWebView) {
+        self.webview = webview
+
+        // 起動直後のwebviewはfirst responderではなく、WebKitはその間ページをフォーカス無しとして扱う。
+        // この状態のfocus()はfocusイベントもUI側への通知も出さないので、キーボードが出ない。
+        // タップ(click)はWebKitが自分でfirst responderにするが、FABのドラッグや長押しはclickにならないため、
+        // 起動後一度もタップせずにそれらで開いたときだけ出なかった。こちらで先にfirst responderにしておく
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(focusWebviewOnce),
+            name: UIApplication.didBecomeActiveNotification,
+            object: nil
+        )
+        DispatchQueue.main.async { [weak self] in self?.focusWebviewOnce() }
+
         // keyboardWillChangeFrame は show/hide/フレーム変更すべてで
         // アニメーション開始前に発火する(willShow/willHideより網羅的)
         NotificationCenter.default.addObserver(
@@ -23,21 +40,18 @@ class KeyboardPlugin: Plugin {
             name: UIResponder.keyboardWillChangeFrameNotification,
             object: nil
         )
+    }
 
-        // WebKitはclickにならない操作(FABのドラッグや長押しのpointerup、ディープリンク)からの
-        // focus()ではキーボードを出さず、JS側からはこれをユーザー操作として認めさせる手段が無い。
-        // 判定は非公開のWKContentViewの中にあるので、userIsInteractingを常にtrueで渡すよう差し替える
-        typealias ElementDidFocus = @convention(c) (Any, Selector, UnsafeRawPointer, Bool, Bool, Bool, Any?) -> Void
-        let selector = sel_getUid("_elementDidFocus:userIsInteracting:blurPreviousNode:activityStateChanges:userObject:")
-        if let contentView = NSClassFromString("WKContentView"),
-            let method = class_getInstanceMethod(contentView, selector)
-        {
-            let original = unsafeBitCast(method_getImplementation(method), to: ElementDidFocus.self)
-            let block: @convention(block) (Any, UnsafeRawPointer, Bool, Bool, Bool, Any?) -> Void = {
-                view, element, _, blurPreviousNode, activityStateChanges, userObject in
-                original(view, selector, element, true, blurPreviousNode, activityStateChanges, userObject)
-            }
-            method_setImplementation(method, imp_implementationWithBlock(block))
+    // windowに載る前はfirst responderになれないので、成功するまでアクティブ化のたびに試す
+    @objc func focusWebviewOnce() {
+        guard !didFocusWebview, let webview = webview, webview.window != nil else { return }
+        guard UIApplication.shared.applicationState == .active else { return }
+        guard manager.viewController?.presentedViewController == nil else { return }
+
+        if webview.becomeFirstResponder() {
+            didFocusWebview = true
+            NotificationCenter.default.removeObserver(
+                self, name: UIApplication.didBecomeActiveNotification, object: nil)
         }
     }
 
