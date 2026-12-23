@@ -347,23 +347,21 @@ export const CommandPalette = (props: Props) => {
                 boxSizing: 'border-box'
             }}
         >
-            <div style={{ display: 'flex', alignItems: 'center', gap: CssVar.space(1) }}>
-                <MdSearch size={24} style={{ flexShrink: 0, opacity: 0.6 }} />
-                <TextField
-                    autofocus
-                    value={query}
-                    placeholder={t('placeholder')}
-                    onChange={(e) => {
-                        setQuery(e.target.value)
-                        setError(null)
-                        if (!e.target.value) {
-                            setResults(undefined)
-                            setSelectedIndex(0)
-                        }
-                    }}
-                    onKeyDown={onInputKeyDown}
-                />
-            </div>
+            <TextField
+                startAdornment={<MdSearch size={20} style={{ opacity: 0.5, flexShrink: 0 }} />}
+                autofocus
+                value={query}
+                placeholder={t('placeholder')}
+                onChange={(e) => {
+                    setQuery(e.target.value)
+                    setError(null)
+                    if (!e.target.value) {
+                        setResults(undefined)
+                        setSelectedIndex(0)
+                    }
+                }}
+                onKeyDown={onInputKeyDown}
+            />
             {props.tip && (
                 <Text variant="caption" style={{ padding: `0 ${CssVar.space(1)}`, textAlign: 'right', opacity: 0.6 }}>
                     {t('tipFab')}

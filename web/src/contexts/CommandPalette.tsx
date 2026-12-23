@@ -399,23 +399,21 @@ export const CommandPaletteProvider = (props: Props) => {
                                 {t('tipShortcut')}
                             </Text>
                         )}
-                        <div style={{ display: 'flex', alignItems: 'center', gap: CssVar.space(1) }}>
-                            <MdSearch size={24} style={{ flexShrink: 0, opacity: 0.6 }} />
-                            <TextField
-                                autofocus
-                                value={query}
-                                placeholder={t('placeholder')}
-                                onChange={(e) => {
-                                    setQuery(e.target.value)
-                                    setError(null)
-                                    if (!e.target.value) {
-                                        setResults(undefined)
-                                        setSelectedIndex(0)
-                                    }
-                                }}
-                                onKeyDown={onInputKeyDown}
-                            />
-                        </div>
+                        <TextField
+                            startAdornment={<MdSearch size={20} style={{ opacity: 0.5, flexShrink: 0 }} />}
+                            autofocus
+                            value={query}
+                            placeholder={t('placeholder')}
+                            onChange={(e) => {
+                                setQuery(e.target.value)
+                                setError(null)
+                                if (!e.target.value) {
+                                    setResults(undefined)
+                                    setSelectedIndex(0)
+                                }
+                            }}
+                            onKeyDown={onInputKeyDown}
+                        />
                         {(offset > 0 || results !== undefined || total > 0) && (
                             <Divider style={{ margin: `${CssVar.space(1)} 0` }} />
                         )}
