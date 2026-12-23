@@ -1093,6 +1093,8 @@
             "tipFab": "tips: dragging the post button also opens this",
             "placeholder": "Search, or inquire a CCID / cckv://...",
             "query": "Inquire",
+            "queryBluesky": "Inquire on Bluesky",
+            "queryActivitypub": "Inquire on ActivityPub",
             "resolving": "Resolving...",
             "invalid": "Enter a cckv:// URI, a CCID, or a concrnt.world URL",
             "notFound": "Not found",

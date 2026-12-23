@@ -1092,6 +1092,8 @@
             "tipFab": "tips: 投稿ボタンをドラッグしても開けます",
             "placeholder": "検索、または CCID / cckv:// を照会...",
             "query": "照会する",
+            "queryBluesky": "Blueskyを照会",
+            "queryActivitypub": "ActivityPubを照会",
             "resolving": "照会中...",
             "invalid": "cckv:// のURI、CCID、または concrnt.world のURLを入力してください",
             "notFound": "見つかりませんでした",
