@@ -23,6 +23,22 @@ class KeyboardPlugin: Plugin {
             name: UIResponder.keyboardWillChangeFrameNotification,
             object: nil
         )
+
+        // WebKitはclickにならない操作(FABのドラッグや長押しのpointerup、ディープリンク)からの
+        // focus()ではキーボードを出さず、JS側からはこれをユーザー操作として認めさせる手段が無い。
+        // 判定は非公開のWKContentViewの中にあるので、userIsInteractingを常にtrueで渡すよう差し替える
+        typealias ElementDidFocus = @convention(c) (Any, Selector, UnsafeRawPointer, Bool, Bool, Bool, Any?) -> Void
+        let selector = sel_getUid("_elementDidFocus:userIsInteracting:blurPreviousNode:activityStateChanges:userObject:")
+        if let contentView = NSClassFromString("WKContentView"),
+            let method = class_getInstanceMethod(contentView, selector)
+        {
+            let original = unsafeBitCast(method_getImplementation(method), to: ElementDidFocus.self)
+            let block: @convention(block) (Any, UnsafeRawPointer, Bool, Bool, Bool, Any?) -> Void = {
+                view, element, _, blurPreviousNode, activityStateChanges, userObject in
+                original(view, selector, element, true, blurPreviousNode, activityStateChanges, userObject)
+            }
+            method_setImplementation(method, imp_implementationWithBlock(block))
+        }
     }
 
     // object: nilで購読しているため、webview以外が出したキーボードの通知も届く。
