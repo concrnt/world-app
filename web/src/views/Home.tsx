@@ -278,7 +278,6 @@ const HomeMain = ({
                                     selectTab(tab.uri)
                                 })
                             }
-                            groupId="home-timeline-tabs"
                             style={{
                                 color: CssVar.contentText,
                                 minHeight: '48px',

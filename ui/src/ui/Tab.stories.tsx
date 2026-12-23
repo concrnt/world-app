@@ -13,14 +13,12 @@ const meta = {
         selected: { control: 'boolean' },
         children: { control: 'text' },
         onClick: { action: 'clicked' },
-        groupId: { control: 'text' },
         style: { control: 'object' }
     },
     args: {
         selected: false,
         children: 'Tab',
         onClick: fn(),
-        groupId: 'example',
         style: {}
     }
 } satisfies Meta<typeof Tab>
@@ -39,15 +37,11 @@ export const Selected: Story = {
 export const RowPreview: Story = {
     render: () => (
         <div style={{ display: 'flex', gap: 8, borderBottom: '1px solid #ddd' }}>
-            <Tab groupId="row" selected onClick={fn()}>
+            <Tab selected onClick={fn()}>
                 Home
             </Tab>
-            <Tab groupId="row" onClick={fn()}>
-                Explore
-            </Tab>
-            <Tab groupId="row" onClick={fn()}>
-                Profile
-            </Tab>
+            <Tab onClick={fn()}>Explore</Tab>
+            <Tab onClick={fn()}>Profile</Tab>
         </div>
     )
 }

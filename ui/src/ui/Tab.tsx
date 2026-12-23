@@ -2,12 +2,12 @@ import type { CSSProperties, MouseEvent, ReactNode } from 'react'
 import { motion } from 'motion/react'
 import { CssVar } from '../types/Theme'
 import { ButtonBase } from './ButtonBase'
+import { useTabsID } from './Tabs'
 
 interface Props {
     selected?: boolean
     children: ReactNode
     onClick?: (e: MouseEvent<HTMLButtonElement>) => void
-    groupId?: string
     style?: CSSProperties
 }
 
@@ -17,6 +17,7 @@ const indicatorHeight = '4px'
 const tabPadding = '0.5rem'
 
 export const Tab = (props: Props) => {
+    const tabsID = useTabsID()
     return (
         <ButtonBase
             style={{
@@ -51,7 +52,7 @@ export const Tab = (props: Props) => {
                 {props.children}
                 {props.selected && (
                     <motion.div
-                        layoutId={'tab-underline-' + props.groupId}
+                        layoutId={'tab-underline-' + tabsID}
                         style={{
                             position: 'absolute',
                             height: indicatorHeight,

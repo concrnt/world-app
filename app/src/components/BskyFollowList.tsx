@@ -65,7 +65,6 @@ export const BskyFollowList = (props: Props) => {
                 <Tab
                     selected={tab === 'following'}
                     onClick={() => setTab('following')}
-                    groupId="bsky-follow-list-tabs"
                     style={{ color: CssVar.contentText }}
                 >
                     {t('following')}
@@ -73,7 +72,6 @@ export const BskyFollowList = (props: Props) => {
                 <Tab
                     selected={tab === 'followers'}
                     onClick={() => setTab('followers')}
-                    groupId="bsky-follow-list-tabs"
                     style={{ color: CssVar.contentText }}
                 >
                     {t('followers')}

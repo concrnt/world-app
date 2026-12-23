@@ -153,7 +153,6 @@ export const GuestPostView = (props: Props) => {
                         <Tab
                             selected={tab === 'replies'}
                             onClick={() => setTab('replies')}
-                            groupId="post-detail-tabs"
                             style={{ color: CssVar.contentText, flex: 1 }}
                         >
                             Replies
@@ -161,7 +160,6 @@ export const GuestPostView = (props: Props) => {
                         <Tab
                             selected={tab === 'reroutes'}
                             onClick={() => setTab('reroutes')}
-                            groupId="post-detail-tabs"
                             style={{ color: CssVar.contentText, flex: 1 }}
                         >
                             Reroutes
@@ -169,7 +167,6 @@ export const GuestPostView = (props: Props) => {
                         <Tab
                             selected={tab === 'favorites'}
                             onClick={() => setTab('favorites')}
-                            groupId="post-detail-tabs"
                             style={{ color: CssVar.contentText, flex: 1 }}
                         >
                             Favorites
@@ -177,7 +174,6 @@ export const GuestPostView = (props: Props) => {
                         <Tab
                             selected={tab === 'reactions'}
                             onClick={() => setTab('reactions')}
-                            groupId="post-detail-tabs"
                             style={{ color: CssVar.contentText, flex: 1 }}
                         >
                             Reactions

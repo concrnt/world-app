@@ -588,7 +588,6 @@ const Body = (props: BodyProps) => {
                         <Tab
                             selected={tab === 'posts'}
                             onClick={() => setTab('posts')}
-                            groupId="profile-tabs"
                             style={{
                                 color: CssVar.contentText
                             }}
@@ -598,7 +597,6 @@ const Body = (props: BodyProps) => {
                         <Tab
                             selected={tab === 'media'}
                             onClick={() => setTab('media')}
-                            groupId="profile-tabs"
                             style={{
                                 color: CssVar.contentText
                             }}
@@ -608,7 +606,6 @@ const Body = (props: BodyProps) => {
                         <Tab
                             selected={tab === 'activity'}
                             onClick={() => setTab('activity')}
-                            groupId="profile-tabs"
                             style={{
                                 color: CssVar.contentText
                             }}

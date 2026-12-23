@@ -89,13 +89,7 @@ export const AppMock = () => {
             </div>
             <Tabs>
                 {mockData.map((e, i) => (
-                    <Tab
-                        key={i}
-                        selected={tab === i}
-                        groupId="welcome-appmock"
-                        onClick={() => setTab(i)}
-                        style={{ color: CssVar.contentText }}
-                    >
+                    <Tab key={i} selected={tab === i} onClick={() => setTab(i)} style={{ color: CssVar.contentText }}>
                         <Text style={{ fontWeight: 600 }}>{e.title}</Text>
                     </Tab>
                 ))}

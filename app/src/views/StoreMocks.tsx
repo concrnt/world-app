@@ -297,7 +297,6 @@ export const StoreMockHomeView = () => {
                             key={tab.title}
                             selected={selectedTab === index}
                             onClick={() => setSelectedTab(index)}
-                            groupId="store-mock-home-tabs"
                             style={{
                                 color: CssVar.contentText,
                                 minHeight: '48px',
@@ -531,18 +530,12 @@ const MockSearchExplorer = () => {
             <Tabs>
                 <Tab
                     selected={tab === 'communities'}
-                    groupId="store-mock-search-explorer"
                     style={tabStyle(tab === 'communities')}
                     onClick={() => setTab('communities')}
                 >
                     <Text>{t('communities')}</Text>
                 </Tab>
-                <Tab
-                    selected={tab === 'users'}
-                    groupId="store-mock-search-explorer"
-                    style={tabStyle(tab === 'users')}
-                    onClick={() => setTab('users')}
-                >
+                <Tab selected={tab === 'users'} style={tabStyle(tab === 'users')} onClick={() => setTab('users')}>
                     <Text>{t('users')}</Text>
                 </Tab>
             </Tabs>
