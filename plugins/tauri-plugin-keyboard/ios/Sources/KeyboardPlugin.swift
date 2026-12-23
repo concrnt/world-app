@@ -14,7 +14,24 @@ struct KeyboardChangeEvent: Encodable {
 
 class KeyboardPlugin: Plugin {
 
+    private weak var webview: WKWebView?
+    private var didFocusWebview = false
+
     @objc public override func load(webview: WKWebView) {
+        self.webview = webview
+
+        // 起動直後のwebviewはfirst responderではなく、WebKitはその間ページをフォーカス無しとして扱う。
+        // この状態のfocus()はfocusイベントもUI側への通知も出さないので、キーボードが出ない。
+        // タップ(click)はWebKitが自分でfirst responderにするが、FABのドラッグや長押しはclickにならないため、
+        // 起動後一度もタップせずにそれらで開いたときだけ出なかった。こちらで先にfirst responderにしておく
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(focusWebviewOnce),
+            name: UIApplication.didBecomeActiveNotification,
+            object: nil
+        )
+        DispatchQueue.main.async { [weak self] in self?.focusWebviewOnce() }
+
         // keyboardWillChangeFrame は show/hide/フレーム変更すべてで
         // アニメーション開始前に発火する(willShow/willHideより網羅的)
         NotificationCenter.default.addObserver(
@@ -23,6 +40,19 @@ class KeyboardPlugin: Plugin {
             name: UIResponder.keyboardWillChangeFrameNotification,
             object: nil
         )
+    }
+
+    // windowに載る前はfirst responderになれないので、成功するまでアクティブ化のたびに試す
+    @objc func focusWebviewOnce() {
+        guard !didFocusWebview, let webview = webview, webview.window != nil else { return }
+        guard UIApplication.shared.applicationState == .active else { return }
+        guard manager.viewController?.presentedViewController == nil else { return }
+
+        if webview.becomeFirstResponder() {
+            didFocusWebview = true
+            NotificationCenter.default.removeObserver(
+                self, name: UIApplication.didBecomeActiveNotification, object: nil)
+        }
     }
 
     // object: nilで購読しているため、webview以外が出したキーボードの通知も届く。
