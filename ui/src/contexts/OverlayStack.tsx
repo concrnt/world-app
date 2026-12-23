@@ -137,8 +137,9 @@ export const OverlaySurface = (props: OverlaySurfaceProps) => {
     onCloseRef.current = props.onClose
 
     // openになったらhost divをroot末尾へappend。既存hostの再append(=exit中の再open)は
-    // appendChildの仕様で末尾への移動になるので、連打してもリークせず順序も最新のopen順になる
-    useEffect(() => {
+    // appendChildの仕様で末尾への移動になるので、連打してもリークせず順序も最新のopen順になる。
+    // useEffectだと中身の描画がタップのイベント処理の後になり、iOSが中のautoFocusでキーボードを出さない
+    useLayoutEffect(() => {
         if (!props.open || !root) return
         let el = hostRef.current
         if (!el) {

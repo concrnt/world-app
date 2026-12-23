@@ -1,7 +1,7 @@
 {
   "name": "web",
   "private": true,
-  "version": "2026.1222.1",
+  "version": "2026.1223.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -25,10 +25,10 @@
     "boring-avatars": "^2.0.4",
     "fuzzysort": "^4.0.2",
     "hls.js": "^1.7.5",
-    "i18next": "^27.2.11",
+    "i18next": "^27.2.13",
     "i18next-browser-languagedetector": "^8.3.1",
-    "mfm-js": "^0.28.0",
-    "motion": "^15.0.2",
+    "mfm-js": "^0.29.0",
+    "motion": "^15.0.3",
     "react": "^19.3.1",
     "react-blurhash": "^0.3.0",
     "react-dom": "^19.3.1",
@@ -40,7 +40,7 @@
     "react-markdown": "^10.1.0",
     "react-parallax-tilt": "^1.7.365",
     "react-qrcode-logo": "^4.2.1",
-    "react-router-dom": "^7.18.7",
+    "react-router-dom": "^7.18.8",
     "react-syntax-highlighter": "^16.1.2",
     "rehype-raw": "^7.0.0",
     "rehype-sanitize": "^6.0.0",
@@ -56,12 +56,12 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/react-syntax-highlighter": "^15.5.13",
     "@vitejs/plugin-react": "^6.3.1",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
     "vite-plugin-pwa": "^2.0.0"
   }
 }

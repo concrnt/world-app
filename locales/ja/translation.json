@@ -568,15 +568,6 @@
             "favorited": "がお気に入りに登録しました",
             "addReaction": "リアクションを追加..."
         },
-        "query": {
-            "title": "照会",
-            "submit": "照会",
-            "resolving": "照会中...",
-            "invalid": "cckv:// のURI、CCID、または concrnt.world のURLを入力してください",
-            "notFound": "見つかりませんでした",
-            "unsupported": "このURIの種類は照会では開けません",
-            "failed": "照会に失敗しました: {{error}}"
-        },
         "search": {
             "title": "検索"
         },
@@ -1096,7 +1087,16 @@
     },
     "contexts": {
         "commandPalette": {
-            "placeholder": "コミュニティ・ユーザーを検索...",
+            "recent": "最近",
+            "tipShortcut": "tips: Ctrl+K でも開けます",
+            "tipFab": "tips: 投稿ボタンをドラッグしても開けます",
+            "placeholder": "検索、または CCID / cckv:// を照会...",
+            "query": "照会する",
+            "resolving": "照会中...",
+            "invalid": "cckv:// のURI、CCID、または concrnt.world のURLを入力してください",
+            "notFound": "見つかりませんでした",
+            "unsupported": "このURIの種類は照会では開けません",
+            "failed": "照会に失敗しました: {{error}}",
             "communities": "コミュニティ",
             "users": "ユーザー",
             "noResults": "該当する結果が見つかりませんでした",

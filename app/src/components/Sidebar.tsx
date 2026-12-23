@@ -9,7 +9,6 @@ import { Avatar } from '@concrnt/ui'
 
 import { SettingsView } from '../views/Settings'
 import { ProfileView } from '../views/Profile'
-import { QueryView } from '../views/Query'
 import { ListsView } from '../views/Lists'
 import { useScanner } from '../contexts/Scanner'
 
@@ -29,6 +28,7 @@ interface Props {
     onPush?: (view: ReactNode) => void
     // QR スキャンで読み取った文字列。deep link と同じく Main 側で振り分ける(ログイン系は同意画面、cckv:// や concrnt.world の URL は該当ビュー)
     onScanned?: (uri: string) => void
+    onQuery?: () => void
 }
 
 export const Sidebar = (props: Props) => {
@@ -126,7 +126,7 @@ export const Sidebar = (props: Props) => {
                         <ListItem icon={<MdList size={24} />} onClick={() => props.onPush?.(<ListsView />)}>
                             {t('lists')}
                         </ListItem>
-                        <ListItem icon={<MdTravelExplore size={24} />} onClick={() => props.onPush?.(<QueryView />)}>
+                        <ListItem icon={<MdTravelExplore size={24} />} onClick={props.onQuery}>
                             {t('query')}
                         </ListItem>
                         <ListItem icon={<MdSettings size={24} />} onClick={() => props.onPush?.(<SettingsView />)}>

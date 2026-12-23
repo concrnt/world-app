@@ -22,6 +22,7 @@ import { ProfileName } from './ProfileName'
 import { SidebarLists } from './SidebarLists'
 import { useNavigate } from 'react-router-dom'
 import { useComposer } from '../contexts/Composer'
+import { useCommandPalette } from '../contexts/CommandPalette'
 import { useNotificationCounter } from '../hooks/useNotificationCounter'
 import { currentPostContext } from '../contexts/PostContext'
 import { profilePath } from '@concrnt/worldlib'
@@ -34,6 +35,7 @@ export const Sidebar = () => {
     const unreadCount = useNotificationCounter(client)
     const navigate = useNavigate()
     const composer = useComposer()
+    const commandPalette = useCommandPalette()
 
     const go = (path: string) => {
         navigate(path)
@@ -127,7 +129,7 @@ export const Sidebar = () => {
                     <ListItem icon={<MdList size={24} />} onClick={() => go('/lists')}>
                         {t('lists')}
                     </ListItem>
-                    <ListItem icon={<MdTravelExplore size={24} />} onClick={() => go('/query')}>
+                    <ListItem icon={<MdTravelExplore size={24} />} onClick={() => commandPalette.open(true)}>
                         {t('query')}
                     </ListItem>
                     <ListItem icon={<MdSettings size={24} />} onClick={() => go('/settings')}>

@@ -16,6 +16,7 @@ import { SwitchAccountButton } from './SwitchAccountButton'
 import { ConnectionStatus } from './ConnectionStatus'
 import { ProfileName } from './ProfileName'
 import { useNavigate } from 'react-router-dom'
+import { useCommandPalette } from '../contexts/CommandPalette'
 import { profilePath } from '@concrnt/worldlib'
 
 interface Props {
@@ -30,6 +31,7 @@ export const DrawerMenu = (props: Props) => {
     const { client } = useClient()
     const homeStatus = useDomainStatus()
     const navigate = useNavigate()
+    const commandPalette = useCommandPalette()
 
     const go = (path: string) => {
         navigate(path)
@@ -111,7 +113,13 @@ export const DrawerMenu = (props: Props) => {
                         <ListItem icon={<MdList size={24} />} onClick={() => go('/lists')}>
                             {t('lists')}
                         </ListItem>
-                        <ListItem icon={<MdTravelExplore size={24} />} onClick={() => go('/query')}>
+                        <ListItem
+                            icon={<MdTravelExplore size={24} />}
+                            onClick={() => {
+                                commandPalette.open()
+                                props.onClose?.()
+                            }}
+                        >
                             {t('query')}
                         </ListItem>
                         <ListItem icon={<MdSettings size={24} />} onClick={() => go('/settings')}>

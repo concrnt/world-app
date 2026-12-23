@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react'
 import { MdCreate } from 'react-icons/md'
 import { FAB } from '../ui/FAB'
 import { useComposer } from '../contexts/Composer'
@@ -8,7 +9,7 @@ import { useStack } from '../layouts/Stack'
 import { GuestNoticeView } from '../contexts/GuestNotice'
 
 // 現在のビューのデフォルト投稿先(PostContext)でComposerを開くFAB
-export const ComposeFAB = () => {
+export const ComposeFAB = (props: { menu?: ComponentProps<typeof FAB>['menu'] }) => {
     const composer = useComposer()
     const postCtx = usePostContext()
     const { hapticLight } = useHaptics()
@@ -17,6 +18,7 @@ export const ComposeFAB = () => {
 
     return (
         <FAB
+            menu={props.menu}
             onClick={() => {
                 hapticLight()
                 // ゲストは投稿できないので、投稿画面の代わりに案内のビューを出す

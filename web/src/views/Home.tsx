@@ -294,7 +294,11 @@ const HomeMain = ({
                 </Tabs>
             )}
             {pin && (
-                <PostContextProvider destinations={pin.defaultPostTimelines} profile={pin.defaultProfile}>
+                <PostContextProvider
+                    destinations={pin.defaultPostTimelines}
+                    profile={pin.defaultProfile}
+                    list={pin.uri}
+                >
                     {/*
                       フォールバックはTimelineWrapが描く構造(Composer + タイムライン)と同じ形にしてレイアウトシフトを防ぐ。
                       Composerはリストの読み込みを待たなくても出せる(draft等はComposerDraftContextで共有されるので

@@ -569,15 +569,6 @@
             "favorited": "liked this post",
             "addReaction": "Add reaction..."
         },
-        "query": {
-            "title": "Inquiry",
-            "submit": "Inquiry",
-            "resolving": "Resolving...",
-            "invalid": "Enter a cckv:// URI, a CCID, or a concrnt.world URL",
-            "notFound": "Not found",
-            "unsupported": "This kind of URI cannot be opened here",
-            "failed": "Failed to resolve: {{error}}"
-        },
         "search": {
             "title": "Search"
         },
@@ -1097,7 +1088,16 @@
     },
     "contexts": {
         "commandPalette": {
-            "placeholder": "Search communities and users...",
+            "recent": "Recent",
+            "tipShortcut": "tips: Ctrl+K also opens this",
+            "tipFab": "tips: dragging the post button also opens this",
+            "placeholder": "Search, or inquire a CCID / cckv://...",
+            "query": "Inquire",
+            "resolving": "Resolving...",
+            "invalid": "Enter a cckv:// URI, a CCID, or a concrnt.world URL",
+            "notFound": "Not found",
+            "unsupported": "This kind of URI cannot be opened here",
+            "failed": "Failed to resolve: {{error}}",
             "communities": "Communities",
             "users": "Users",
             "noResults": "No results matched your search",

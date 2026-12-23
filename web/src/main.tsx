@@ -51,7 +51,6 @@ import { ListsView } from './views/Lists'
 import { MuteBlockView } from './views/MuteBlock'
 import { InvitationSettingsView } from './views/InvitationSettings'
 import { ListView } from './views/List'
-import { QueryView } from './views/Query'
 import { DevView } from './views/Dev'
 import { IDView } from './views/ID'
 import { Activitypub } from './views/Activitypub'
@@ -451,10 +450,6 @@ const AuthedRoutes = () => (
                                                                                 <Route
                                                                                     path="lists/:uri"
                                                                                     element={<UriRoute kind="list" />}
-                                                                                />
-                                                                                <Route
-                                                                                    path="query"
-                                                                                    element={<QueryView />}
                                                                                 />
                                                                                 <Route
                                                                                     path="dev"
