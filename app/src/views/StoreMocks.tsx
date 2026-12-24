@@ -429,7 +429,7 @@ const MockTimelineCell = ({ post }: { post: MockPost }) => {
         <>
             <VisibilityAuto
                 style={{
-                    padding: `0 ${CssVar.space(2)}`
+                    padding: `0 ${CssVar.space(3)}`
                 }}
             >
                 <MessageLayout
@@ -470,14 +470,14 @@ const MockMessageFooter = ({ post }: { post: MockPost }) => {
                     flexDirection: 'row',
                     alignItems: 'center',
                     justifyContent: 'flex-start',
-                    marginLeft: `calc(${CssVar.space(2)} * -1)`
+                    marginLeft: `calc(${CssVar.space(1)} * -1)`
                 }}
             >
-                <FooterButton icon={<MdReply size={20} />} count={post.replyCount} />
-                <FooterButton icon={<MdRepeat size={20} />} count={post.rerouteCount} />
-                <FooterButton icon={<MdStarOutline size={20} />} count={post.likeCount} />
-                <FooterButton icon={<MdAddReaction size={20} />} />
-                <FooterButton icon={<MdMoreHoriz size={20} />} />
+                <FooterButton icon={<MdReply size={18} />} count={post.replyCount} />
+                <FooterButton icon={<MdRepeat size={18} />} count={post.rerouteCount} />
+                <FooterButton icon={<MdStarOutline size={18} />} count={post.likeCount} />
+                <FooterButton icon={<MdAddReaction size={18} />} />
+                <FooterButton icon={<MdMoreHoriz size={18} />} />
             </div>
         </div>
     )
@@ -485,9 +485,20 @@ const MockMessageFooter = ({ post }: { post: MockPost }) => {
 
 const FooterButton = ({ icon, count }: { icon: ReactNode; count?: number }) => {
     return (
-        <Button variant="text" style={{ display: 'flex', alignItems: 'center' }}>
+        <Button
+            variant="text"
+            style={{
+                justifyContent: 'flex-start',
+                minWidth: '44px',
+                height: '28px',
+                padding: '0 4px',
+                fontSize: '13px',
+                fontVariantNumeric: 'tabular-nums',
+                color: CssVar.contentTextDim
+            }}
+        >
             {icon}
-            {!!count && <span style={{ marginLeft: '4px' }}>{count}</span>}
+            {!!count && <span>{count}</span>}
         </Button>
     )
 }

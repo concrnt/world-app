@@ -7,7 +7,7 @@ import { useClient } from '../../contexts/Client'
 import { useComposer } from '../../contexts/Composer'
 import { usePostContext } from '../../contexts/PostContext'
 import { useHaptics } from '../../contexts/Haptics'
-import { startTransition, useOptimistic, useState } from 'react'
+import { startTransition, useOptimistic, useState, type CSSProperties } from 'react'
 import { Select } from '../Select'
 import { Report } from '../Report'
 import { MessageInspector } from './MessageInspector'
@@ -32,6 +32,16 @@ interface Props {
     message: Message<any>
     rerouted?: Message<RerouteMessageSchema>
     updateReactionState: React.Dispatch<React.SetStateAction<ReactionState>>
+}
+
+const actionStyle: CSSProperties = {
+    justifyContent: 'flex-start',
+    minWidth: '44px',
+    height: '28px',
+    padding: '0 4px',
+    fontSize: '13px',
+    fontVariantNumeric: 'tabular-nums',
+    color: CssVar.contentTextDim
 }
 
 interface LikeState {
@@ -111,7 +121,6 @@ export const MessageActions = (props: Props) => {
             style={{
                 display: 'flex',
                 flexDirection: 'row',
-                gap: '8px',
                 alignItems: 'center',
                 flexShrink: 0
             }}
@@ -132,10 +141,10 @@ export const MessageActions = (props: Props) => {
                     // 候補は省略してknownCommunities全体にする(投稿先は元メッセージの配信先に限らない)
                     composer.open(communityDestinations, 'reply', props.message)
                 }}
-                style={{ display: 'flex', alignItems: 'center', color: CssVar.contentTextDim }}
+                style={actionStyle}
             >
-                <MdReply size={20} />
-                {replyCount > 0 && <span style={{ marginLeft: '4px' }}>{replyCount}</span>}
+                <MdReply size={18} />
+                {replyCount > 0 && <span>{replyCount}</span>}
             </Button>
 
             {/* リルートボタン */}
@@ -146,10 +155,10 @@ export const MessageActions = (props: Props) => {
                     // リルート先は現在開いているビューのデフォルト投稿先。文脈のないページではホームのみ
                     composer.open(postCtx.destinations, 'reroute', props.message, postCtx.profile)
                 }}
-                style={{ display: 'flex', alignItems: 'center', color: CssVar.contentTextDim }}
+                style={actionStyle}
             >
-                <MdRepeat size={20} />
-                {rerouteCount > 0 && <span style={{ marginLeft: '4px' }}>{rerouteCount}</span>}
+                <MdRepeat size={18} />
+                {rerouteCount > 0 && <span>{rerouteCount}</span>}
             </Button>
 
             {/* いいねボタン */}
@@ -204,14 +213,10 @@ export const MessageActions = (props: Props) => {
                             })
                         }
                     }}
-                    style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        color: CssVar.contentTextDim
-                    }}
+                    style={actionStyle}
                 >
-                    {likeState.ownLike ? <MdStar size={20} color="gold" /> : <MdStarOutline size={20} />}
-                    <span style={{ marginLeft: '4px' }}>{likeState.count}</span>
+                    {likeState.ownLike ? <MdStar size={18} color="gold" /> : <MdStarOutline size={18} />}
+                    {likeState.count > 0 && <span>{likeState.count}</span>}
                 </Button>
             </Tooltip>
             {/* リアクションボタン */}
@@ -257,14 +262,9 @@ export const MessageActions = (props: Props) => {
                         emojiPicker.close()
                     }, reactionAnchor)
                 }}
-                style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    color: CssVar.contentTextDim,
-                    anchorName: reactionAnchor
-                }}
+                style={{ ...actionStyle, anchorName: reactionAnchor }}
             >
-                <MdAddReaction size={20} />
+                <MdAddReaction size={18} />
             </Button>
             {/* メニュー */}
             <Button
@@ -290,12 +290,9 @@ export const MessageActions = (props: Props) => {
                         })
                     ).then((candidates) => setUnpublishCandidates(candidates.flat()))
                 }}
-                style={{
-                    color: CssVar.contentTextDim,
-                    anchorName: menuAnchor
-                }}
+                style={{ ...actionStyle, anchorName: menuAnchor }}
             >
-                <MdMoreHoriz size={20} />
+                <MdMoreHoriz size={18} />
             </Button>
             <Select
                 open={menuOpen}

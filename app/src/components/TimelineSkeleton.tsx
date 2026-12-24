@@ -35,7 +35,7 @@ export const TimelineSkeleton = (props: Props) => {
                 {props.headElement}
                 {Array.from({ length: 10 }).map((_, i) => (
                     <Fragment key={i}>
-                        <div style={{ padding: `0 ${CssVar.space(2)}` }}>
+                        <div style={{ padding: `0 ${CssVar.space(3)}` }}>
                             <MessageSkeleton />
                         </div>
                         <Divider inset />

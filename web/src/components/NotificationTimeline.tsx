@@ -463,7 +463,7 @@ const NotificationTimelineInner = (props: Props) => {
                             <ErrorBoundary FallbackComponent={RenderError}>
                                 <VisibilityAuto
                                     style={{
-                                        padding: `0 ${CssVar.space(2)}`,
+                                        padding: `0 ${CssVar.space(3)}`,
                                         containIntrinsicSize: 'auto 80px',
                                         // スキップ中(画面外・Activity復帰直後)の行がflexで縮むと、Chromium系では復帰時に
                                         // 内容高が画面に満たずスクロール位置が0にクランプされる

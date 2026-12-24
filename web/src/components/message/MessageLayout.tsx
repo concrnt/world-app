@@ -31,7 +31,7 @@ export const MessageLayout = (props: Props) => {
             style={{
                 display: 'flex',
                 flexDirection: 'row',
-                gap: '8px',
+                gap: '12px',
                 overflow: 'hidden',
                 userSelect: 'text',
                 WebkitUserSelect: 'text'
@@ -63,7 +63,7 @@ export const MessageLayout = (props: Props) => {
                     </span>
                 </>
             )}
-            <div style={{ flexShrink: 0, marginTop: '5px' }}>{props.left}</div>
+            <div style={{ flexShrink: 0, marginTop: '4px' }}>{props.left}</div>
             <div
                 style={{
                     display: 'flex',
