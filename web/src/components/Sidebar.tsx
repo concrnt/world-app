@@ -70,21 +70,19 @@ export const Sidebar = () => {
                         style={{
                             display: 'flex',
                             alignItems: 'center',
-                            gap: CssVar.space(3)
+                            justifyContent: 'space-between'
                         }}
                     >
-                        <Avatar ccid={client?.ccid || ''} src={client?.profile.avatar} />
-                        <Text
-                            style={{
-                                flex: 1,
-                                minWidth: 0
-                            }}
-                        >
-                            <ProfileName document={client?.profileDocument} />
-                        </Text>
+                        <Avatar
+                            ccid={client?.ccid || ''}
+                            src={client?.profile.avatar}
+                            style={{ width: '32px', height: '32px' }}
+                        />
                         <SwitchAccountButton />
                     </div>
-                    <Text variant="caption">{client?.server.domain || 'Unknown Server'}</Text>
+                    <Text>
+                        <ProfileName document={client?.profileDocument} />
+                    </Text>
                 </div>
                 {!homeStatus.online && (
                     <div style={{ padding: `0 ${CssVar.space(2)}` }}>
