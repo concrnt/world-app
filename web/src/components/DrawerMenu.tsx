@@ -77,7 +77,7 @@ export const DrawerMenu = (props: Props) => {
                             style={{
                                 display: 'flex',
                                 alignItems: 'center',
-                                justifyContent: 'space-between'
+                                gap: CssVar.space(3)
                             }}
                         >
                             <Avatar
@@ -85,11 +85,11 @@ export const DrawerMenu = (props: Props) => {
                                 src={client?.profile.avatar}
                                 style={{ width: '32px', height: '32px' }}
                             />
+                            <Text style={{ flex: 1, minWidth: 0 }}>
+                                <ProfileName document={client?.profileDocument} />
+                            </Text>
                             <SwitchAccountButton />
                         </div>
-                        <Text>
-                            <ProfileName document={client?.profileDocument} />
-                        </Text>
                     </div>
                     {!homeStatus.online && (
                         <div style={{ padding: `0 ${CssVar.space(2)}` }}>

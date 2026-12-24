@@ -62,7 +62,7 @@ export const Sidebar = () => {
                         flexDirection: 'column',
                         justifyContent: 'center',
                         gap: CssVar.space(1),
-                        padding: `${CssVar.space(1)} ${CssVar.space(2)}`
+                        padding: `${CssVar.space(1)} ${CssVar.space(2)} 0`
                     }}
                     onClick={() => go(profilePath(client?.ccid || '', client?.currentProfile, client?.entity.alias))}
                 >
@@ -70,7 +70,9 @@ export const Sidebar = () => {
                         style={{
                             display: 'flex',
                             alignItems: 'center',
-                            justifyContent: 'space-between'
+                            gap: CssVar.space(3),
+                            // 隣のHeader(40pxの枠+下線)と下の区切り線の高さを揃える
+                            height: '40px'
                         }}
                     >
                         <Avatar
@@ -78,11 +80,11 @@ export const Sidebar = () => {
                             src={client?.profile.avatar}
                             style={{ width: '32px', height: '32px' }}
                         />
+                        <Text style={{ flex: 1, minWidth: 0 }}>
+                            <ProfileName document={client?.profileDocument} />
+                        </Text>
                         <SwitchAccountButton />
                     </div>
-                    <Text>
-                        <ProfileName document={client?.profileDocument} />
-                    </Text>
                 </div>
                 {!homeStatus.online && (
                     <div style={{ padding: `0 ${CssVar.space(2)}` }}>

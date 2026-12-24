@@ -79,7 +79,7 @@ export const Sidebar = (props: Props) => {
                             style={{
                                 display: 'flex',
                                 alignItems: 'center',
-                                justifyContent: 'space-between'
+                                gap: CssVar.space(3)
                             }}
                         >
                             <Avatar
@@ -87,10 +87,12 @@ export const Sidebar = (props: Props) => {
                                 src={client?.profile.avatar}
                                 style={{ width: '32px', height: '32px' }}
                             />
-                            {/* ゲストはプロフィールもアカウントも無いので、名前は固定で出し切り替えは置かない */}
+                            <Text style={{ flex: 1, minWidth: 0 }}>
+                                {/* ゲストはプロフィールもアカウントも無いので、名前は固定で出し切り替えは置かない */}
+                                {client.isGuest ? t('guest') : <ProfileName document={client?.profileDocument} />}
+                            </Text>
                             {!client.isGuest && <SwitchAccountButton />}
                         </div>
-                        <Text>{client.isGuest ? t('guest') : <ProfileName document={client?.profileDocument} />}</Text>
                     </div>
                     {!homeStatus.online && (
                         <div style={{ padding: `0 ${CssVar.space(2)}` }}>
