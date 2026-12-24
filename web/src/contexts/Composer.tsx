@@ -3,10 +3,11 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { useTranslation } from 'react-i18next'
 import type { Message } from '@concrnt/worldlib'
 import { AnimatePresence, motion } from 'motion/react'
-import { Button, Divider, useTheme, useOverlayStack } from '@concrnt/ui'
+import { Button, Divider, useTheme, useOverlayStack, useOverlayAnyOpen } from '@concrnt/ui'
 import { CssVar } from '../types/Theme'
 import { useIsMobile } from '../hooks/useIsMobile'
 import { useKeyboard } from './Keyboard'
+import { currentPostContext } from './PostContext'
 
 export type ComposerMode = 'normal' | 'reply' | 'reroute'
 
@@ -52,6 +53,22 @@ export const ComposerProvider = (props: Props) => {
         setMode('normal')
         setTargetMessage(undefined)
     }, [])
+
+    const anyOverlayOpen = useOverlayAnyOpen()
+    useEffect(() => {
+        if (showComposer || anyOverlayOpen) return
+        const onKeyDown = (e: KeyboardEvent): void => {
+            if (e.key !== 'n' || e.ctrlKey || e.metaKey || e.altKey) return
+            const target = e.target as HTMLElement
+            if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) return
+            // autoFocusされる入力欄に「n」が入力されないようにする
+            e.preventDefault()
+            const postCtx = currentPostContext()
+            open(postCtx.destinations, undefined, undefined, postCtx.profile)
+        }
+        window.addEventListener('keydown', onKeyDown)
+        return () => window.removeEventListener('keydown', onKeyDown)
+    }, [showComposer, anyOverlayOpen, open])
 
     const value = useMemo(
         () => ({
