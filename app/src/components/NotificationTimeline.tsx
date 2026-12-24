@@ -486,7 +486,7 @@ const NotificationTimelineInner = (props: Props) => {
                         </Fragment>
                     ))}
                 </MessageSnapshotContext.Provider>
-                {loading && <Loading message={'Loading...'} />}
+                {loading && <Loading />}
                 {!hasMoreData && (
                     <div
                         style={{

@@ -235,7 +235,7 @@ const QueryTimelineInner = (props: Props) => {
                         />
                     ))}
                 </QueryTimelineContext.Provider>
-                {loading && <Loading message={'Loading...'} />}
+                {loading && <Loading />}
                 {!hasMoreData && (
                     <div
                         style={{

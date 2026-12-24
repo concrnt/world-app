@@ -437,7 +437,7 @@ const RealtimeTimelineInner = (props: Props & { hostOverride?: string }) => {
                             </MuteFilterContext.Provider>
                         </MessageSnapshotContext.Provider>
                     </QueryTimelineContext.Provider>
-                    {loading && <Loading message={'Loading...'} />}
+                    {loading && <Loading />}
                     {!hasMoreData && (
                         <div
                             style={{
