@@ -71,7 +71,8 @@ const Inner = (props: InnerProps) => {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '1px',
-                flexShrink: 0
+                flexShrink: 0,
+                maxWidth: '100%'
             }}
             onClick={props.onClick}
         >

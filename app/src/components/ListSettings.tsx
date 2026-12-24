@@ -111,7 +111,7 @@ export const ListSettings = (props: Props) => {
             style={{
                 display: 'flex',
                 flexDirection: 'column',
-                gap: CssVar.space(4),
+                gap: CssVar.space(6),
                 width: '100%',
                 padding: CssVar.space(2)
             }}
@@ -120,7 +120,8 @@ export const ListSettings = (props: Props) => {
                 style={{
                     display: 'flex',
                     justifyContent: 'space-between',
-                    alignItems: 'center'
+                    alignItems: 'center',
+                    height: '40px'
                 }}
             >
                 <Text variant="h3">{t('title')}</Text>
@@ -128,7 +129,11 @@ export const ListSettings = (props: Props) => {
                     <IconButton onClick={() => setMenuOpen(true)} style={{ anchorName: menuAnchor }}>
                         <MdMoreHoriz size={20} />
                     </IconButton>
-                    <Button onClick={saveSettings} busyChildren={t('saving')}>
+                    <Button
+                        onClick={saveSettings}
+                        busyChildren={t('saving')}
+                        style={{ fontSize: '1rem', height: '32px' }}
+                    >
                         {t('save')}
                     </Button>
                 </div>
@@ -176,6 +181,7 @@ export const ListSettings = (props: Props) => {
                 <Text variant="h5">{t('listName')}</Text>
                 <div style={{ display: 'flex', alignItems: 'center', gap: CssVar.space(2) }}>
                     <IconButton
+                        style={{ marginLeft: '-4px' }}
                         onClick={() => {
                             emojiPicker.open((emoji) => {
                                 setIconURL(emoji.imageURL)
@@ -184,16 +190,9 @@ export const ListSettings = (props: Props) => {
                         }}
                     >
                         {iconURL ? (
-                            <CCImage
-                                src={iconURL}
-                                maxHeight={128}
-                                alt=""
-                                style={{
-                                    height: 'calc(1.125rem * 1.6)'
-                                }}
-                            />
+                            <CCImage src={iconURL} maxHeight={128} alt="" style={{ height: '24px' }} />
                         ) : (
-                            <MdOutlineEmojiEmotions size={20} />
+                            <MdOutlineEmojiEmotions size={24} />
                         )}
                     </IconButton>
                     {iconURL && (
@@ -207,7 +206,7 @@ export const ListSettings = (props: Props) => {
                 </div>
             </div>
             {isPinned && (
-                <Suspense fallback={<Text>Loading...</Text>}>
+                <Suspense>
                     <DefaultPostTimelines
                         selected={postTimelines}
                         setSelected={setPostTimelines}
@@ -217,32 +216,36 @@ export const ListSettings = (props: Props) => {
                 </Suspense>
             )}
             {isPinned && (
-                <div
-                    style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center'
-                    }}
-                >
-                    <Text variant="h5">{t('excludeSelf')}</Text>
-                    <Switch checked={excludeSelf} onChange={setExcludeSelf} />
-                </div>
-            )}
-            {isPinned && iconURL && (
-                <div
-                    style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center'
-                    }}
-                >
-                    <Text variant="h5">{t('isIconTab')}</Text>
-                    <Switch checked={isIconTab} onChange={setIsIconTab} />
+                <div>
+                    <div
+                        style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            height: '40px'
+                        }}
+                    >
+                        <Text>{t('includeSelf')}</Text>
+                        <Switch checked={!excludeSelf} onChange={(include) => setExcludeSelf(!include)} />
+                    </div>
+                    {iconURL && (
+                        <div
+                            style={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                height: '40px'
+                            }}
+                        >
+                            <Text>{t('isIconTab')}</Text>
+                            <Switch checked={isIconTab} onChange={setIsIconTab} />
+                        </div>
+                    )}
                 </div>
             )}
 
             {list && (
-                <Suspense fallback={<Text>Loading...</Text>}>
+                <Suspense>
                     <ContainedTimelines
                         list={list}
                         onComplete={props.onComplete}
@@ -260,7 +263,7 @@ const ContainedTimelines = (props: { list: List; onComplete?: () => void; onEntr
     const [tab, setTab] = useState<'community' | 'user'>('community')
 
     const activeColor = CssVar.contentLink
-    const inactiveColor = `rgb(from ${CssVar.contentText} r g b / 0.35)`
+    const inactiveColor = `rgb(from ${CssVar.contentText} r g b / 0.7)`
     const tabStyle = (selected: boolean) => ({
         color: selected ? activeColor : inactiveColor,
         fontWeight: selected ? ('bold' as const) : ('normal' as const)
@@ -269,25 +272,27 @@ const ContainedTimelines = (props: { list: List; onComplete?: () => void; onEntr
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: CssVar.space(2) }}>
             <Text variant="h5">{t('containedTimelines')}</Text>
-            <Tabs>
-                <Tab
-                    selected={tab === 'community'}
-                    style={tabStyle(tab === 'community')}
-                    onClick={() => setTab('community')}
-                >
-                    <Text>{t('community')}</Text>
-                </Tab>
-                <Tab selected={tab === 'user'} style={tabStyle(tab === 'user')} onClick={() => setTab('user')}>
-                    <Text>{t('user')}</Text>
-                </Tab>
-            </Tabs>
-            <ResolvedTimelineList
-                list={props.list}
-                entries={entries}
-                filter={tab}
-                onComplete={props.onComplete}
-                onEntriesChanged={props.onEntriesChanged}
-            />
+            <div>
+                <Tabs>
+                    <Tab
+                        selected={tab === 'community'}
+                        style={tabStyle(tab === 'community')}
+                        onClick={() => setTab('community')}
+                    >
+                        <Text>{t('community')}</Text>
+                    </Tab>
+                    <Tab selected={tab === 'user'} style={tabStyle(tab === 'user')} onClick={() => setTab('user')}>
+                        <Text>{t('user')}</Text>
+                    </Tab>
+                </Tabs>
+                <ResolvedTimelineList
+                    list={props.list}
+                    entries={entries}
+                    filter={tab}
+                    onComplete={props.onComplete}
+                    onEntriesChanged={props.onEntriesChanged}
+                />
+            </div>
         </div>
     )
 }
@@ -308,50 +313,59 @@ const ResolvedTimelineList = (props: {
     const filtered = props.entries.filter((entry) => entry.value?.href && targetSchemas.includes(entry.value?.schema))
 
     if (filtered.length === 0) {
-        return <Text style={{ opacity: 0.6 }}>{t('noTimelines')}</Text>
+        return (
+            <Text variant="caption" style={{ lineHeight: '40px' }}>
+                {t('noTimelines')}
+            </Text>
+        )
     }
 
     return (
-        <ListView dense>
+        <>
             {filtered.map((entry) => (
-                <ListItem
+                <div
                     key={entry.key}
-                    style={{ borderBottom: `1px solid ${CssVar.divider}` }}
-                    secondaryAction={
-                        <IconButton
-                            onClick={() => {
-                                if (!client) return
-                                void props.list
-                                    .removeItem(client, entry.value.href)
-                                    .then(() => props.onEntriesChanged?.())
-                            }}
-                        >
-                            <MdPlaylistRemove size={20} />
-                        </IconButton>
-                    }
+                    style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: CssVar.space(2),
+                        height: '40px',
+                        borderBottom: `1px solid ${CssVar.divider}`
+                    }}
                 >
-                    {props.filter === 'community' ? (
-                        <TimelineTag
-                            uri={entry.value.href}
-                            style={{ cursor: 'pointer' }}
-                            onClick={() => {
-                                props.onComplete?.()
-                                push(<TimelineView uri={entry.value.href} />)
-                            }}
-                        />
-                    ) : (
-                        <UserTimelineItem
-                            uri={entry.value.href}
-                            style={{ cursor: 'pointer' }}
-                            onClick={() => {
-                                props.onComplete?.()
-                                push(<ProfileView ccid={entry.value.href.split('/')[2]} />)
-                            }}
-                        />
-                    )}
-                </ListItem>
+                    <div style={{ display: 'flex', flex: 1, minWidth: 0 }}>
+                        {props.filter === 'community' ? (
+                            <TimelineTag
+                                uri={entry.value.href}
+                                style={{ cursor: 'pointer', overflow: 'hidden', textOverflow: 'ellipsis' }}
+                                onClick={() => {
+                                    props.onComplete?.()
+                                    push(<TimelineView uri={entry.value.href} />)
+                                }}
+                            />
+                        ) : (
+                            <UserTimelineItem
+                                uri={entry.value.href}
+                                style={{ cursor: 'pointer' }}
+                                onClick={() => {
+                                    props.onComplete?.()
+                                    push(<ProfileView ccid={entry.value.href.split('/')[2]} />)
+                                }}
+                            />
+                        )}
+                    </div>
+                    <IconButton
+                        style={{ marginRight: '-6px' }}
+                        onClick={() => {
+                            if (!client) return
+                            void props.list.removeItem(client, entry.value.href).then(() => props.onEntriesChanged?.())
+                        }}
+                    >
+                        <MdPlaylistRemove size={20} />
+                    </IconButton>
+                </div>
             ))}
-        </ListView>
+        </>
     )
 }
 
@@ -393,14 +407,16 @@ const UserTimelineItemInner = (props: {
     return (
         <span
             style={{
-                display: 'inline-flex',
+                display: 'flex',
                 alignItems: 'center',
-                gap: '0.25rem'
+                gap: CssVar.space(3)
             }}
             onClick={props.onClick}
         >
-            <Avatar ccid={props.ccid} src={profile.avatar} style={{ width: 20, height: 20 }} />
-            <Text style={props.style}>{profile.username ?? 'anonymous'}</Text>
+            <Avatar ccid={props.ccid} src={profile.avatar} style={{ width: 24, height: 24, flexShrink: 0 }} />
+            <Text style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', ...props.style }}>
+                {profile.username ?? 'anonymous'}
+            </Text>
         </span>
     )
 }

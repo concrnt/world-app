@@ -1039,7 +1039,7 @@
             "confirmDeleteList": "リストを削除",
             "confirmDeleteListDescription": "このリストを削除してもよろしいですか？リストに含まれる全ての項目が削除されます。",
             "listName": "リスト名",
-            "excludeSelf": "自分の投稿を含めない",
+            "includeSelf": "自分をリストに含める",
             "containedTimelines": "含まれるタイムライン",
             "community": "コミュニティ",
             "user": "ユーザー",
