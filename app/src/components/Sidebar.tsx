@@ -79,7 +79,7 @@ export const Sidebar = (props: Props) => {
                             style={{
                                 display: 'flex',
                                 alignItems: 'center',
-                                gap: CssVar.space(2)
+                                gap: CssVar.space(3)
                             }}
                         >
                             <Avatar ccid={client?.ccid || ''} src={client?.profile.avatar} />
@@ -103,7 +103,7 @@ export const Sidebar = (props: Props) => {
                     <Divider
                         style={{
                             marginTop: CssVar.space(2),
-                            borderColor: CssVar.backdropText
+                            borderColor: `rgb(from ${CssVar.backdropText} r g b / 0.2)`
                         }}
                     />
                     <List
@@ -157,12 +157,12 @@ export const Sidebar = (props: Props) => {
                     <Divider
                         style={{
                             marginTop: CssVar.space(2),
-                            borderColor: CssVar.backdropText
+                            borderColor: `rgb(from ${CssVar.backdropText} r g b / 0.2)`
                         }}
                     />
                     <div
                         style={{
-                            fontSize: '0.6rem',
+                            fontSize: '0.75rem',
                             padding: CssVar.space(1),
                             textAlign: 'center'
                         }}

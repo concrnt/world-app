@@ -55,7 +55,6 @@ export const AccountListItem = (props: Props) => {
                 style={{
                     display: 'flex',
                     flexDirection: 'column',
-                    paddingLeft: CssVar.space(2),
                     minWidth: 0
                 }}
             >

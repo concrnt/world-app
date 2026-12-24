@@ -29,7 +29,7 @@ const baseContainerStyle: CSSProperties = {
 const baseContentStyle: CSSProperties = {
     display: 'flex',
     alignItems: 'center',
-    gap: CssVar.space(1),
+    gap: CssVar.space(3),
     width: '100%',
     boxSizing: 'border-box',
     color: 'inherit',

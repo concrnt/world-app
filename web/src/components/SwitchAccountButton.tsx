@@ -43,8 +43,7 @@ export const SwitchAccountButton = (): ReactNode => {
                     <div
                         style={{
                             display: 'flex',
-                            alignItems: 'center',
-                            paddingLeft: CssVar.space(2)
+                            alignItems: 'center'
                         }}
                     >
                         <Text>
@@ -76,7 +75,7 @@ export const SwitchAccountButton = (): ReactNode => {
                     if (!client) return
                     setMenuOpen(true)
                 }}
-                style={{ anchorName: menuAnchor }}
+                style={{ anchorName: menuAnchor, margin: '0 -6px' }}
             >
                 <HiSwitchHorizontal size={20} color={CssVar.backdropText} />
             </IconButton>
