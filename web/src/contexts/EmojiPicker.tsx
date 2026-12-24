@@ -47,7 +47,10 @@ const columnSpan = (ratio: number | undefined, cols: number): number => {
     return Math.min(cols, Math.max(2, Math.round(ratio)))
 }
 
-const emojiAspectCache = new Map<string, number>()
+// 横長だけを保存する: 正方形は測り直しても並びが変わらないので、保存しなくても表示は動かない
+const emojiAspectCache = new Map<string, number>(
+    Object.entries(JSON.parse(localStorage.getItem('emojiPicker:aspect') ?? '{}'))
+)
 
 const packEmojiRows = (emojis: Emoji[], cols: number): { emoji: Emoji; span: number }[][] => {
     const pending = emojis.map((emoji) => ({
@@ -365,6 +368,12 @@ export const EmojiPickerProvider = (props: Props) => {
         let changed = false
         const flush = () => {
             if (!started || left > 0 || !changed || cancelled) return
+            localStorage.setItem(
+                'emojiPicker:aspect',
+                JSON.stringify(
+                    Object.fromEntries([...emojiAspectCache].filter(([, ratio]) => columnSpan(ratio, cols) > 1))
+                )
+            )
             setAspectTick((n) => n + 1)
         }
         for (const url of unseen) {
