@@ -75,8 +75,8 @@ export const ListItem = ({
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        width: '24px',
-                        height: '24px',
+                        minWidth: '24px',
+                        minHeight: '24px',
                         flexShrink: 0
                     }}
                 >
@@ -97,8 +97,8 @@ export const ListItem = ({
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        width: '24px',
-                        height: '24px',
+                        minWidth: '24px',
+                        minHeight: '24px',
                         flexShrink: 0
                     }}
                 >

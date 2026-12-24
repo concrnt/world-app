@@ -43,7 +43,7 @@ export const Select = (props: Props) => {
                                 padding: `${CssVar.space(1)} ${CssVar.space(2)}`
                             }}
                         >
-                            <Text>{props.title}</Text>
+                            <Text style={{ fontWeight: 700 }}>{props.title}</Text>
                         </div>
                     )}
                     <List style={{ maxHeight: '60vh', overflowY: 'auto' }}>
@@ -56,19 +56,21 @@ export const Select = (props: Props) => {
         )
     }
 
-    const height = props.options.length * 56 + 30 + 48 // Approximate height calculation
+    const height = props.options.length * 56 + 40 + 48 // Approximate height calculation
     return (
         <OverlaySurface open={props.open} onClose={props.onClose}>
             <BottomSheet height={height} onDismiss={props.onClose}>
                 {props.title && (
                     <div
                         style={{
-                            height: '30px',
+                            height: '40px',
+                            display: 'flex',
+                            alignItems: 'center',
                             borderBottom: `1px solid ${CssVar.divider}`,
                             padding: `0 ${CssVar.space(2)}`
                         }}
                     >
-                        <Text>{props.title}</Text>
+                        <Text style={{ fontWeight: 700 }}>{props.title}</Text>
                     </div>
                 )}
                 <List style={{ maxHeight: '50vh', overflowY: 'auto' }}>

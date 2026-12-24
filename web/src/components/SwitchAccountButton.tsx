@@ -57,7 +57,11 @@ export const SwitchAccountButton = (): ReactNode => {
         options.push(
             <ListItem
                 key={'$add'}
-                icon={<MdPersonAdd size={24} />}
+                icon={
+                    <div style={{ display: 'flex', justifyContent: 'center', width: '32px' }}>
+                        <MdPersonAdd size={24} />
+                    </div>
+                }
                 onClick={() => {
                     setNewProfileURI(semantics.profile(client.ccid, Date.now().toString()))
                 }}
@@ -79,13 +83,7 @@ export const SwitchAccountButton = (): ReactNode => {
             >
                 <HiSwitchHorizontal size={20} color={CssVar.backdropText} />
             </IconButton>
-            <Select
-                open={menuOpen}
-                onClose={() => setMenuOpen(false)}
-                title={t('switchProfileTitle')}
-                options={options}
-                anchor={menuAnchor}
-            />
+            <Select open={menuOpen} onClose={() => setMenuOpen(false)} options={options} anchor={menuAnchor} />
             <Drawer open={newProfileURI !== null} onClose={() => setNewProfileURI(null)}>
                 {newProfileURI && (
                     <ProfileEditor
