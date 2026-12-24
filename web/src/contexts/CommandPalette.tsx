@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'motion/react'
 import { MdClose, MdSearch, MdTag, MdTravelExplore } from 'react-icons/md'
+import { SiActivitypub, SiBluesky } from 'react-icons/si'
 import { Avatar, Divider, IconButton, List, ListItem, OverlaySurface, Text, TextField } from '@concrnt/ui'
 
 import { IsCCID } from '@concrnt/client'
@@ -166,15 +167,36 @@ export const CommandPaletteProvider = (props: Props) => {
 
     const communities = results?.communities ?? []
     const users = results?.users ?? []
-    // 照会できる形(CCID / cckv:// / 共有URL等のhttp(s)://)のときだけ先頭(index 0)に照会行を出す
-    const queryable = IsCCID(query.trim()) || /^(cckv|https?):\/\//.test(query.trim())
-    const offset = queryable ? 1 : 0
+    const input = query.trim()
+    // 照会できる形(CCID / cckv:// / 共有URL等のhttp(s)://)のときだけ照会行を出す
+    const queryable = IsCCID(input) || /^(cckv|https?):\/\//.test(input)
+    const bskyUrl = input.match(/^https:\/\/bsky\.app\/profile\/([^/?#]+)(?:\/post\/([^/?#]+))?/)
+    // 先頭に並べる照会行。照会先ごとに1行
+    const rows: ('bsky' | 'concrnt' | 'ap')[] =
+        input.startsWith('at://') || bskyUrl
+            ? ['bsky']
+            : [...(queryable ? (['concrnt'] as const) : []), ...(input.startsWith('https://') ? (['ap'] as const) : [])]
+    const offset = rows.length
     const defaults = [...recents, ...(list?.entries ?? [])]
     const total = query ? offset + communities.length + users.length : defaults.length
     const unavailable = results !== undefined && results.communities === null && results.users === null
 
     const go = async (index: number): Promise<void> => {
-        if (queryable && index === 0) {
+        const row = rows[index]
+        if (row === 'bsky') {
+            navigate(
+                '/bluesky/view/' +
+                    encodeURIComponent(
+                        bskyUrl
+                            ? bskyUrl[2]
+                                ? `at://${bskyUrl[1]}/app.bsky.feed.post/${bskyUrl[2]}`
+                                : bskyUrl[1]
+                            : input
+                    )
+            )
+        } else if (row === 'ap') {
+            navigate('/activitypub/view/' + encodeURIComponent(input))
+        } else if (row === 'concrnt') {
             if (busy) return
             setBusy(true)
             setError(null)
@@ -377,24 +399,22 @@ export const CommandPaletteProvider = (props: Props) => {
                                 {t('tipShortcut')}
                             </Text>
                         )}
-                        <div style={{ display: 'flex', alignItems: 'center', gap: CssVar.space(1) }}>
-                            <MdSearch size={24} style={{ flexShrink: 0, opacity: 0.6 }} />
-                            <TextField
-                                autofocus
-                                value={query}
-                                placeholder={t('placeholder')}
-                                onChange={(e) => {
-                                    setQuery(e.target.value)
-                                    setError(null)
-                                    if (!e.target.value) {
-                                        setResults(undefined)
-                                        setSelectedIndex(0)
-                                    }
-                                }}
-                                onKeyDown={onInputKeyDown}
-                            />
-                        </div>
-                        {(queryable || results !== undefined || total > 0) && (
+                        <TextField
+                            startAdornment={<MdSearch size={20} style={{ opacity: 0.5, flexShrink: 0 }} />}
+                            autofocus
+                            value={query}
+                            placeholder={t('placeholder')}
+                            onChange={(e) => {
+                                setQuery(e.target.value)
+                                setError(null)
+                                if (!e.target.value) {
+                                    setResults(undefined)
+                                    setSelectedIndex(0)
+                                }
+                            }}
+                            onKeyDown={onInputKeyDown}
+                        />
+                        {(offset > 0 || results !== undefined || total > 0) && (
                             <Divider style={{ margin: `${CssVar.space(1)} 0` }} />
                         )}
                         <div ref={listRef} style={{ overflowY: 'auto', minHeight: 0 }}>
@@ -416,23 +436,48 @@ export const CommandPaletteProvider = (props: Props) => {
                                     </List>
                                 </>
                             )}
-                            {queryable && (
+                            {offset > 0 && (
                                 <List dense>
-                                    <div data-index={0} style={selectedIndex === 0 ? selectedStyle : undefined}>
-                                        <ListItem startIcon={<MdTravelExplore size={20} />} onClick={() => void go(0)}>
-                                            <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-                                                <Text style={ellipsis}>{busy ? t('resolving') : t('query')}</Text>
-                                                {error && (
-                                                    <Text
-                                                        variant="caption"
-                                                        style={{ color: 'red', wordBreak: 'break-all' }}
-                                                    >
-                                                        {error}
+                                    {rows.map((row, i) => (
+                                        <div
+                                            key={row}
+                                            data-index={i}
+                                            style={selectedIndex === i ? selectedStyle : undefined}
+                                        >
+                                            <ListItem
+                                                startIcon={
+                                                    row === 'bsky' ? (
+                                                        <SiBluesky size={20} />
+                                                    ) : row === 'ap' ? (
+                                                        <SiActivitypub size={20} />
+                                                    ) : (
+                                                        <MdTravelExplore size={20} />
+                                                    )
+                                                }
+                                                onClick={() => void go(i)}
+                                            >
+                                                <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+                                                    <Text style={ellipsis}>
+                                                        {row === 'bsky'
+                                                            ? t('queryBluesky')
+                                                            : row === 'ap'
+                                                              ? t('queryActivitypub')
+                                                              : busy
+                                                                ? t('resolving')
+                                                                : t('query')}
                                                     </Text>
-                                                )}
-                                            </div>
-                                        </ListItem>
-                                    </div>
+                                                    {row === 'concrnt' && error && (
+                                                        <Text
+                                                            variant="caption"
+                                                            style={{ color: 'red', wordBreak: 'break-all' }}
+                                                        >
+                                                            {error}
+                                                        </Text>
+                                                    )}
+                                                </div>
+                                            </ListItem>
+                                        </div>
+                                    ))}
                                 </List>
                             )}
                             {unavailable && (

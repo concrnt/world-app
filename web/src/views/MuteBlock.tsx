@@ -23,7 +23,6 @@ export const MuteBlockView = () => {
                 <Tab
                     selected={tab === 'mute'}
                     onClick={() => setTab('mute')}
-                    groupId="mute-block"
                     style={{ color: CssVar.contentText, flex: 1 }}
                 >
                     {t('mute')}
@@ -31,7 +30,6 @@ export const MuteBlockView = () => {
                 <Tab
                     selected={tab === 'block'}
                     onClick={() => setTab('block')}
-                    groupId="mute-block"
                     style={{ color: CssVar.contentText, flex: 1 }}
                 >
                     {t('block')}

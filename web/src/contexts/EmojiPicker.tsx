@@ -47,7 +47,10 @@ const columnSpan = (ratio: number | undefined, cols: number): number => {
     return Math.min(cols, Math.max(2, Math.round(ratio)))
 }
 
-const emojiAspectCache = new Map<string, number>()
+// 横長だけを保存する: 正方形は測り直しても並びが変わらないので、保存しなくても表示は動かない
+const emojiAspectCache = new Map<string, number>(
+    Object.entries(JSON.parse(localStorage.getItem('emojiPicker:aspect') ?? '{}'))
+)
 
 const packEmojiRows = (emojis: Emoji[], cols: number): { emoji: Emoji; span: number }[][] => {
     const pending = emojis.map((emoji) => ({
@@ -134,8 +137,8 @@ export const EmojiPickerProvider = (props: Props) => {
         height: number
     } | null>(null)
     const searchDragPending = useRef<{ pointerId: number; startY: number } | null>(null)
-    // デスクトップのみ: ホバー中の絵文字を下部フッターにプレビュー表示する
-    const [hoveredEmoji, setHoveredEmoji] = useState<Emoji | null>(null)
+    // デスクトップのみ: 矢印キーとホバーで動く選択位置(rows を平らにした並びの index)
+    const [selected, setSelected] = useState(0)
     // デスクトップのみ: 開いたボタンのアンカー名(nullなら画面中央にフォールバック)
     const [anchorName, setAnchorName] = useState<string | null>(null)
 
@@ -275,7 +278,6 @@ export const EmojiPickerProvider = (props: Props) => {
         setSearchBoxFocused(false)
         setSheetExpanded(false)
         setSheetDragHeight(null)
-        setHoveredEmoji(null)
         onSelectedRef.current = null
     }, [])
 
@@ -366,6 +368,12 @@ export const EmojiPickerProvider = (props: Props) => {
         let changed = false
         const flush = () => {
             if (!started || left > 0 || !changed || cancelled) return
+            localStorage.setItem(
+                'emojiPicker:aspect',
+                JSON.stringify(
+                    Object.fromEntries([...emojiAspectCache].filter(([, ratio]) => columnSpan(ratio, cols) > 1))
+                )
+            )
             setAspectTick((n) => n + 1)
         }
         for (const url of unseen) {
@@ -393,9 +401,11 @@ export const EmojiPickerProvider = (props: Props) => {
     }, [displayEmojis, getImageURL, cols])
 
     const rows = useMemo(() => {
-        return packEmojiRows(displayEmojis, cols)
+        let index = 0
+        return packEmojiRows(displayEmojis, cols).map((row) => row.map((cell) => ({ ...cell, index: index++ })))
         // oxlint-disable-next-line react-hooks/exhaustive-deps -- aspectTick は縦横比の計測結果が増えたときに行を組み直すためのトリガー
     }, [displayEmojis, cols, aspectTick])
+    const selectedEmoji = rows.flat()[selected]?.emoji
 
     // ---- Context value ----
 
@@ -471,7 +481,6 @@ export const EmojiPickerProvider = (props: Props) => {
             setQuery('')
             setSearchBoxFocused(false)
             setSheetExpanded(false)
-            setHoveredEmoji(null)
             onSelectedRef.current = null
             return
         }
@@ -764,7 +773,6 @@ export const EmojiPickerProvider = (props: Props) => {
                                     selected={effectiveActiveTab === 0}
                                     onClick={() => {
                                         setActiveTab(0)
-                                        setHoveredEmoji(null)
                                         gridRef.current?.scrollTo(0, 0)
                                     }}
                                 >
@@ -783,7 +791,6 @@ export const EmojiPickerProvider = (props: Props) => {
                                     onClick={() => {
                                         setQuery('')
                                         setActiveTab(index + 1)
-                                        setHoveredEmoji(null)
                                         gridRef.current?.scrollTo(0, 0)
                                     }}
                                 >
@@ -979,14 +986,54 @@ export const EmojiPickerProvider = (props: Props) => {
                                         value={query}
                                         onChange={(e) => {
                                             setQuery(e.target.value)
-                                            setHoveredEmoji(null)
+                                            setSelected(0)
                                         }}
+                                        onFocus={() => {
+                                            setSelected(0)
+                                            setSearchBoxFocused(true)
+                                        }}
+                                        onBlur={() => setSearchBoxFocused(false)}
                                         onKeyDown={(e) => {
-                                            if (e.key === 'Enter' && displayEmojis.length > 0) {
+                                            if (!selectedEmoji) return
+                                            if (e.key === 'Enter') {
                                                 e.preventDefault()
-                                                selectEmoji(displayEmojis[0])
+                                                selectEmoji(selectedEmoji)
                                                 close()
+                                                return
                                             }
+                                            let next: number
+                                            if (e.key === 'ArrowLeft') {
+                                                next = Math.max(selected - 1, 0)
+                                            } else if (e.key === 'ArrowRight') {
+                                                next = Math.min(selected + 1, displayEmojis.length - 1)
+                                            } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                                                const rowIndex = rows.findIndex((row) =>
+                                                    row.some((cell) => cell.index === selected)
+                                                )
+                                                const row = rows[rowIndex]
+                                                const target = rows[rowIndex + (e.key === 'ArrowDown' ? 1 : -1)]
+                                                if (target) {
+                                                    // selected ± cols にはしない: 横長絵文字が複数列を取るので、行ごとにセル数が違う
+                                                    const col = row
+                                                        .slice(0, selected - row[0].index)
+                                                        .reduce((n, cell) => n + cell.span, 0)
+                                                    let end = 0
+                                                    next = (
+                                                        target.find((cell) => (end += cell.span) > col) ??
+                                                        target[target.length - 1]
+                                                    ).index
+                                                } else {
+                                                    next = e.key === 'ArrowDown' ? displayEmojis.length - 1 : 0
+                                                }
+                                            } else {
+                                                return
+                                            }
+                                            e.preventDefault()
+                                            setSelected(next)
+                                            gridRef.current
+                                                ?.querySelectorAll('button')
+                                                .item(next)
+                                                .scrollIntoView({ block: 'nearest' })
                                         }}
                                         style={{
                                             flex: 1,
@@ -1004,7 +1051,7 @@ export const EmojiPickerProvider = (props: Props) => {
                                             <IconButton
                                                 onClick={() => {
                                                     setQuery('')
-                                                    setHoveredEmoji(null)
+                                                    setSelected(0)
                                                 }}
                                                 style={{ width: '24px', height: '24px', padding: 0 }}
                                             >
@@ -1031,7 +1078,7 @@ export const EmojiPickerProvider = (props: Props) => {
                                         selected={effectiveActiveTab === 0}
                                         onClick={() => {
                                             setActiveTab(0)
-                                            setHoveredEmoji(null)
+                                            setSelected(0)
                                             gridRef.current?.scrollTo(0, 0)
                                         }}
                                     >
@@ -1050,7 +1097,7 @@ export const EmojiPickerProvider = (props: Props) => {
                                         onClick={() => {
                                             setQuery('')
                                             setActiveTab(index + 1)
-                                            setHoveredEmoji(null)
+                                            setSelected(0)
                                             gridRef.current?.scrollTo(0, 0)
                                         }}
                                     >
@@ -1123,9 +1170,13 @@ export const EmojiPickerProvider = (props: Props) => {
                                                 containIntrinsicHeight: '44px'
                                             }}
                                         >
-                                            {row.map(({ emoji, span }) => (
+                                            {row.map(({ emoji, span, index }) => (
                                                 <button
                                                     key={emoji.imageURL}
+                                                    className={styles.cell}
+                                                    data-selected={
+                                                        searchBoxFocused && selected === index ? true : undefined
+                                                    }
                                                     onClick={() => selectEmoji(emoji)}
                                                     style={{
                                                         display: 'flex',
@@ -1135,21 +1186,12 @@ export const EmojiPickerProvider = (props: Props) => {
                                                         gridColumn: span > 1 ? `span ${span}` : undefined,
                                                         aspectRatio: `${span} / 1`,
                                                         border: 'none',
-                                                        background: 'transparent',
                                                         borderRadius: CssVar.round(0.5),
                                                         cursor: 'pointer',
                                                         padding: '4px',
                                                         WebkitTapHighlightColor: 'transparent'
                                                     }}
-                                                    onMouseOver={(e) => {
-                                                        ;(e.currentTarget as HTMLElement).style.backgroundColor =
-                                                            `rgb(from ${CssVar.contentText} r g b / 0.1)`
-                                                        setHoveredEmoji(emoji)
-                                                    }}
-                                                    onMouseOut={(e) => {
-                                                        ;(e.currentTarget as HTMLElement).style.backgroundColor =
-                                                            'transparent'
-                                                    }}
+                                                    onMouseOver={() => setSelected(index)}
                                                 >
                                                     <CCImage
                                                         src={emoji.imageURL}
@@ -1199,12 +1241,12 @@ export const EmojiPickerProvider = (props: Props) => {
                                         minWidth: 0
                                     }}
                                 >
-                                    {hoveredEmoji && (
+                                    {selectedEmoji && (
                                         <>
                                             <CCImage
-                                                src={hoveredEmoji.imageURL}
+                                                src={selectedEmoji.imageURL}
                                                 maxHeight={128}
-                                                alt={hoveredEmoji.shortcode}
+                                                alt={selectedEmoji.shortcode}
                                                 style={{
                                                     width: '28px',
                                                     height: '28px',
@@ -1220,7 +1262,7 @@ export const EmojiPickerProvider = (props: Props) => {
                                                     whiteSpace: 'nowrap'
                                                 }}
                                             >
-                                                :{hoveredEmoji.shortcode}:
+                                                :{selectedEmoji.shortcode}:
                                             </span>
                                         </>
                                     )}

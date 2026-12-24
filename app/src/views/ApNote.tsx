@@ -131,36 +131,16 @@ export const ApNote = (props: Props) => {
                     }}
                 >
                     <Tabs>
-                        <Tab
-                            selected
-                            onClick={() => {}}
-                            groupId="ap-note-detail-tabs-disabled"
-                            style={{ color: CssVar.contentText, flex: 1 }}
-                        >
+                        <Tab selected onClick={() => {}} style={{ color: CssVar.contentText, flex: 1 }}>
                             Replies
                         </Tab>
-                        <Tab
-                            selected={false}
-                            onClick={() => {}}
-                            groupId="ap-note-detail-tabs-disabled"
-                            style={{ color: CssVar.contentText, flex: 1 }}
-                        >
+                        <Tab selected={false} onClick={() => {}} style={{ color: CssVar.contentText, flex: 1 }}>
                             Reroutes
                         </Tab>
-                        <Tab
-                            selected={false}
-                            onClick={() => {}}
-                            groupId="ap-note-detail-tabs-disabled"
-                            style={{ color: CssVar.contentText, flex: 1 }}
-                        >
+                        <Tab selected={false} onClick={() => {}} style={{ color: CssVar.contentText, flex: 1 }}>
                             Favorites
                         </Tab>
-                        <Tab
-                            selected={false}
-                            onClick={() => {}}
-                            groupId="ap-note-detail-tabs-disabled"
-                            style={{ color: CssVar.contentText, flex: 1 }}
-                        >
+                        <Tab selected={false} onClick={() => {}} style={{ color: CssVar.contentText, flex: 1 }}>
                             Reactions
                         </Tab>
                     </Tabs>

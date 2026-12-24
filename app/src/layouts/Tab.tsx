@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { Activity, useEffect, useId, useState } from 'react'
+import { Activity, useEffect, useState } from 'react'
 import { Tabs, Tab } from '@concrnt/ui'
 
 interface Tab {
@@ -17,8 +17,6 @@ interface Props {
 }
 
 export const TabLayout = (props: Props) => {
-    const tabId = useId()
-
     // 起動時は選択中のタブだけ中身をマウントし、残りは少し遅らせて温める。
     // 非表示タブ(Explorer/Contacts等)はActivity hidden中でもrender-phaseのフェッチを発行し、
     // ホームの先頭取得と同一オリジンの接続を取り合うため。requestIdleCallbackは起動直後でも
@@ -54,7 +52,6 @@ export const TabLayout = (props: Props) => {
                         {Object.entries(props.tabs).map(([key, tab]) => (
                             <Tab
                                 key={key}
-                                groupId={tabId}
                                 onClick={() => props.setSelectedTab(key)}
                                 selected={key === props.selectedTab}
                                 style={props.tabStyle}

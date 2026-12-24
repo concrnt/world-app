@@ -32,15 +32,11 @@ export const Basic: Story = {
     render: (args) => (
         <div style={{ width: 360, border: '1px solid #ddd' }}>
             <Tabs {...args}>
-                <Tab groupId="tabs-basic" selected onClick={fn()}>
+                <Tab selected onClick={fn()}>
                     Home
                 </Tab>
-                <Tab groupId="tabs-basic" onClick={fn()}>
-                    Explore
-                </Tab>
-                <Tab groupId="tabs-basic" onClick={fn()}>
-                    Profile
-                </Tab>
+                <Tab onClick={fn()}>Explore</Tab>
+                <Tab onClick={fn()}>Profile</Tab>
             </Tabs>
         </div>
     )
@@ -53,15 +49,11 @@ export const Classic: Story = {
     render: (args) => (
         <div style={{ width: 360, border: '1px solid #ddd' }}>
             <Tabs {...args}>
-                <Tab groupId="tabs-classic" selected onClick={fn()}>
+                <Tab selected onClick={fn()}>
                     Timeline
                 </Tab>
-                <Tab groupId="tabs-classic" onClick={fn()}>
-                    Mentions
-                </Tab>
-                <Tab groupId="tabs-classic" onClick={fn()}>
-                    Saved
-                </Tab>
+                <Tab onClick={fn()}>Mentions</Tab>
+                <Tab onClick={fn()}>Saved</Tab>
             </Tabs>
         </div>
     )

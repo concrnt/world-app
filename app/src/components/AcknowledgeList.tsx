@@ -62,7 +62,6 @@ export const AcknowledgeList = (props: Props) => {
                 <Tab
                     selected={tab === 'acknowledging'}
                     onClick={() => setTab('acknowledging')}
-                    groupId="acknowledge-list-tabs"
                     style={{ color: CssVar.contentText }}
                 >
                     {t('following')}
@@ -70,7 +69,6 @@ export const AcknowledgeList = (props: Props) => {
                 <Tab
                     selected={tab === 'acknowledgers'}
                     onClick={() => setTab('acknowledgers')}
-                    groupId="acknowledge-list-tabs"
                     style={{ color: CssVar.contentText }}
                 >
                     {t('followers')}

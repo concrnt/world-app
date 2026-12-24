@@ -206,7 +206,6 @@ const MobileShell = () => {
                             {TABS.map((tab) => (
                                 <Tab
                                     key={tab.path}
-                                    groupId="bottom-tabs"
                                     selected={location.pathname === tab.path}
                                     onClick={() => navigate(tab.path)}
                                     style={{

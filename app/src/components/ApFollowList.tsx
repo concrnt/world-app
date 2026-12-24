@@ -72,7 +72,6 @@ export const ApFollowList = (props: Props) => {
                 <Tab
                     selected={tab === 'following'}
                     onClick={() => setTab('following')}
-                    groupId="ap-follow-list-tabs"
                     style={{ color: CssVar.contentText }}
                 >
                     {t('following')}
@@ -80,7 +79,6 @@ export const ApFollowList = (props: Props) => {
                 <Tab
                     selected={tab === 'followers'}
                     onClick={() => setTab('followers')}
-                    groupId="ap-follow-list-tabs"
                     style={{ color: CssVar.contentText }}
                 >
                     {t('followers')}

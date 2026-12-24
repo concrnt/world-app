@@ -272,18 +272,12 @@ const ContainedTimelines = (props: { list: List; onComplete?: () => void; onEntr
             <Tabs>
                 <Tab
                     selected={tab === 'community'}
-                    groupId="list-settings-timelines"
                     style={tabStyle(tab === 'community')}
                     onClick={() => setTab('community')}
                 >
                     <Text>{t('community')}</Text>
                 </Tab>
-                <Tab
-                    selected={tab === 'user'}
-                    groupId="list-settings-timelines"
-                    style={tabStyle(tab === 'user')}
-                    onClick={() => setTab('user')}
-                >
+                <Tab selected={tab === 'user'} style={tabStyle(tab === 'user')} onClick={() => setTab('user')}>
                     <Text>{t('user')}</Text>
                 </Tab>
             </Tabs>

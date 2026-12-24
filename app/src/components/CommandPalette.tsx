@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { motion } from 'motion/react'
 import { MdClose, MdSearch, MdTag, MdTravelExplore } from 'react-icons/md'
+import { SiActivitypub, SiBluesky } from 'react-icons/si'
 import { Avatar, Divider, IconButton, List, ListItem, Text, TextField } from '@concrnt/ui'
 
 import { IsCCID } from '@concrnt/client'
 import { CssVar } from '../types/Theme'
 import { type CommunityHit, type UserHit, fetchSearch } from './SearchExplorer'
 import { useClient } from '../contexts/Client'
-import { useKeyboard } from '../contexts/Keyboard'
 import { currentPostContext } from '../contexts/PostContext'
 import { Schemas } from '@concrnt/worldlib'
 import { QueryResolveError, resolveQueryTarget } from '../lib/query'
@@ -21,7 +20,7 @@ import { ApView } from '../views/ApView'
 import { BskyView } from '../views/BskyView'
 import { InvitationView } from '../views/Invitation'
 
-// web/src/contexts/CommandPalette.tsx のapp版。MainViewがOverlaySurfaceの中に置く(開くたびにマウントされる)。
+// web/src/contexts/CommandPalette.tsx のapp版。MainViewがDrawerの中に置く(開くたびにマウントされる)。
 // 先頭の「照会」行(入力をcckv:// / CCID / 共有URLとして解決)と
 // crawlerのコミュニティ/ユーザー検索結果から選んでスタックに積む。
 // 入力が空の間は、最近ここから開いたものと表示中のリスト(ホームのみ)の中身を並べる
@@ -64,7 +63,6 @@ interface Results {
 export const CommandPalette = (props: Props) => {
     const { t } = useTranslation('', { keyPrefix: 'contexts.commandPalette' })
     const { client } = useClient()
-    const keyboard = useKeyboard()
 
     const [query, setQuery] = useState(props.initialQuery)
     const [results, setResults] = useState<Results | undefined>(undefined)
@@ -139,15 +137,37 @@ export const CommandPalette = (props: Props) => {
 
     const communities = results?.communities ?? []
     const users = results?.users ?? []
-    // 照会できる形(CCID / cckv:// / 共有URL等のhttp(s)://)のときだけ先頭(index 0)に照会行を出す
-    const queryable = IsCCID(query.trim()) || /^(cckv|https?):\/\//.test(query.trim())
-    const offset = queryable ? 1 : 0
+    const input = query.trim()
+    // 照会できる形(CCID / cckv:// / 共有URL等のhttp(s)://)のときだけ照会行を出す
+    const queryable = IsCCID(input) || /^(cckv|https?):\/\//.test(input)
+    const bskyUrl = input.match(/^https:\/\/bsky\.app\/profile\/([^/?#]+)(?:\/post\/([^/?#]+))?/)
+    // 先頭に並べる照会行。照会先ごとに1行
+    const rows: ('bsky' | 'concrnt' | 'ap')[] =
+        input.startsWith('at://') || bskyUrl
+            ? ['bsky']
+            : [...(queryable ? (['concrnt'] as const) : []), ...(input.startsWith('https://') ? (['ap'] as const) : [])]
+    const offset = rows.length
     const defaults = [...recents, ...(list?.entries ?? [])]
     const total = query ? offset + communities.length + users.length : defaults.length
     const unavailable = results !== undefined && results.communities === null && results.users === null
 
     const go = async (index: number): Promise<void> => {
-        if (queryable && index === 0) {
+        const row = rows[index]
+        if (row === 'bsky') {
+            props.stack?.push(
+                <BskyView
+                    uri={
+                        bskyUrl
+                            ? bskyUrl[2]
+                                ? `at://${bskyUrl[1]}/app.bsky.feed.post/${bskyUrl[2]}`
+                                : bskyUrl[1]
+                            : input
+                    }
+                />
+            )
+        } else if (row === 'ap') {
+            props.stack?.push(<ApView uri={input} />)
+        } else if (row === 'concrnt') {
             if (busy) return
             setBusy(true)
             setError(null)
@@ -238,7 +258,7 @@ export const CommandPalette = (props: Props) => {
     useEffect(() => {
         // 照会中表示のsetStateが走るだけで、マウント時に一度きりなので連鎖レンダーにはならない
         // oxlint-disable-next-line react/set-state-in-effect
-        if (queryable) void go(0)
+        if (rows.includes('concrnt')) void go(rows.indexOf('concrnt'))
         // マウント時に一度だけ
         // oxlint-disable-next-line react-hooks/exhaustive-deps
     }, [])
@@ -317,203 +337,172 @@ export const CommandPalette = (props: Props) => {
     )
 
     return (
-        <>
-            <motion.div
-                style={{ position: 'fixed', inset: 0, backgroundColor: 'black' }}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 0.5 }}
-                exit={{ opacity: 0 }}
-            />
-            <div
-                data-testid="command-palette"
-                style={{
-                    position: 'fixed',
-                    inset: 0,
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'flex-start'
+        <div
+            data-testid="command-palette"
+            style={{
+                height: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                padding: `0 ${CssVar.space(1)} ${CssVar.space(1)}`,
+                boxSizing: 'border-box'
+            }}
+        >
+            <TextField
+                startAdornment={<MdSearch size={20} style={{ opacity: 0.5, flexShrink: 0 }} />}
+                autofocus
+                value={query}
+                placeholder={t('placeholder')}
+                onChange={(e) => {
+                    setQuery(e.target.value)
+                    setError(null)
+                    if (!e.target.value) {
+                        setResults(undefined)
+                        setSelectedIndex(0)
+                    }
                 }}
-                onClick={props.onClose}
-            >
-                <motion.div
-                    style={{
-                        marginTop: 'calc(env(safe-area-inset-top) + 5vw)',
-                        width: 'min(700px, 90vw)',
-                        maxHeight: keyboard.visible
-                            ? `calc(100dvh - env(safe-area-inset-top) - 5vw - ${keyboard.height}px - ${CssVar.space(2)})`
-                            : 'calc(100dvh - (env(safe-area-inset-top) + 5vw) * 2)',
-                        transition: `max-height ${keyboard.duration}s cubic-bezier(0.22, 1, 0.36, 1)`,
-                        display: 'flex',
-                        flexDirection: 'column',
-                        backgroundColor: CssVar.contentBackground,
-                        color: CssVar.contentText,
-                        borderRadius: CssVar.round(1),
-                        padding: CssVar.space(1),
-                        boxSizing: 'border-box',
-                        position: 'relative'
-                    }}
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    onClick={(e) => e.stopPropagation()}
-                >
-                    {props.tip && (
-                        <Text
-                            variant="caption"
-                            style={{
-                                position: 'absolute',
-                                bottom: `calc(100% + ${CssVar.space(1)})`,
-                                right: 0,
-                                padding: `0 ${CssVar.space(1)}`,
-                                fontSize: '0.7rem',
-                                backgroundColor: `rgb(from ${CssVar.contentBackground} r g b / 0.3)`,
-                                backdropFilter: 'blur(4px)',
-                                borderRadius: CssVar.round(1)
-                            }}
-                        >
-                            {t('tipFab')}
+                onKeyDown={onInputKeyDown}
+            />
+            {props.tip && (
+                <Text variant="caption" style={{ padding: `0 ${CssVar.space(1)}`, textAlign: 'right', opacity: 0.6 }}>
+                    {t('tipFab')}
+                </Text>
+            )}
+            {(offset > 0 || results !== undefined || total > 0) && (
+                <Divider style={{ margin: `${CssVar.space(1)} 0` }} />
+            )}
+            <div ref={listRef} style={{ overflowY: 'auto', minHeight: 0 }}>
+                {!query && recents.length > 0 && (
+                    <>
+                        <Text variant="caption" style={{ padding: `0 ${CssVar.space(1)}`, opacity: 0.6 }}>
+                            {t('recent')}
                         </Text>
-                    )}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: CssVar.space(1) }}>
-                        <MdSearch size={24} style={{ flexShrink: 0, opacity: 0.6 }} />
-                        <TextField
-                            autofocus
-                            value={query}
-                            placeholder={t('placeholder')}
-                            onChange={(e) => {
-                                setQuery(e.target.value)
-                                setError(null)
-                                if (!e.target.value) {
-                                    setResults(undefined)
-                                    setSelectedIndex(0)
-                                }
-                            }}
-                            onKeyDown={onInputKeyDown}
-                        />
-                    </div>
-                    {(queryable || results !== undefined || total > 0) && (
-                        <Divider style={{ margin: `${CssVar.space(1)} 0` }} />
-                    )}
-                    <div ref={listRef} style={{ overflowY: 'auto', minHeight: 0 }}>
-                        {!query && recents.length > 0 && (
-                            <>
-                                <Text variant="caption" style={{ padding: `0 ${CssVar.space(1)}`, opacity: 0.6 }}>
-                                    {t('recent')}
-                                </Text>
-                                <List dense>{recents.map((entry, i) => renderEntry(entry, i, true))}</List>
-                            </>
-                        )}
-                        {!query && list && list.entries.length > 0 && (
-                            <>
-                                <Text variant="caption" style={{ padding: `0 ${CssVar.space(1)}`, opacity: 0.6 }}>
-                                    {list.title}
-                                </Text>
-                                <List dense>
-                                    {list.entries.map((entry, i) => renderEntry(entry, recents.length + i, false))}
-                                </List>
-                            </>
-                        )}
-                        {queryable && (
-                            <List dense>
-                                <div data-index={0} style={selectedIndex === 0 ? selectedStyle : undefined}>
-                                    <ListItem startIcon={<MdTravelExplore size={20} />} onClick={() => void go(0)}>
-                                        <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-                                            <Text style={ellipsis}>{busy ? t('resolving') : t('query')}</Text>
-                                            {error && (
-                                                <Text
-                                                    variant="caption"
-                                                    style={{ color: 'red', wordBreak: 'break-all' }}
-                                                >
-                                                    {error}
+                        <List dense>{recents.map((entry, i) => renderEntry(entry, i, true))}</List>
+                    </>
+                )}
+                {!query && list && list.entries.length > 0 && (
+                    <>
+                        <Text variant="caption" style={{ padding: `0 ${CssVar.space(1)}`, opacity: 0.6 }}>
+                            {list.title}
+                        </Text>
+                        <List dense>
+                            {list.entries.map((entry, i) => renderEntry(entry, recents.length + i, false))}
+                        </List>
+                    </>
+                )}
+                {offset > 0 && (
+                    <List dense>
+                        {rows.map((row, i) => (
+                            <div key={row} data-index={i} style={selectedIndex === i ? selectedStyle : undefined}>
+                                <ListItem
+                                    startIcon={
+                                        row === 'bsky' ? (
+                                            <SiBluesky size={20} />
+                                        ) : row === 'ap' ? (
+                                            <SiActivitypub size={20} />
+                                        ) : (
+                                            <MdTravelExplore size={20} />
+                                        )
+                                    }
+                                    onClick={() => void go(i)}
+                                >
+                                    <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+                                        <Text style={ellipsis}>
+                                            {row === 'bsky'
+                                                ? t('queryBluesky')
+                                                : row === 'ap'
+                                                  ? t('queryActivitypub')
+                                                  : busy
+                                                    ? t('resolving')
+                                                    : t('query')}
+                                        </Text>
+                                        {row === 'concrnt' && error && (
+                                            <Text variant="caption" style={{ color: 'red', wordBreak: 'break-all' }}>
+                                                {error}
+                                            </Text>
+                                        )}
+                                    </div>
+                                </ListItem>
+                            </div>
+                        ))}
+                    </List>
+                )}
+                {unavailable && (
+                    <Text variant="caption" style={{ padding: CssVar.space(1) }}>
+                        {t('unavailable')}
+                    </Text>
+                )}
+                {results !== undefined && !unavailable && total === offset && (
+                    <Text variant="caption" style={{ padding: CssVar.space(1) }}>
+                        {t('noResults')}
+                    </Text>
+                )}
+                {communities.length > 0 && (
+                    <>
+                        <Text variant="caption" style={{ padding: `0 ${CssVar.space(1)}`, opacity: 0.6 }}>
+                            {t('communities')}
+                        </Text>
+                        <List dense>
+                            {communities.map((c, i) => (
+                                <div
+                                    key={c.id}
+                                    data-index={i + offset}
+                                    style={selectedIndex === i + offset ? selectedStyle : undefined}
+                                >
+                                    <ListItem startIcon={<MdTag size={20} />} onClick={() => void go(i + offset)}>
+                                        <div
+                                            style={{
+                                                display: 'flex',
+                                                flexDirection: 'column',
+                                                minWidth: 0
+                                            }}
+                                        >
+                                            <Text style={ellipsis}>{c.name}</Text>
+                                            {c.description && (
+                                                <Text variant="caption" style={{ ...ellipsis, opacity: 0.6 }}>
+                                                    {c.description}
                                                 </Text>
                                             )}
                                         </div>
                                     </ListItem>
                                 </div>
-                            </List>
-                        )}
-                        {unavailable && (
-                            <Text variant="caption" style={{ padding: CssVar.space(1) }}>
-                                {t('unavailable')}
-                            </Text>
-                        )}
-                        {results !== undefined && !unavailable && total === offset && (
-                            <Text variant="caption" style={{ padding: CssVar.space(1) }}>
-                                {t('noResults')}
-                            </Text>
-                        )}
-                        {communities.length > 0 && (
-                            <>
-                                <Text variant="caption" style={{ padding: `0 ${CssVar.space(1)}`, opacity: 0.6 }}>
-                                    {t('communities')}
-                                </Text>
-                                <List dense>
-                                    {communities.map((c, i) => (
-                                        <div
-                                            key={c.id}
-                                            data-index={i + offset}
-                                            style={selectedIndex === i + offset ? selectedStyle : undefined}
+                            ))}
+                        </List>
+                    </>
+                )}
+                {users.length > 0 && (
+                    <>
+                        <Text variant="caption" style={{ padding: `0 ${CssVar.space(1)}`, opacity: 0.6 }}>
+                            {t('users')}
+                        </Text>
+                        <List dense>
+                            {users.map((u, i) => {
+                                const index = offset + communities.length + i
+                                return (
+                                    <div
+                                        key={u.id}
+                                        data-index={index}
+                                        style={selectedIndex === index ? selectedStyle : undefined}
+                                    >
+                                        <ListItem
+                                            startIcon={
+                                                <Avatar
+                                                    ccid={u.ccid}
+                                                    src={u.avatar}
+                                                    style={{ width: 24, height: 24, borderRadius: '4px' }}
+                                                />
+                                            }
+                                            onClick={() => void go(index)}
                                         >
-                                            <ListItem
-                                                startIcon={<MdTag size={20} />}
-                                                onClick={() => void go(i + offset)}
-                                            >
-                                                <div
-                                                    style={{
-                                                        display: 'flex',
-                                                        flexDirection: 'column',
-                                                        minWidth: 0
-                                                    }}
-                                                >
-                                                    <Text style={ellipsis}>{c.name}</Text>
-                                                    {c.description && (
-                                                        <Text variant="caption" style={{ ...ellipsis, opacity: 0.6 }}>
-                                                            {c.description}
-                                                        </Text>
-                                                    )}
-                                                </div>
-                                            </ListItem>
-                                        </div>
-                                    ))}
-                                </List>
-                            </>
-                        )}
-                        {users.length > 0 && (
-                            <>
-                                <Text variant="caption" style={{ padding: `0 ${CssVar.space(1)}`, opacity: 0.6 }}>
-                                    {t('users')}
-                                </Text>
-                                <List dense>
-                                    {users.map((u, i) => {
-                                        const index = offset + communities.length + i
-                                        return (
-                                            <div
-                                                key={u.id}
-                                                data-index={index}
-                                                style={selectedIndex === index ? selectedStyle : undefined}
-                                            >
-                                                <ListItem
-                                                    startIcon={
-                                                        <Avatar
-                                                            ccid={u.ccid}
-                                                            src={u.avatar}
-                                                            style={{ width: 24, height: 24, borderRadius: '4px' }}
-                                                        />
-                                                    }
-                                                    onClick={() => void go(index)}
-                                                >
-                                                    <Text style={ellipsis}>{u.username ?? 'Anonymous'}</Text>
-                                                </ListItem>
-                                            </div>
-                                        )
-                                    })}
-                                </List>
-                            </>
-                        )}
-                    </div>
-                </motion.div>
+                                            <Text style={ellipsis}>{u.username ?? 'Anonymous'}</Text>
+                                        </ListItem>
+                                    </div>
+                                )
+                            })}
+                        </List>
+                    </>
+                )}
             </div>
-        </>
+        </div>
     )
 }
 

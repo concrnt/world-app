@@ -15,3 +15,15 @@
     border-radius: 4px;
     background-color: color-mix(in srgb, var(--content-text) 40%, transparent);
 }
+
+.cell {
+    background: transparent;
+}
+
+.cell[data-selected] {
+    background: color-mix(in srgb, var(--content-text) 10%, transparent);
+}
+
+.cell:hover {
+    background: color-mix(in srgb, var(--content-text) 16%, transparent);
+}

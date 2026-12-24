@@ -302,26 +302,15 @@ export const SearchExplorer = (props: SearchExplorerProps) => {
                 <Tabs>
                     <Tab
                         selected={tab === 'communities'}
-                        groupId="search-explorer"
                         style={tabStyle(tab === 'communities')}
                         onClick={() => setTab('communities')}
                     >
                         <Text>{t('communities')}</Text>
                     </Tab>
-                    <Tab
-                        selected={tab === 'users'}
-                        groupId="search-explorer"
-                        style={tabStyle(tab === 'users')}
-                        onClick={() => setTab('users')}
-                    >
+                    <Tab selected={tab === 'users'} style={tabStyle(tab === 'users')} onClick={() => setTab('users')}>
                         <Text>{t('users')}</Text>
                     </Tab>
-                    <Tab
-                        selected={tab === 'posts'}
-                        groupId="search-explorer"
-                        style={tabStyle(tab === 'posts')}
-                        onClick={() => setTab('posts')}
-                    >
+                    <Tab selected={tab === 'posts'} style={tabStyle(tab === 'posts')} onClick={() => setTab('posts')}>
                         <Text>{t('posts')}</Text>
                     </Tab>
                 </Tabs>

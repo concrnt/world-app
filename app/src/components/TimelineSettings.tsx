@@ -141,7 +141,6 @@ const Inner = (props: InnerProps) => {
                 <Tab
                     selected={tab === 'subscriptions'}
                     onClick={() => setTab('subscriptions')}
-                    groupId="timeline-settings"
                     style={{
                         color: CssVar.contentText
                     }}
@@ -152,7 +151,6 @@ const Inner = (props: InnerProps) => {
                     <Tab
                         selected={tab === 'settings'}
                         onClick={() => setTab('settings')}
-                        groupId="timeline-settings"
                         style={{
                             color: CssVar.contentText
                         }}

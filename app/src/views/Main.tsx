@@ -14,6 +14,7 @@ import { ListView } from './List'
 import { ApView } from './ApView'
 import { BskyView } from './BskyView'
 import { CommandPalette } from '../components/CommandPalette'
+import { Drawer } from '../ui/Drawer'
 import { useClient } from '../contexts/Client'
 import { GuestNoticeView } from '../contexts/GuestNotice'
 import { useBackHandler } from '../contexts/BackHandler'
@@ -32,7 +33,7 @@ import type { StackLayoutRef } from '../layouts/Stack'
 import { StackLayout } from '../layouts/Stack'
 import type { ScrollViewHandle } from '../types/ScrollView'
 import { CssVar } from '../types/Theme'
-import { Badge, OverlaySurface, useTheme } from '@concrnt/ui'
+import { Badge, useTheme } from '@concrnt/ui'
 import { useNotificationCounter } from '../hooks/useNotificationCounter'
 import { setAppBadge } from '../lib/push'
 
@@ -340,14 +341,14 @@ export const MainView = () => {
                     }}
                 />
             </div>
-            <OverlaySurface open={paletteOpen} onClose={() => setPaletteOpen(false)}>
+            <Drawer open={paletteOpen} onClose={() => setPaletteOpen(false)}>
                 <CommandPalette
                     initialQuery={palette.query}
                     tip={palette.tip}
                     onClose={() => setPaletteOpen(false)}
                     stack={stackRefs.current[selectedTab]}
                 />
-            </OverlaySurface>
+            </Drawer>
         </SidebarLayout>
     )
 }
