@@ -114,6 +114,9 @@ export const ReactionAssociation = (props: MessageProps<ReactionAssociationSchem
                 targetMessage.schema !== Schemas.apNote &&
                 targetMessage.schema !== Schemas.atprotoRecord && (
                     <MessageLayout
+                        onClick={() => {
+                            push(<PostView uri={targetMessage.uri} />)
+                        }}
                         left={
                             <div
                                 onClick={(e) => {
