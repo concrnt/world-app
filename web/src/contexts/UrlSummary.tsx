@@ -1,6 +1,7 @@
 import { fetchWithTimeout, renderUriTemplate } from '@concrnt/client'
 import type { ReactNode } from 'react'
 import { createContext, useCallback, useContext, useRef, useMemo } from 'react'
+import type { Theme } from '@concrnt/ui'
 import { useClient } from './Client'
 
 export interface Summary {
@@ -23,6 +24,8 @@ export interface Summary {
             ageGate: boolean
         }
     }
+    emojipack?: boolean
+    theme?: Theme
     resonite?: {
         type: 'world' | 'session'
         ended: boolean
