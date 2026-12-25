@@ -634,6 +634,8 @@
             "modeMedia": "Media",
             "sending": "Sending...",
             "submitFailed": "Failed to post",
+            "attachFailed": "Failed to attach",
+            "uploadFailed": "Failed to upload",
             "submitReply": "Reply",
             "submitReroute": "Reroute",
             "submit": "Post",
