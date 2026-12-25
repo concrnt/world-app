@@ -80,7 +80,7 @@ export const uploadImage = async (
         return [preSignReq.content.file.url, fileType]
     })().catch((error) => {
         throw new Error(
-            `${file.name} (${fileType}, ${file.size} bytes, lastModified ${new Date(file.lastModified).toISOString()})\n${error}`
+            `${error}\n${file.name} (${fileType}, ${file.size} bytes, lastModified ${new Date(file.lastModified).toISOString()})`
         )
     })
 }

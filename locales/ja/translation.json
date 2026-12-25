@@ -1148,6 +1148,11 @@
         }
     },
     "utils": {
+        "showError": {
+            "report": "匿名で報告する",
+            "reportSent": "レポートを送信しました。ありがとうございます！",
+            "reportFailed": "レポートの送信に失敗しました"
+        },
         "humanReadableTimeDiff": {
             "justNow": "たった今",
             "secondsAgo": "{{n}}秒前",

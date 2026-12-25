@@ -210,7 +210,7 @@ export const Composer = (props: Props) => {
                 if (!file.type.startsWith('image/')) return file
                 const blob = await new Response(file.stream()).blob().catch((error) => {
                     throw new Error(
-                        `${file.name} (${file.type}, ${file.size} bytes, lastModified ${new Date(file.lastModified).toISOString()})\n${error}`
+                        `${error}\n${file.name} (${file.type}, ${file.size} bytes, lastModified ${new Date(file.lastModified).toISOString()})`
                     )
                 })
                 return new File([blob], file.name, { type: file.type, lastModified: file.lastModified })

@@ -12,7 +12,7 @@ export const computeBlurhash = async (file: Blob): Promise<string | undefined> =
     if (!file.type.startsWith('image/')) return undefined
 
     const bitmap = await createImageBitmap(file).catch((error) => {
-        throw new Error(`blurhash (${file.type}, ${file.size} bytes)\n${error}`)
+        throw new Error(`${error}\nblurhash (${file.type}, ${file.size} bytes)`)
     })
 
     const aspect = bitmap.width / bitmap.height

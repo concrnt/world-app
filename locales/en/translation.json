@@ -1149,6 +1149,11 @@
         }
     },
     "utils": {
+        "showError": {
+            "report": "Report anonymously",
+            "reportSent": "Report sent. Thank you!",
+            "reportFailed": "Failed to send the report"
+        },
         "humanReadableTimeDiff": {
             "justNow": "just now",
             "secondsAgo": "{{n}}s ago",
