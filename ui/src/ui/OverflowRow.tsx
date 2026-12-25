@@ -13,13 +13,17 @@ interface Props {
 export const OverflowRow = (props: Props) => {
     const ref = useRef<HTMLDivElement>(null)
     const [hidden, setHidden] = useState(0)
+    // 隠した子も幅を取り続けるので、最後に見えている子の右に空きができる。more をその分だけ左へ寄せる
+    const [slack, setSlack] = useState(0)
     const count = Children.count(props.children)
     useLayoutEffect(() => {
         const el = ref.current
         if (!el) return
         const measure = () => {
             const right = el.getBoundingClientRect().right
-            setHidden(Array.from(el.children).filter((c) => c.getBoundingClientRect().right > right + 0.5).length)
+            const fits = Array.from(el.children).filter((c) => c.getBoundingClientRect().right <= right + 0.5)
+            setHidden(el.children.length - fits.length)
+            setSlack(fits.length > 0 ? right - fits[fits.length - 1].getBoundingClientRect().right : 0)
         }
         measure()
         const observer = new ResizeObserver(measure)
@@ -44,7 +48,7 @@ export const OverflowRow = (props: Props) => {
                     </div>
                 ))}
             </div>
-            {more && <div style={{ flexShrink: 0 }}>{more}</div>}
+            {more && <div style={{ flexShrink: 0, position: 'relative', left: -slack }}>{more}</div>}
         </div>
     )
 }
