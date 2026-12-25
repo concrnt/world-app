@@ -79,21 +79,20 @@ export const Sidebar = (props: Props) => {
                             style={{
                                 display: 'flex',
                                 alignItems: 'center',
-                                gap: CssVar.space(2)
+                                gap: CssVar.space(3)
                             }}
                         >
-                            <Avatar ccid={client?.ccid || ''} src={client?.profile.avatar} />
-                            <Text
-                                style={{
-                                    flex: 1
-                                }}
-                            >
+                            <Avatar
+                                ccid={client?.ccid || ''}
+                                src={client?.profile.avatar}
+                                style={{ width: '32px', height: '32px' }}
+                            />
+                            <Text style={{ flex: 1, minWidth: 0 }}>
                                 {/* ゲストはプロフィールもアカウントも無いので、名前は固定で出し切り替えは置かない */}
                                 {client.isGuest ? t('guest') : <ProfileName document={client?.profileDocument} />}
                             </Text>
                             {!client.isGuest && <SwitchAccountButton />}
                         </div>
-                        <Text variant="caption">{client?.server.domain || 'Unknown Server'}</Text>
                     </div>
                     {!homeStatus.online && (
                         <div style={{ padding: `0 ${CssVar.space(2)}` }}>
@@ -103,7 +102,7 @@ export const Sidebar = (props: Props) => {
                     <Divider
                         style={{
                             marginTop: CssVar.space(2),
-                            borderColor: CssVar.backdropText
+                            borderColor: `rgb(from ${CssVar.backdropText} r g b / 0.2)`
                         }}
                     />
                     <List
@@ -157,12 +156,12 @@ export const Sidebar = (props: Props) => {
                     <Divider
                         style={{
                             marginTop: CssVar.space(2),
-                            borderColor: CssVar.backdropText
+                            borderColor: `rgb(from ${CssVar.backdropText} r g b / 0.2)`
                         }}
                     />
                     <div
                         style={{
-                            fontSize: '0.6rem',
+                            fontSize: '0.75rem',
                             padding: CssVar.space(1),
                             textAlign: 'center'
                         }}

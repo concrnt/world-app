@@ -96,6 +96,9 @@ export const LikeAssociation = (props: MessageProps<LikeAssociationSchema>) => {
                 targetMessage.schema !== Schemas.apNote &&
                 targetMessage.schema !== Schemas.atprotoRecord && (
                     <MessageLayout
+                        onClick={() => {
+                            navigate(postPath(targetMessage.uri, targetMessage.authorUser?.alias))
+                        }}
                         left={
                             <div
                                 onClick={(e) => {

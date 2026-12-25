@@ -15,14 +15,14 @@ interface Props {
 }
 
 export const Select = (props: Props) => {
-    const height = props.options.length * 56 + 30 + 48 // Approximate height calculation
+    const height = props.options.length * 56 + 40 + 48 // Approximate height calculation
     return (
         <OverlaySurface open={props.open} onClose={props.onClose}>
             <BottomSheet height={height} onDismiss={props.onClose}>
                 {props.title && (
                     <div
                         style={{
-                            height: '30px',
+                            height: '40px',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'space-between',
@@ -30,7 +30,7 @@ export const Select = (props: Props) => {
                             padding: `0 ${CssVar.space(2)}`
                         }}
                     >
-                        <Text>{props.title}</Text>
+                        <Text style={{ fontWeight: 700 }}>{props.title}</Text>
                         {props.titleAction}
                     </div>
                 )}

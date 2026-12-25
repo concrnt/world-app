@@ -297,8 +297,7 @@ export const TimelinePicker = (props: Props) => {
                         <div
                             style={{
                                 display: 'flex',
-                                alignItems: 'center',
-                                paddingLeft: CssVar.space(2)
+                                alignItems: 'center'
                             }}
                         >
                             <ProfileName document={profile} />

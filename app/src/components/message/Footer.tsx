@@ -73,7 +73,7 @@ export const MessageFooter = (props: Props) => {
                         flexDirection: 'row',
                         alignItems: 'center',
                         justifyContent: 'flex-start',
-                        marginLeft: `calc(${CssVar.space(2)} * -1)`
+                        marginLeft: `calc(${CssVar.space(1)} * -1)`
                     }}
                 >
                     {/* ゲストは閲覧のみ(web版のゲストと同じ) */}

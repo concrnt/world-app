@@ -62,7 +62,7 @@ export const Sidebar = () => {
                         flexDirection: 'column',
                         justifyContent: 'center',
                         gap: CssVar.space(1),
-                        padding: `${CssVar.space(1)} ${CssVar.space(2)}`
+                        padding: `${CssVar.space(1)} ${CssVar.space(2)} 0`
                     }}
                     onClick={() => go(profilePath(client?.ccid || '', client?.currentProfile, client?.entity.alias))}
                 >
@@ -70,20 +70,21 @@ export const Sidebar = () => {
                         style={{
                             display: 'flex',
                             alignItems: 'center',
-                            gap: CssVar.space(2)
+                            gap: CssVar.space(3),
+                            // 隣のHeader(40pxの枠+下線)と下の区切り線の高さを揃える
+                            height: '40px'
                         }}
                     >
-                        <Avatar ccid={client?.ccid || ''} src={client?.profile.avatar} />
-                        <Text
-                            style={{
-                                flex: 1
-                            }}
-                        >
+                        <Avatar
+                            ccid={client?.ccid || ''}
+                            src={client?.profile.avatar}
+                            style={{ width: '32px', height: '32px' }}
+                        />
+                        <Text style={{ flex: 1, minWidth: 0 }}>
                             <ProfileName document={client?.profileDocument} />
                         </Text>
                         <SwitchAccountButton />
                     </div>
-                    <Text variant="caption">{client?.server.domain || 'Unknown Server'}</Text>
                 </div>
                 {!homeStatus.online && (
                     <div style={{ padding: `0 ${CssVar.space(2)}` }}>
@@ -92,7 +93,7 @@ export const Sidebar = () => {
                 )}
                 <Divider
                     style={{
-                        borderColor: CssVar.backdropText
+                        borderColor: `rgb(from ${CssVar.backdropText} r g b / 0.2)`
                     }}
                 />
                 <List
@@ -138,7 +139,7 @@ export const Sidebar = () => {
                 </List>
                 <Divider
                     style={{
-                        borderColor: CssVar.backdropText
+                        borderColor: `rgb(from ${CssVar.backdropText} r g b / 0.2)`
                     }}
                 />
                 <SidebarLists />
@@ -148,7 +149,7 @@ export const Sidebar = () => {
                         const postCtx = currentPostContext()
                         composer.open(postCtx.destinations, undefined, undefined, postCtx.profile)
                     }}
-                    style={{ width: '100%' }}
+                    style={{ width: '100%', fontSize: '1rem' }}
                 >
                     <MdCreate size={20} />
                     {t('post')}
@@ -157,13 +158,14 @@ export const Sidebar = () => {
                 <Divider
                     style={{
                         marginTop: CssVar.space(2),
-                        borderColor: CssVar.backdropText
+                        borderColor: `rgb(from ${CssVar.backdropText} r g b / 0.2)`
                     }}
                 />
 
                 <div
                     style={{
-                        fontSize: '0.6rem',
+                        fontSize: '0.75rem',
+                        whiteSpace: 'nowrap',
                         padding: CssVar.space(1),
                         textAlign: 'center'
                     }}

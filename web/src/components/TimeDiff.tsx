@@ -21,7 +21,8 @@ export const TimeDiff = (props: TimeDiffProps): ReactNode => {
         <Text
             variant="caption"
             style={{
-                fontSize: '0.8rem',
+                // 親が0.75remのoneline表示では0.875emだと10.5pxまで縮むので下限を置く
+                fontSize: 'max(0.75rem, 0.875em)',
                 // 名前・ID(alias/handle)が長くても時刻は縮めない・折り返さない(Textの既定pre-wrap/break-wordを上書き)。
                 // 幅が足りないときは名前側(ellipsis/クリップ)に譲らせる
                 whiteSpace: 'nowrap',

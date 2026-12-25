@@ -73,7 +73,7 @@ export const MessageFooter = (props: Props) => {
                         flexDirection: 'row',
                         alignItems: 'center',
                         justifyContent: 'flex-start',
-                        marginLeft: `calc(${CssVar.space(2)} * -1)`
+                        marginLeft: `calc(${CssVar.space(1)} * -1)`
                     }}
                 >
                     {/* ゲスト(未ログイン)はEmojiPickerProvider等が無いため、アクション群自体を描画しない */}

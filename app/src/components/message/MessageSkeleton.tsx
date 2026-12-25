@@ -15,9 +15,9 @@ export const MessageSkeleton = () => {
             headerRight={<TextLine width="3rem" height="10px" />}
         >
             <TextLine width="60%" />
-            <div style={{ display: 'flex', alignItems: 'center', gap: CssVar.space(6), height: '34px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '26px', height: '28px' }}>
                 {[0, 1, 2, 3, 4].map((i) => (
-                    <Skeleton key={i} style={{ width: '20px', height: '20px', borderRadius: '50%' }} />
+                    <Skeleton key={i} style={{ width: '18px', height: '18px', borderRadius: '50%' }} />
                 ))}
             </div>
         </MessageLayout>

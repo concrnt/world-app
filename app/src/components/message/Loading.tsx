@@ -1,29 +1,22 @@
-import { ConcrntLogo, CssVar, Text } from '@concrnt/ui'
+import { ConcrntLogo, CssVar } from '@concrnt/ui'
 import type { ReactNode } from 'react'
 
-interface Props {
-    message: string
-}
-
-export const Loading = (props: Props): ReactNode => {
+export const Loading = (): ReactNode => {
     return (
         <div
             style={{
                 display: 'flex',
-                flexDirection: 'row',
-                alignItems: 'center',
                 justifyContent: 'center',
-                gap: 1
+                padding: '16px 0'
             }}
         >
             <ConcrntLogo
                 spinning
-                size="30px"
-                upperColor={CssVar.contentText}
-                lowerColor={CssVar.contentText}
-                frameColor={CssVar.contentText}
+                size="24px"
+                upperColor={CssVar.contentTextDim}
+                lowerColor={CssVar.contentTextDim}
+                frameColor={CssVar.contentTextDim}
             />
-            <Text variant="body">{props.message}</Text>
         </div>
     )
 }

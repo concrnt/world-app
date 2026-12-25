@@ -22,11 +22,18 @@ export const ProfileName = (props: Props) => {
             style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: CssVar.space(1)
+                gap: CssVar.space(1),
+                whiteSpace: 'nowrap'
             }}
         >
-            {props.document.value.username ?? 'Anonymous'}
-            {restriction === undefined ? <LuShieldQuestion size={20} /> : restriction ? <MdLock size={20} /> : null}
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {props.document.value.username ?? 'Anonymous'}
+            </span>
+            {restriction === undefined ? (
+                <LuShieldQuestion size={20} style={{ flexShrink: 0 }} />
+            ) : restriction ? (
+                <MdLock size={20} style={{ flexShrink: 0 }} />
+            ) : null}
         </span>
     )
 }

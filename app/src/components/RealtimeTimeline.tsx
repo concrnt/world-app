@@ -417,7 +417,7 @@ const RealtimeTimelineInner = (props: Props & { hostOverride?: string }) => {
                     {!initialLoaded &&
                         Array.from({ length: 10 }).map((_, i) => (
                             <Fragment key={i}>
-                                <div style={{ padding: `0 ${CssVar.space(2)}` }}>
+                                <div style={{ padding: `0 ${CssVar.space(3)}` }}>
                                     <MessageSkeleton />
                                 </div>
                                 <Divider inset />
@@ -437,7 +437,7 @@ const RealtimeTimelineInner = (props: Props & { hostOverride?: string }) => {
                             </MuteFilterContext.Provider>
                         </MessageSnapshotContext.Provider>
                     </QueryTimelineContext.Provider>
-                    {loading && <Loading message={'Loading...'} />}
+                    {loading && <Loading />}
                     {!hasMoreData && (
                         <div
                             style={{
@@ -551,7 +551,7 @@ const Cell = memo<CellProps>(({ item }: CellProps) => {
             <ErrorBoundary FallbackComponent={RenderError}>
                 <VisibilityAuto
                     style={{
-                        padding: `0 ${CssVar.space(2)}`,
+                        padding: `0 ${CssVar.space(3)}`,
                         containIntrinsicSize: 'auto 120px',
                         // スキップ中(画面外・Activity復帰直後)の行がflexで縮むと、Chromium系では復帰時に
                         // 内容高が画面に満たずスクロール位置が0にクランプされる

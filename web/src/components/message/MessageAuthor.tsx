@@ -56,7 +56,7 @@ export const MessageAuthor = (props: Props) => {
                 </ErrorBoundary>
             )}
             {message.authorUser?.alias && (
-                <span style={{ fontSize: '0.75rem', opacity: 0.7, flexShrink: 0 }}>@{message.authorUser.alias}</span>
+                <span style={{ fontSize: '0.875rem', opacity: 0.7, flexShrink: 0 }}>@{message.authorUser.alias}</span>
             )}
         </span>
     )

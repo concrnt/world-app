@@ -233,7 +233,7 @@ const QueryTimelineInner = (props: Props) => {
                         />
                     ))}
                 </QueryTimelineContext.Provider>
-                {loading && <Loading message={'Loading...'} />}
+                {loading && <Loading />}
                 {!hasMoreData && (
                     <div
                         style={{
@@ -266,7 +266,7 @@ const Cell = memo<CellProps>(({ item }: CellProps) => {
             <ErrorBoundary FallbackComponent={RenderError}>
                 <VisibilityAuto
                     style={{
-                        padding: `0 ${CssVar.space(2)}`,
+                        padding: `0 ${CssVar.space(3)}`,
                         containIntrinsicSize: 'auto 120px',
                         // スキップ中(画面外・Activity復帰直後)の行がflexで縮むと、Chromium系では復帰時に
                         // 内容高が画面に満たずスクロール位置が0にクランプされる

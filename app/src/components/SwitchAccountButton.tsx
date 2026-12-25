@@ -48,7 +48,11 @@ export const SwitchAccountButton = (): ReactNode => {
     accountOptions.push(
         <ListItem
             key={'$addAccount'}
-            icon={<MdPersonAdd size={24} />}
+            icon={
+                <div style={{ display: 'flex', justifyContent: 'center', width: '32px' }}>
+                    <MdPersonAdd size={24} />
+                </div>
+            }
             onClick={() => {
                 setAddAccountOpen(true)
             }}
@@ -80,8 +84,7 @@ export const SwitchAccountButton = (): ReactNode => {
                     <div
                         style={{
                             display: 'flex',
-                            alignItems: 'center',
-                            paddingLeft: CssVar.space(2)
+                            alignItems: 'center'
                         }}
                     >
                         <Text>
@@ -95,7 +98,11 @@ export const SwitchAccountButton = (): ReactNode => {
         options.push(
             <ListItem
                 key={'$add'}
-                icon={<MdPersonAdd size={24} />}
+                icon={
+                    <div style={{ display: 'flex', justifyContent: 'center', width: '32px' }}>
+                        <MdPersonAdd size={24} />
+                    </div>
+                }
                 onClick={() => {
                     setNewProfileURI(semantics.profile(client.ccid, Date.now().toString()))
                 }}
@@ -113,6 +120,7 @@ export const SwitchAccountButton = (): ReactNode => {
                     if (!client) return
                     setMenuOpen(true)
                 }}
+                style={{ margin: '0 -6px' }}
             >
                 <HiSwitchHorizontal size={20} color={CssVar.backdropText} />
             </IconButton>

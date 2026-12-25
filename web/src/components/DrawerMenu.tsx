@@ -77,24 +77,26 @@ export const DrawerMenu = (props: Props) => {
                             style={{
                                 display: 'flex',
                                 alignItems: 'center',
-                                gap: CssVar.space(2)
+                                gap: CssVar.space(3)
                             }}
                         >
-                            <Avatar ccid={client?.ccid || ''} src={client?.profile.avatar} />
-                            <Text>
+                            <Avatar
+                                ccid={client?.ccid || ''}
+                                src={client?.profile.avatar}
+                                style={{ width: '32px', height: '32px' }}
+                            />
+                            <Text style={{ flex: 1, minWidth: 0 }}>
                                 <ProfileName document={client?.profileDocument} />
                             </Text>
-                            <div style={{ flex: 1 }} />
                             <SwitchAccountButton />
                         </div>
-                        <Text variant="caption">{client?.server.domain || 'Unknown Server'}</Text>
                     </div>
                     {!homeStatus.online && (
                         <div style={{ padding: `0 ${CssVar.space(2)}` }}>
                             <ConnectionStatus />
                         </div>
                     )}
-                    <Divider />
+                    <Divider style={{ borderColor: `rgb(from ${CssVar.backdropText} r g b / 0.2)` }} />
                     <List
                         dense
                         disablePadding
@@ -127,10 +129,11 @@ export const DrawerMenu = (props: Props) => {
                         </ListItem>
                     </List>
                     <div style={{ flex: 1 }} />
-                    <Divider />
+                    <Divider style={{ borderColor: `rgb(from ${CssVar.backdropText} r g b / 0.2)` }} />
                     <div
                         style={{
-                            fontSize: '0.6rem',
+                            fontSize: '0.75rem',
+                            whiteSpace: 'nowrap',
                             padding: CssVar.space(1),
                             textAlign: 'center'
                         }}

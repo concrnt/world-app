@@ -13,7 +13,7 @@ export const OnelineMessageLayout = (props: Props) => {
             style={{
                 display: 'flex',
                 flexDirection: 'row',
-                gap: '8px',
+                gap: '12px',
                 fontSize: '0.75rem',
                 width: '100%',
                 overflow: 'hidden',

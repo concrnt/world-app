@@ -863,7 +863,7 @@
             "addAccount": "Add account",
             "addProfile": "Add profile",
             "switchAccount": "Switch account",
-            "switchProfileTitle": "Switch Profile",
+            "switchProfileTitle": "Profiles",
             "createNewProfile": "Create New Profile"
         },
         "subkeyInvalidDrawer": {
@@ -1040,7 +1040,7 @@
             "confirmDeleteList": "Delete list",
             "confirmDeleteListDescription": "Are you sure you want to delete this list? All of its items will be deleted.",
             "listName": "List name",
-            "excludeSelf": "Exclude your own posts",
+            "includeSelf": "Include yourself in the list",
             "containedTimelines": "Included timelines",
             "community": "Community",
             "user": "User",

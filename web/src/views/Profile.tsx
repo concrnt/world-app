@@ -38,7 +38,7 @@ import { PrivateContentDoor } from '../components/PrivateContentDoor'
 import { MdGridView, MdViewAgenda } from 'react-icons/md'
 import { useMediaProxy } from '../contexts/MediaProxy'
 import { useIsMobile } from '../hooks/useIsMobile'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 interface Props {
     ccid: string
@@ -249,7 +249,11 @@ const Body = (props: BodyProps) => {
     const [mutedUsers, setMutedUsers] = usePreference('mutedUsers')
     const isMuting = mutedUsers.includes(props.ccid)
 
-    const [tab, setTab] = useState<'posts' | 'media' | 'activity'>('posts')
+    const location = useLocation()
+    const hash = location.hash.slice(1)
+    const tab = hash === 'media' || hash === 'activity' ? hash : 'posts'
+    const setTab = (tab: 'posts' | 'media' | 'activity') =>
+        navigate({ search: location.search, hash: tab }, { replace: true })
     // Mediaタブの表示形式。端末ごとに記憶する
     const [mediaView, setMediaView] = usePersistent<'list' | 'grid'>('profile-media-view', 'grid')
 

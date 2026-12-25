@@ -15,7 +15,7 @@ export const MessageLayout = (props: Props) => {
             style={{
                 display: 'flex',
                 flexDirection: 'row',
-                gap: '8px',
+                gap: '12px',
                 overflow: 'hidden',
                 userSelect: props.detail ? 'text' : undefined,
                 WebkitUserSelect: props.detail ? 'text' : undefined
@@ -25,7 +25,7 @@ export const MessageLayout = (props: Props) => {
                 if (!props.detail) props.onClick?.()
             }}
         >
-            <div style={{ flexShrink: 0, marginTop: '5px' }}>{props.left}</div>
+            <div style={{ flexShrink: 0, marginTop: '4px' }}>{props.left}</div>
             <div
                 style={{
                     display: 'flex',
