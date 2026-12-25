@@ -841,6 +841,10 @@
             "preview": "Preview",
             "currentlyInUse": "This theme is currently in use"
         },
+        "emojiPackEmbed": {
+            "add": "Add to your collection",
+            "added": "Already added"
+        },
         "emojiPackImporter": {
             "title": "Import from v1",
             "description": "Paste the JSON (an array of emoji package URLs) exported with \"Copy all\" in the v1 emoji settings. Packages that are already added will be skipped.",

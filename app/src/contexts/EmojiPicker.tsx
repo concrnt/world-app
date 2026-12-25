@@ -25,6 +25,8 @@ export interface Emoji {
 export interface RawEmojiPackage {
     name: string
     iconURL: string
+    description?: string
+    credits?: string
     emojis: Emoji[]
 }
 

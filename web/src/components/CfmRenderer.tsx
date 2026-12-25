@@ -1,6 +1,6 @@
 import { type ReactNode, useContext, useEffect, useMemo, useState } from 'react'
 import cfm from '@concrnt/cfm'
-import { CCImage, Codeblock, CssVar, EmojipackCard, IconButton, migrateTheme, Text, ThemeCard } from '@concrnt/ui'
+import { CCImage, Codeblock, CssVar, IconButton, migrateTheme, Text, ThemeCard } from '@concrnt/ui'
 import { useThemeLibrary } from '../contexts/Theme'
 import { EmojiPickerContext, type EmojiPackage } from '../contexts/EmojiPicker'
 import { useMediaViewer } from '../contexts/MediaViewer'
@@ -8,6 +8,7 @@ import { useRenderedBody } from '../contexts/RenderedBody'
 import { CCUserChip } from './CCUserChip'
 import { TimelineChip } from './TimelineChip'
 import { ExternalLink } from './ExternalLink'
+import { EmojiPackEmbed } from './EmojiPackEmbed'
 
 // ClientProviderの外(/welcome のDummyMessage等)で描く場合、メンション/タイムライン参照を含む本文は
 // CCUserChip/TimelineChipがclientを要求するため渡さないこと
@@ -90,56 +91,11 @@ const EmojiPackBlock = ({ url }: { url: string }): ReactNode => {
         updateBody?.()
     }, [pack, updateBody])
 
-    if (!pack || !picker) {
+    if (!pack) {
         return <Text>[Emoji Pack: {url}]</Text>
     }
 
-    const added = picker.packageURLs.includes(url)
-
-    return (
-        <EmojipackCard
-            pack={pack}
-            action={
-                <IconButton
-                    disabled={added}
-                    onClick={(e) => {
-                        e.stopPropagation()
-                        void picker.addEmojiPackage(url)
-                    }}
-                    style={{ color: CssVar.contentText, opacity: added ? 0.4 : 1 }}
-                >
-                    {added ? (
-                        <svg
-                            width="20"
-                            height="20"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                        >
-                            <polyline points="20 6 9 17 4 12" />
-                        </svg>
-                    ) : (
-                        <svg
-                            width="20"
-                            height="20"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                        >
-                            <line x1="12" y1="5" x2="12" y2="19" />
-                            <line x1="5" y1="12" x2="19" y2="12" />
-                        </svg>
-                    )}
-                </IconButton>
-            }
-        />
-    )
+    return <EmojiPackEmbed pack={pack} />
 }
 
 export interface EmojiLite {

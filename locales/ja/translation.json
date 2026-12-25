@@ -840,6 +840,10 @@
             "preview": "プレビュー",
             "currentlyInUse": "現在このテーマを使用しています"
         },
+        "emojiPackEmbed": {
+            "add": "コレクションに追加",
+            "added": "追加済み"
+        },
         "emojiPackImporter": {
             "title": "v1からインポート",
             "description": "v1の絵文字設定で「全部コピー」したJSON(絵文字パッケージURLの配列)を貼り付けてください。すでに追加済みのパッケージはスキップします。",
