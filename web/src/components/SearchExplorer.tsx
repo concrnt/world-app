@@ -21,7 +21,7 @@ import { Select } from './Select'
 import { Subscription } from './Subscription'
 import { CCUserAvatar } from './CCUserAvatar'
 import { MdArrowDropDown, MdCheck, MdChevronLeft, MdChevronRight, MdPlaylistAdd } from 'react-icons/md'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { ErrorBoundary } from 'react-error-boundary'
 import { useResource } from '../hooks/useResource'
 import { SearchQueryField } from './SearchQueryField'
@@ -175,7 +175,16 @@ export const SearchExplorer = (props: SearchExplorerProps) => {
 
     // in: フィルター(投稿検索にしか効かない)を持ち込まれたら投稿タブ、それ以外は検索語が無くても一覧が出るコミュニティタブから始める
     const [initial] = useState(() => parseSearchQuery(props.initialQuery ?? ''))
-    const [tab, setTab] = useState<SearchTab>(initial.filters.some((f) => f.kind === 'in') ? 'posts' : 'communities')
+    const location = useLocation()
+    const navigate = useNavigate()
+    const hash = location.hash.slice(1)
+    const tab: SearchTab =
+        hash === 'posts' || hash === 'users' || hash === 'communities'
+            ? hash
+            : initial.filters.some((f) => f.kind === 'in')
+              ? 'posts'
+              : 'communities'
+    const setTab = (tab: SearchTab) => navigate({ search: location.search, hash: tab }, { replace: true })
     const { client } = useClient()
     // ゲスト(ccid空)にはフォロー先が無いので、フォロー中の人が活発な一覧は出さない
     const viewer = client.isGuest ? undefined : client.ccid
@@ -225,7 +234,7 @@ export const SearchExplorer = (props: SearchExplorerProps) => {
         filtersRef.current = next
         setFiltersState(next)
         setSearchQuery(composeSearchQuery(next, textRef.current))
-        if (addedIn) setTab('posts')
+        if (addedIn) void setTab('posts')
     }
 
     const submitSearch = () => {

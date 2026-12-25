@@ -6,7 +6,7 @@ import { View } from '../../components/View'
 import { Header } from '../../components/Header'
 import type { ScrollViewHandle } from '../../types/ScrollView'
 import { useClient } from '../../contexts/Client'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 import { QueryTimeline } from '../../components/QueryTimeline'
 import { MediaGridTimeline } from '../../components/MediaGridTimeline'
@@ -182,7 +182,11 @@ const Body = (props: BodyProps) => {
 
     const navigate = useNavigate()
 
-    const [tab, setTab] = useState<'posts' | 'media' | 'activity'>('posts')
+    const location = useLocation()
+    const hash = location.hash.slice(1)
+    const tab = hash === 'media' || hash === 'activity' ? hash : 'posts'
+    const setTab = (tab: 'posts' | 'media' | 'activity') =>
+        navigate({ search: location.search, hash: tab }, { replace: true })
 
     const scrollRef = useRef<ScrollViewHandle>(null)
     const frameRef = useRef<HTMLDivElement>(null)
