@@ -632,6 +632,7 @@
             "modeMarkdown": "マークダウン",
             "modeMedia": "メディア",
             "sending": "送信中...",
+            "submitFailed": "投稿に失敗しました",
             "submitReply": "リプライ",
             "submitReroute": "リルート",
             "submit": "カレント",
@@ -839,6 +840,10 @@
             "variantLabel": "表示タイプ",
             "preview": "プレビュー",
             "currentlyInUse": "現在このテーマを使用しています"
+        },
+        "emojiPackEmbed": {
+            "add": "コレクションに追加",
+            "added": "追加済み"
         },
         "emojiPackImporter": {
             "title": "v1からインポート",

@@ -1,9 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
+import { IconButton, ThemeCard } from '@concrnt/ui'
 import { useTranslation } from 'react-i18next'
 import { type Summary, useUrlSummary } from '../contexts/UrlSummary'
 import { useMediaProxy } from '../contexts/MediaProxy'
+import { EmojiPickerContext, type EmojiPackage } from '../contexts/EmojiPicker'
+import { useThemeLibrary } from '../contexts/Theme'
 import { CssVar } from '../types/Theme'
 import { ExternalLink } from './ExternalLink'
+import { EmojiPackEmbed } from './EmojiPackEmbed'
 
 interface Props {
     url: string
@@ -33,6 +37,19 @@ export const UrlSummaryCard = (props: Props) => {
     }, [props.url, service, given])
 
     const preview = given ?? fetched
+
+    // EmojiPickerProvider/ThemeProviderの外(guest/welcome)ではundefined: 通常のカードに落とす/取込ボタンを出さない
+    const picker = useContext(EmojiPickerContext)
+    const { importTheme } = useThemeLibrary()
+    const [pack, setPack] = useState<EmojiPackage | null>(null)
+    const isEmojipack = preview?.emojipack
+    const loadEmojiPackage = picker?.loadEmojiPackage
+
+    useEffect(() => {
+        if (!isEmojipack || !loadEmojiPackage) return
+        void loadEmojiPackage(props.url).then(setPack)
+    }, [props.url, isEmojipack, loadEmojiPackage])
+
     if (errored || (!service && !preview)) return null
 
     let hostname = ''
@@ -98,6 +115,43 @@ export const UrlSummaryCard = (props: Props) => {
                     />
                 </div>
             </div>
+        )
+    }
+
+    if (pack) return <EmojiPackEmbed pack={pack} />
+
+    const theme = preview.theme
+    if (theme) {
+        return (
+            <ThemeCard
+                theme={theme}
+                action={
+                    importTheme && (
+                        <IconButton
+                            onClick={(e) => {
+                                e.stopPropagation()
+                                void importTheme(theme)
+                            }}
+                            style={{ color: theme.content.text }}
+                        >
+                            <svg
+                                width="20"
+                                height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            >
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 10 12 15 17 10" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                        </IconButton>
+                    )
+                }
+            />
         )
     }
 

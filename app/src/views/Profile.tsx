@@ -598,7 +598,7 @@ const Body = (props: BodyProps) => {
                         <Text>{t('noDescription')}</Text>
                     )}
                 </div>
-                <ProfileLinks links={props.links} pageURL={isMe ? linksPageURL : undefined} />
+                <ProfileLinks links={props.links} pageURL={linksPageURL} isMe={isMe} />
             </ProfileHeader>
             {!restricted && (
                 <>

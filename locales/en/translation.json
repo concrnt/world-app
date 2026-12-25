@@ -633,6 +633,7 @@
             "modeMarkdown": "Markdown",
             "modeMedia": "Media",
             "sending": "Sending...",
+            "submitFailed": "Failed to post",
             "submitReply": "Reply",
             "submitReroute": "Reroute",
             "submit": "Post",
@@ -840,6 +841,10 @@
             "variantLabel": "Display type",
             "preview": "Preview",
             "currentlyInUse": "This theme is currently in use"
+        },
+        "emojiPackEmbed": {
+            "add": "Add to your collection",
+            "added": "Already added"
         },
         "emojiPackImporter": {
             "title": "Import from v1",

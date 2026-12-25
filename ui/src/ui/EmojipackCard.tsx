@@ -1,25 +1,13 @@
-import { type ReactNode } from 'react'
 import { CssVar } from '../types/Theme'
 import { Text } from './Text'
 import { CCImage } from '../contexts/CCImage'
 
-// Minimal shape needed to render an emoji package card. A fetched emoji package
-// (name/iconURL/emojis[]) is structurally assignable to this.
-export interface EmojipackLite {
-    name: string
-    iconURL: string
-    emojis: { shortcode: string; imageURL: string }[]
-}
-
 interface Props {
-    pack: EmojipackLite
+    pack: { name: string; iconURL: string }
     onClick?: (event: React.MouseEvent<HTMLDivElement>) => void
-    action?: ReactNode
 }
 
 export const EmojipackCard = (props: Props) => {
-    const previews = props.pack.emojis?.slice(0, 8) ?? []
-
     return (
         <div
             style={{
@@ -30,7 +18,8 @@ export const EmojipackCard = (props: Props) => {
                 alignItems: 'center',
                 gap: '12px',
                 backgroundColor: CssVar.contentBackground,
-                border: `1px solid ${CssVar.divider}`
+                border: `1px solid ${CssVar.divider}`,
+                cursor: 'pointer'
             }}
             onClick={props.onClick}
         >
@@ -40,34 +29,34 @@ export const EmojipackCard = (props: Props) => {
                 alt={props.pack.name}
                 style={{ width: '40px', height: '40px', objectFit: 'contain', flexShrink: 0 }}
             />
-            <div style={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                <Text
-                    style={{
-                        color: CssVar.contentText,
-                        textTransform: 'none',
-                        textOverflow: 'ellipsis',
-                        display: 'block',
-                        overflow: 'hidden',
-                        whiteSpace: 'nowrap'
-                    }}
-                >
-                    {props.pack.name || 'Unnamed Pack'}
-                </Text>
-                {previews.length > 0 && (
-                    <div style={{ display: 'flex', gap: '4px', overflow: 'hidden' }}>
-                        {previews.map((emoji, i) => (
-                            <CCImage
-                                key={`${emoji.shortcode}-${i}`}
-                                src={emoji.imageURL}
-                                maxHeight={128}
-                                alt={emoji.shortcode}
-                                style={{ width: '20px', height: '20px', objectFit: 'contain', flexShrink: 0 }}
-                            />
-                        ))}
-                    </div>
-                )}
-            </div>
-            {props.action}
+            <Text
+                style={{
+                    flexGrow: 1,
+                    minWidth: 0,
+                    color: CssVar.contentText,
+                    textTransform: 'none',
+                    textOverflow: 'ellipsis',
+                    display: 'block',
+                    overflow: 'hidden',
+                    whiteSpace: 'nowrap'
+                }}
+            >
+                {props.pack.name || 'Unnamed Pack'}
+            </Text>
+            <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke={CssVar.contentText}
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                style={{ flexShrink: 0 }}
+            >
+                <circle cx="11" cy="11" r="7" />
+                <line x1="21" y1="21" x2="16" y2="16" />
+            </svg>
         </div>
     )
 }

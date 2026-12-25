@@ -43,6 +43,7 @@ import { FaMarkdown } from 'react-icons/fa'
 import { uploadImage } from '../utils/uploadImage'
 import { computeBlurhash } from '../utils/computeBlurhash'
 import { useHaptics } from '../contexts/Haptics'
+import { message } from '@tauri-apps/plugin-dialog'
 import { MdSend } from 'react-icons/md'
 import { MdEmojiEmotions } from 'react-icons/md'
 import type { Emoji } from '../contexts/EmojiPicker'
@@ -569,6 +570,7 @@ export const Composer = (props: Props) => {
             success = true
         } catch (error) {
             console.error('Submit error:', error)
+            void message(String(error), { title: t('submitFailed'), kind: 'error' })
         } finally {
             setUploading(false)
             setUploadProgress({})
