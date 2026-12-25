@@ -269,7 +269,15 @@ const Body = (props: BodyProps) => {
                         <Text>{t('noDescription')}</Text>
                     )}
                 </div>
-                <ProfileLinks links={links} />
+                <ProfileLinks
+                    links={links}
+                    pageURL={
+                        window.location.origin +
+                        profilePath(props.ccid, props.profileName, props.user.alias, props.user.domain) +
+                        '/links'
+                    }
+                    isMe={false}
+                />
             </ProfileHeader>
             {!restricted && (
                 <>
