@@ -633,6 +633,7 @@
             "modeMarkdown": "Markdown",
             "modeMedia": "Media",
             "sending": "Sending...",
+            "submitFailed": "Failed to post",
             "submitReply": "Reply",
             "submitReroute": "Reroute",
             "submit": "Post",

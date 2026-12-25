@@ -632,6 +632,7 @@
             "modeMarkdown": "マークダウン",
             "modeMedia": "メディア",
             "sending": "送信中...",
+            "submitFailed": "投稿に失敗しました",
             "submitReply": "リプライ",
             "submitReroute": "リルート",
             "submit": "カレント",
