@@ -224,7 +224,8 @@ const CommunityCreator = ({
             policy: {
                 entries: [
                     {
-                        url: 'https://policy.concrnt.world/t/write-public.json'
+                        url: 'https://policy.concrnt.world/t/write-public.json',
+                        key: './*'
                     }
                 ]
             }

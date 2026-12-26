@@ -301,7 +301,9 @@ export const ClientProvider = (props: Props): ReactNode => {
                                         schema: 'https://schemas.concrnt.net/utils/settings',
                                         value: preference,
                                         createdAt: new Date(),
-                                        policy: { entries: [{ url: 'https://policy.concrnt.world/private.json' }] }
+                                        policy: {
+                                            entries: [{ url: 'https://policy.concrnt.world/private.json', key: '.' }]
+                                        }
                                     })
                                 }
 

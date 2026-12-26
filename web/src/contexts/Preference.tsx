@@ -158,7 +158,8 @@ export function usePreference<K extends keyof Preference>(
                 policy: {
                     entries: [
                         {
-                            url: 'https://policy.concrnt.world/private.json'
+                            url: 'https://policy.concrnt.world/private.json',
+                            key: '.'
                         }
                     ]
                 }

@@ -174,6 +174,7 @@ export const Bluesky = () => {
                             entries: [
                                 {
                                     url: 'https://policy.concrnt.world/t/allow-writers.json',
+                                    key: './*',
                                     params: {
                                         entities: [info.serviceCcid]
                                     }
@@ -220,7 +221,7 @@ export const Bluesky = () => {
             // allow-writers系entryは全て除去して正規形1本に置換(誤IDに書き込み権を残さない)。
             // restrict-readers等の他entryは温存
             const entries = (doc?.policy?.entries ?? []).filter((e: PolicyEntry) => e.url !== allowWriters)
-            entries.push({ url: allowWriters, params: { entities: [fresh.serviceCcid] } })
+            entries.push({ url: allowWriters, key: './*', params: { entities: [fresh.serviceCcid] } })
             await client.api.commit({
                 kind: 'record' as const,
                 key: inboxUri,
