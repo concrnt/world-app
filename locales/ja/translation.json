@@ -633,6 +633,8 @@
             "modeMedia": "メディア",
             "sending": "送信中...",
             "submitFailed": "投稿に失敗しました",
+            "attachFailed": "添付に失敗しました",
+            "uploadFailed": "アップロードに失敗しました",
             "submitReply": "リプライ",
             "submitReroute": "リルート",
             "submit": "カレント",
@@ -1146,6 +1148,11 @@
         }
     },
     "utils": {
+        "showError": {
+            "report": "匿名で報告する",
+            "reportSent": "レポートを送信しました。ありがとうございます！",
+            "reportFailed": "レポートの送信に失敗しました"
+        },
         "humanReadableTimeDiff": {
             "justNow": "たった今",
             "secondsAgo": "{{n}}秒前",

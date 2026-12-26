@@ -43,7 +43,7 @@ import { FaMarkdown } from 'react-icons/fa'
 import { uploadImage } from '../utils/uploadImage'
 import { computeBlurhash } from '../utils/computeBlurhash'
 import { useHaptics } from '../contexts/Haptics'
-import { message } from '@tauri-apps/plugin-dialog'
+import { showError } from '../utils/showError'
 import { MdSend } from 'react-icons/md'
 import { MdEmojiEmotions } from 'react-icons/md'
 import type { Emoji } from '../contexts/EmojiPicker'
@@ -202,7 +202,24 @@ export const Composer = (props: Props) => {
     }
 
     // ファイル選択・ペースト・ドロップの3入口から共通で呼ばれる受け入れ口
-    const addFiles = async (selected: File[]) => {
+    const addFiles = async (picked: File[]) => {
+        // 選んでから時間が経つと Android の WebView が読めなくなる写真があるので、参照を持ち続けず選択時点で中身を写し取っておく。
+        // 動画は写し終えるまでの待ちが問題の無い環境でも増えるので対象にしていない
+        const selected = await Promise.all(
+            picked.map(async (file) => {
+                if (!file.type.startsWith('image/')) return file
+                const blob = await new Response(file.stream()).blob().catch((error) => {
+                    throw new Error(
+                        `${error}\n${file.name} (${file.type}, ${file.size} bytes, lastModified ${new Date(file.lastModified).toISOString()})`
+                    )
+                })
+                return new File([blob], file.name, { type: file.type, lastModified: file.lastModified })
+            })
+        ).catch((error) => {
+            void showError(t('attachFailed'), error)
+        })
+        if (!selected) return
+
         if (props.mode === 'reply' || editorMode === 'markdown') {
             // リプライ中、またはすでにドラフトがインラインでメディアを扱っている場合は
             // その場でアップロードしてタグを挿入する。そうでなければmediaモードへ切り替える
@@ -231,6 +248,7 @@ export const Composer = (props: Props) => {
                     }
                 } catch (error) {
                     console.error('Upload error:', error)
+                    void showError(t('uploadFailed'), error)
                 } finally {
                     setUploading(false)
                     setUploadProgress({})
@@ -325,6 +343,7 @@ export const Composer = (props: Props) => {
                     setDraft((prev) => (prev === '' ? tags.join('\n') : prev + '\n' + tags.join('\n')))
                 } catch (error) {
                     console.error('Media conversion error:', error)
+                    void showError(t('uploadFailed'), error)
                     return
                 } finally {
                     setUploading(false)
@@ -570,7 +589,7 @@ export const Composer = (props: Props) => {
             success = true
         } catch (error) {
             console.error('Submit error:', error)
-            void message(String(error), { title: t('submitFailed'), kind: 'error' })
+            void showError(t('submitFailed'), error)
         } finally {
             setUploading(false)
             setUploadProgress({})

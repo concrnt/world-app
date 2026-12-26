@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { type FallbackProps } from 'react-error-boundary'
 import { useTranslation } from 'react-i18next'
 import { deleteAllResourceCaches } from '../lib/cache'
+import { reportWebhook } from '../utils/reportWebhook'
 
 import buildTime from '~build/time'
 import { branch, sha } from '~build/git'
@@ -115,23 +116,12 @@ sha: ${sha}
 buildTime: ${buildTime.toLocaleString()}`
 
     const sendReport = (): void => {
-        // Obfuscated only to keep crawlers from picking the webhook up out of the repo.
-        // Regenerate with: btoa(url.split('').map((c, i) => String.fromCharCode(c.charCodeAt(0) ^ key.charCodeAt(i % key.length))).join(''))
-        const source =
-            'CxsaEwFUWwIBBBYRCBcKTRpCBkYVEwZBFBcMHEIKBhZdVlZcVE8cUl9BVVZaU0dfTRhUWUpCJCtfJQNhDxwjWwY5MBQxOx4dQC8fLCBfCxR8JF9ECF09GyIHTFtINVItNio3JzR+GyAdLANYLwc/F10jDyc6NyMLOQ=='
-        const key = 'concrnt-emergency-kit'
-        const url = window
-            .atob(source)
-            .split('')
-            .map((c, i) => String.fromCharCode(c.charCodeAt(0) ^ key.charCodeAt(i % key.length)))
-            .join('')
-
-        if (!url.startsWith('https://')) {
+        if (!reportWebhook.startsWith('https://')) {
             setReportStatus(t('reportFailed'))
             return
         }
 
-        fetch(url, {
+        fetch(reportWebhook, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ content: report })

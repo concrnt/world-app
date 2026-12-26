@@ -11,7 +11,9 @@ const COMPONENT_Y = 3
 export const computeBlurhash = async (file: Blob): Promise<string | undefined> => {
     if (!file.type.startsWith('image/')) return undefined
 
-    const bitmap = await createImageBitmap(file)
+    const bitmap = await createImageBitmap(file).catch((error) => {
+        throw new Error(`${error}\nblurhash (${file.type}, ${file.size} bytes)`)
+    })
 
     const aspect = bitmap.width / bitmap.height
     const width = aspect >= 1 ? RESIZE : Math.round(RESIZE * aspect)
