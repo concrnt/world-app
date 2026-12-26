@@ -105,6 +105,7 @@ export const PolicyEditor = (props: Props) => {
                         onClick={() => {
                             const newEntry: PolicyEntry = {
                                 url: '',
+                                key: './*',
                                 params: {}
                             }
                             props.setPolicy({
@@ -130,8 +131,8 @@ const Entry = (props: { entry: PolicyEntry; updateEntry: (entry: PolicyEntry) =>
             .then((e) => e.json())
             .then((e) => {
                 if (e.versions) {
-                    if (e.versions['2025-12-23']) {
-                        setPolicyJson(e.versions['2025-12-23'])
+                    if (e.versions['2026-12-26']) {
+                        setPolicyJson(e.versions['2026-12-26'])
                     }
                 }
             })
@@ -148,6 +149,11 @@ const Entry = (props: { entry: PolicyEntry; updateEntry: (entry: PolicyEntry) =>
             <TextField
                 value={props.entry.url}
                 onChange={(e) => props.updateEntry({ ...props.entry, url: e.target.value })}
+            />
+            <TextField
+                value={props.entry.key ?? ''}
+                placeholder="*"
+                onChange={(e) => props.updateEntry({ ...props.entry, key: e.target.value })}
             />
             {schema && (
                 <CCEditor
