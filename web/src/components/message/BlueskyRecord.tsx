@@ -31,6 +31,7 @@ interface Props {
     post?: BskyPostView
     message?: Message<AtprotoRecordSchema>
     detail?: boolean
+    disableFooterAndLink?: boolean
     rerouted?: Message<RerouteMessageSchema>
 }
 
@@ -50,6 +51,7 @@ export const BlueskyRecord = (props: Props) => {
                 message={props.message}
                 detail={props.detail}
                 rerouted={props.rerouted}
+                disableFooterAndLink={props.disableFooterAndLink}
             />
         </Suspense>
     )
@@ -70,6 +72,7 @@ const Post = (props: {
     postPromise: Promise<BskyPostView | null>
     message?: Message<AtprotoRecordSchema>
     detail?: boolean
+    disableFooterAndLink?: boolean
     rerouted?: Message<RerouteMessageSchema>
 }) => {
     const navigate = useNavigate()
@@ -120,18 +123,23 @@ const Post = (props: {
             )}
             <MessageLayout
                 detail={props.detail}
-                onClick={() => {
-                    // concrnt側のメッセージがあればネイティブ同等の詳細ビュー(リプライ/リアクション一覧付き)へ
-                    if (props.message) {
-                        navigate(postPath(props.message.uri))
-                    } else {
-                        navigate('/bluesky/view/' + encodeURIComponent(post.uri))
-                    }
-                }}
+                onClick={
+                    props.disableFooterAndLink
+                        ? undefined
+                        : () => {
+                              // concrnt側のメッセージがあればネイティブ同等の詳細ビュー(リプライ/リアクション一覧付き)へ
+                              if (props.message) {
+                                  navigate(postPath(props.message.uri))
+                              } else {
+                                  navigate('/bluesky/view/' + encodeURIComponent(post.uri))
+                              }
+                          }
+                }
                 left={
                     <div
                         onClick={(e) => {
                             e.stopPropagation()
+                            if (props.disableFooterAndLink) return
                             navigate('/bluesky/view/' + encodeURIComponent(post.author.did))
                         }}
                     >
@@ -208,7 +216,9 @@ const Post = (props: {
                                 {t('openRemote')}
                             </ExternalLink>
                         )}
-                        {props.message && <MessageFooter message={props.message} rerouted={props.rerouted} />}
+                        {props.message && !props.disableFooterAndLink && (
+                            <MessageFooter message={props.message} rerouted={props.rerouted} />
+                        )}
                     </MessageTranslationProvider>
                 </RenderedBodyProvider>
             </MessageLayout>

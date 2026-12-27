@@ -654,33 +654,6 @@ export const Composer = (props: Props) => {
                 </List>
             </Popover>
 
-            {/* リプライ/リルート対象の表示 */}
-            {props.targetMessage && (
-                <div
-                    style={{
-                        padding: '8px',
-                        borderRadius: CssVar.round(1),
-                        borderLeft: '3px solid',
-                        borderLeftColor: CssVar.contentLink,
-                        fontSize: '14px'
-                    }}
-                >
-                    <div style={{ fontWeight: 'bold', marginBottom: '4px' }}>
-                        {props.targetMessage.authorProfile?.username}
-                    </div>
-                    <div
-                        style={{
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
-                            opacity: 0.8
-                        }}
-                    >
-                        {props.targetMessage.value.body}
-                    </div>
-                </div>
-            )}
-
             {/* リルートモードではテキストエリアを非表示 */}
             {props.mode !== 'reroute' && (
                 <textarea

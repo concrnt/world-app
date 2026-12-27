@@ -6,5 +6,6 @@ export interface MessageProps<T> {
     lastUpdated?: number
     forceExpanded?: boolean
     detail?: boolean
+    disableFooterAndLink?: boolean
     rerouted?: Message<RerouteMessageSchema>
 }

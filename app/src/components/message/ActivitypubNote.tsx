@@ -40,6 +40,7 @@ interface Props {
     message?: Message<ApNoteSchema>
     forceExpanded?: boolean
     detail?: boolean
+    disableFooterAndLink?: boolean
     rerouted?: Message<RerouteMessageSchema>
 }
 
@@ -70,6 +71,7 @@ export const ActivitypubNote = (props: Props) => {
                 forceExpanded={props.forceExpanded}
                 detail={props.detail}
                 rerouted={props.rerouted}
+                disableFooterAndLink={props.disableFooterAndLink}
             />
         </Suspense>
     )
@@ -82,6 +84,7 @@ const Note = (props: {
     message?: Message<ApNoteSchema>
     forceExpanded?: boolean
     detail?: boolean
+    disableFooterAndLink?: boolean
     rerouted?: Message<RerouteMessageSchema>
 }) => {
     const { t } = useTranslation('', { keyPrefix: 'components.activitypubNote' })
@@ -171,18 +174,23 @@ const Note = (props: {
             )}
             <MessageLayout
                 detail={props.detail}
-                onClick={() => {
-                    // concrnt側のメッセージがあればネイティブ同等の詳細ビュー(リプライ/リアクション一覧付き)へ
-                    if (props.message) {
-                        push(<PostView uri={props.message.uri} />)
-                    } else {
-                        push(<ApView uri={note.id} />)
-                    }
-                }}
+                onClick={
+                    props.disableFooterAndLink
+                        ? undefined
+                        : () => {
+                              // concrnt側のメッセージがあればネイティブ同等の詳細ビュー(リプライ/リアクション一覧付き)へ
+                              if (props.message) {
+                                  push(<PostView uri={props.message.uri} />)
+                              } else {
+                                  push(<ApView uri={note.id} />)
+                              }
+                          }
+                }
                 left={
                     <div
                         onClick={(e) => {
                             e.stopPropagation()
+                            if (props.disableFooterAndLink) return
                             if (note.attributedTo) push(<ApView uri={note.attributedTo} />)
                         }}
                     >
@@ -278,7 +286,9 @@ const Note = (props: {
                             </ExternalLink>
                         )}
                         {showMessageURI && <Text variant="caption">{props.noteURL}</Text>}
-                        {props.message && <MessageFooter message={props.message} rerouted={props.rerouted} />}
+                        {props.message && !props.disableFooterAndLink && (
+                            <MessageFooter message={props.message} rerouted={props.rerouted} />
+                        )}
                     </MessageTranslationProvider>
                 </RenderedBodyProvider>
             </MessageLayout>

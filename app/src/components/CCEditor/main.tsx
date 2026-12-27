@@ -55,21 +55,11 @@ export const CCEditor = (props: Props) => {
         if (props.schema || !props.schemaURL) return
         fetchWithTimeout(props.schemaURL, { method: 'GET' })
             .then((e) => e.json())
-            .then((e) => {
-                setSchema(e)
-                // if not compatible, reset form data
-                if (props.value) {
-                    const errors = validator.rawValidation(schema, props.value)
-                    if (errors.errors && errors.errors.length > 0) {
-                        props.setValue({})
-                    }
-                }
-            })
+            .then(setSchema)
             .catch(() => {
                 setSchema(undefined)
             })
-        // oxlint-disable-next-line react-hooks/exhaustive-deps -- スキーマの取得は URL が変わったときだけ(value を依存に入れると入力のたびに取り直す)
-    }, [props.schemaURL])
+    }, [props.schema, props.schemaURL])
 
     return (
         <div>

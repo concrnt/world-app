@@ -24,7 +24,8 @@ import type {
     LikeAssociationSchema,
     FollowAckSchema,
     AtprotoFollowNotifySchema,
-    ReadAccessRequestAssociationSchema
+    ReadAccessRequestAssociationSchema,
+    MediaMessageSchema
 } from '@concrnt/worldlib'
 import { Schemas } from '@concrnt/worldlib'
 import { MessageContainer, MessageSnapshotContext } from './message'
@@ -38,6 +39,7 @@ import { MessageSkeleton } from './message/MessageSkeleton'
 import { Loading } from './message/Loading'
 import { RenderError } from './message/RenderError'
 import { ErrorBoundary } from 'react-error-boundary'
+import { Blurhash } from 'react-blurhash'
 import { MdStar, MdEmojiEmotions, MdPersonAdd, MdLock } from 'react-icons/md'
 import { useStack } from '../layouts/Stack'
 import { PostView } from '../views/Post'
@@ -628,8 +630,61 @@ const SummarisedLike = (props: { items: Message<LikeAssociationSchema>[] }) => {
                     </div>
                 )}
 
+                {target?.value.medias && <TargetThumbnails medias={target.value.medias} />}
+
                 {!target && <div style={{ opacity: 0.5, fontSize: '12px' }}>{t('loading')}</div>}
             </div>
+        </div>
+    )
+}
+
+// お気に入り・リアクション対象の投稿に付いたメディアのサムネイル。
+// 解除ボタンは置かず、flag付きは常にぼかしたまま出す
+const TargetThumbnails = (props: { medias: NonNullable<MediaMessageSchema['medias']> }) => {
+    const thumbs = props.medias.flatMap((media) => {
+        const src = media.thumbnailURL ?? (media.mediaType.startsWith('image/') ? media.mediaURL : undefined)
+        return src ? [{ media, src }] : []
+    })
+    if (thumbs.length === 0) return null
+
+    return (
+        <div style={{ display: 'flex', flexDirection: 'row', gap: '8px', flexWrap: 'wrap' }}>
+            {thumbs.map(({ media, src }, i) => (
+                <div
+                    key={i}
+                    style={{
+                        width: '75px',
+                        height: '75px',
+                        borderRadius: '4px',
+                        overflow: 'hidden',
+                        backgroundColor: '#111'
+                    }}
+                >
+                    {media.flag && media.blurhash ? (
+                        <Blurhash
+                            hash={media.blurhash}
+                            height={'100%'}
+                            width={'100%'}
+                            punch={1}
+                            resolutionX={32}
+                            resolutionY={32}
+                        />
+                    ) : (
+                        <CCImage
+                            src={src}
+                            maxWidth={media.flag ? 64 : 150}
+                            alt=""
+                            style={{
+                                width: '100%',
+                                height: '100%',
+                                objectFit: 'cover',
+                                // scaleでブラー端の透けを隠す
+                                ...(media.flag ? { filter: 'blur(24px)', transform: 'scale(1.2)' } : {})
+                            }}
+                        />
+                    )}
+                </div>
+            ))}
         </div>
     )
 }
@@ -1068,6 +1123,8 @@ const SummarisedReaction = (props: { items: Message<ReactionAssociationSchema>[]
                         />
                     </div>
                 )}
+
+                {target?.value.medias && <TargetThumbnails medias={target.value.medias} />}
 
                 {!target && <div style={{ opacity: 0.5, fontSize: '12px' }}>{t('loading')}</div>}
             </div>

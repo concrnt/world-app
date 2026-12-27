@@ -28,13 +28,18 @@ export const MediaMessage = (props: MessageProps<MediaMessageSchema>) => {
     return (
         <MessageLayout
             detail={props.detail}
-            onClick={() => {
-                push(<PostView uri={message.uri} />)
-            }}
+            onClick={
+                props.disableFooterAndLink
+                    ? undefined
+                    : () => {
+                          push(<PostView uri={message.uri} />)
+                      }
+            }
             left={
                 <div
                     onClick={(e) => {
                         e.stopPropagation()
+                        if (props.disableFooterAndLink) return
                         push(<ProfileView ccid={message.author} profileName={message.authorProfileName ?? undefined} />)
                     }}
                 >
@@ -78,7 +83,7 @@ export const MediaMessage = (props: MessageProps<MediaMessageSchema>) => {
                     )}
 
                     <MediaGallery medias={message.value.medias ?? []} messageURI={message.uri} />
-                    <MessageFooter message={message} rerouted={props.rerouted} />
+                    {!props.disableFooterAndLink && <MessageFooter message={message} rerouted={props.rerouted} />}
                 </MessageTranslationProvider>
             </RenderedBodyProvider>
         </MessageLayout>
