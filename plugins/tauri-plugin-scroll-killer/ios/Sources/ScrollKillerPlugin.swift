@@ -14,6 +14,12 @@ class ScrollKillerPlugin: Plugin {
         webview.scrollView.contentInsetAdjustmentBehavior = .never
         webview.scrollView.automaticallyAdjustsScrollIndicatorInsets = false
 
+        // iOS 26+ は上端に scroll edge effect が自動でかかり、
+        // ステータスバー周りに WebView の固定背景色が混ざるので切る
+        if #available(iOS 26.0, *) {
+            webview.scrollView.topEdgeEffect.isHidden = true
+        }
+
 /*
         NotificationCenter.default.removeObserver(
             webview,
