@@ -1,7 +1,7 @@
 import { Composer } from '../components/Composer'
 import { MessageContainer } from '../components/message'
 import { MessageSkeleton } from '../components/message/MessageSkeleton'
-import { Suspense, createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { Suspense, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Message } from '@concrnt/worldlib'
 import { AnimatePresence, motion } from 'motion/react'
@@ -207,15 +207,7 @@ const ComposerOverlayMobile = (props: ComposerOverlayProps) => {
 
                             {props.targetMessage && (
                                 <>
-                                    <div style={{ maxHeight: '3rem', overflow: 'auto', flexShrink: 0 }}>
-                                        <Suspense fallback={<MessageSkeleton />}>
-                                            <MessageContainer
-                                                disableFooterAndLink
-                                                uri={props.targetMessage.uri}
-                                                hint={props.targetMessage.hint}
-                                            />
-                                        </Suspense>
-                                    </div>
+                                    <TargetPreview target={props.targetMessage} />
                                     <Divider />
                                 </>
                             )}
@@ -314,13 +306,7 @@ const ComposerOverlayDesktop = (props: ComposerOverlayProps) => {
 
                         {props.targetMessage && (
                             <>
-                                <Suspense fallback={<MessageSkeleton />}>
-                                    <MessageContainer
-                                        disableFooterAndLink
-                                        uri={props.targetMessage.uri}
-                                        hint={props.targetMessage.hint}
-                                    />
-                                </Suspense>
+                                <TargetPreview target={props.targetMessage} />
                                 <Divider />
                             </>
                         )}
@@ -340,6 +326,54 @@ const ComposerOverlayDesktop = (props: ComposerOverlayProps) => {
                 </motion.div>
             )}
         </AnimatePresence>
+    )
+}
+
+// リプライ/リルート先のプレビュー。タップで1行表示と全文表示を切り替える。
+// 切り替え元のクロスフェードと高さの変形を同時に進める
+const TargetPreview = (props: { target: Message<any> }) => {
+    const [full, setFull] = useState(false)
+    const [height, setHeight] = useState<number>()
+    const content = useRef<HTMLDivElement>(null)
+
+    useEffect(() => {
+        const el = content.current!
+        const observer = new ResizeObserver(() => setHeight(el.offsetHeight))
+        observer.observe(el)
+        return () => observer.disconnect()
+    }, [])
+
+    return (
+        <motion.div
+            style={{ overflow: 'hidden', flexShrink: 0, cursor: 'pointer' }}
+            initial={false}
+            animate={{ height }}
+            transition={{ duration: 0.15, ease: 'easeOut' }}
+            onClick={() => setFull(!full)}
+        >
+            <div ref={content} style={{ position: 'relative' }}>
+                <AnimatePresence mode="popLayout" initial={false}>
+                    <motion.div
+                        key={String(full)}
+                        style={{ pointerEvents: 'none' }}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.15 }}
+                    >
+                        <Suspense fallback={<MessageSkeleton />}>
+                            <MessageContainer
+                                oneline={!full}
+                                forceExpanded
+                                disableFooterAndLink
+                                uri={props.target.uri}
+                                hint={props.target.hint}
+                            />
+                        </Suspense>
+                    </motion.div>
+                </AnimatePresence>
+            </div>
+        </motion.div>
     )
 }
 
