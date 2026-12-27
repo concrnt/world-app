@@ -1,5 +1,7 @@
 import { Composer } from '../components/Composer'
-import { createContext, useCallback, useContext, useMemo, useState } from 'react'
+import { MessageContainer } from '../components/message'
+import { MessageSkeleton } from '../components/message/MessageSkeleton'
+import { Suspense, createContext, useCallback, useContext, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Message } from '@concrnt/worldlib'
 import { AnimatePresence, motion } from 'motion/react'
@@ -181,6 +183,21 @@ const ComposerOverlay = (props: {
                             </div>
 
                             <Divider />
+
+                            {props.targetMessage && (
+                                <>
+                                    <div style={{ maxHeight: '3rem', overflow: 'auto', flexShrink: 0 }}>
+                                        <Suspense fallback={<MessageSkeleton />}>
+                                            <MessageContainer
+                                                disableFooterAndLink
+                                                uri={props.targetMessage.uri}
+                                                hint={props.targetMessage.hint}
+                                            />
+                                        </Suspense>
+                                    </div>
+                                    <Divider />
+                                </>
+                            )}
 
                             <Composer
                                 autoFocus

@@ -42,13 +42,18 @@ export const ReplyMessage = (props: MessageProps<ReplyMessageSchema>) => {
             <MessageLayout
                 message={props.message}
                 detail={props.detail}
-                onClick={() => {
-                    navigate(postPath(props.message.uri, props.message.authorUser?.alias))
-                }}
+                onClick={
+                    props.disableFooterAndLink
+                        ? undefined
+                        : () => {
+                              navigate(postPath(props.message.uri, props.message.authorUser?.alias))
+                          }
+                }
                 left={
                     <div
                         onClick={(e) => {
                             e.stopPropagation()
+                            if (props.disableFooterAndLink) return
                             navigate(
                                 profilePath(
                                     props.message.author,
@@ -98,7 +103,9 @@ export const ReplyMessage = (props: MessageProps<ReplyMessageSchema>) => {
                                 </TranslatableBody>
                             </AutoSummary>
                         </CollapsibleBody>
-                        <MessageFooter message={props.message} rerouted={props.rerouted} />
+                        {!props.disableFooterAndLink && (
+                            <MessageFooter message={props.message} rerouted={props.rerouted} />
+                        )}
                     </MessageTranslationProvider>
                 </RenderedBodyProvider>
             </MessageLayout>

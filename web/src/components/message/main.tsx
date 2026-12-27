@@ -38,6 +38,7 @@ interface Props {
     oneline?: boolean
     forceExpanded?: boolean
     detail?: boolean
+    disableFooterAndLink?: boolean
     rerouted?: Message<RerouteMessageSchema>
 }
 
@@ -130,6 +131,7 @@ const MessageBody = (props: Props): ReactNode | null => {
                     forceExpanded={props.forceExpanded}
                     detail={props.detail}
                     rerouted={props.rerouted}
+                    disableFooterAndLink={props.disableFooterAndLink}
                 />
             )
         case Schemas.gfmMessage:
@@ -139,6 +141,7 @@ const MessageBody = (props: Props): ReactNode | null => {
                     forceExpanded={props.forceExpanded}
                     detail={props.detail}
                     rerouted={props.rerouted}
+                    disableFooterAndLink={props.disableFooterAndLink}
                 />
             )
         case Schemas.mfmMessage:
@@ -148,6 +151,7 @@ const MessageBody = (props: Props): ReactNode | null => {
                     forceExpanded={props.forceExpanded}
                     detail={props.detail}
                     rerouted={props.rerouted}
+                    disableFooterAndLink={props.disableFooterAndLink}
                 />
             )
         case Schemas.plaintextMessage:
@@ -157,6 +161,7 @@ const MessageBody = (props: Props): ReactNode | null => {
                     forceExpanded={props.forceExpanded}
                     detail={props.detail}
                     rerouted={props.rerouted}
+                    disableFooterAndLink={props.disableFooterAndLink}
                 />
             )
         case Schemas.mediaMessage:
@@ -166,6 +171,7 @@ const MessageBody = (props: Props): ReactNode | null => {
                     forceExpanded={props.forceExpanded}
                     detail={props.detail}
                     rerouted={props.rerouted}
+                    disableFooterAndLink={props.disableFooterAndLink}
                 />
             )
         case Schemas.replyMessage:
@@ -175,6 +181,7 @@ const MessageBody = (props: Props): ReactNode | null => {
                     forceExpanded={props.forceExpanded}
                     detail={props.detail}
                     rerouted={props.rerouted}
+                    disableFooterAndLink={props.disableFooterAndLink}
                 />
             )
         case Schemas.rerouteMessage:
@@ -201,6 +208,7 @@ const MessageBody = (props: Props): ReactNode | null => {
                     forceExpanded={props.forceExpanded}
                     detail={props.detail}
                     rerouted={props.rerouted}
+                    disableFooterAndLink={props.disableFooterAndLink}
                 />
             )
         }
@@ -212,6 +220,7 @@ const MessageBody = (props: Props): ReactNode | null => {
                     message={recordMessage}
                     detail={props.detail}
                     rerouted={props.rerouted}
+                    disableFooterAndLink={props.disableFooterAndLink}
                 />
             )
         }

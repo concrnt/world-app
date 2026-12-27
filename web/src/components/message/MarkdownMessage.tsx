@@ -26,13 +26,18 @@ export const MarkdownMessage = (props: MessageProps<MarkdownMessageSchema>) => {
         <MessageLayout
             message={message}
             detail={props.detail}
-            onClick={() => {
-                navigate(postPath(message.uri, message.authorUser?.alias))
-            }}
+            onClick={
+                props.disableFooterAndLink
+                    ? undefined
+                    : () => {
+                          navigate(postPath(message.uri, message.authorUser?.alias))
+                      }
+            }
             left={
                 <div
                     onClick={(e) => {
                         e.stopPropagation()
+                        if (props.disableFooterAndLink) return
                         navigate(profilePath(message.author, message.authorProfileName, message.authorUser?.alias))
                     }}
                 >
@@ -73,7 +78,7 @@ export const MarkdownMessage = (props: MessageProps<MarkdownMessageSchema>) => {
                             </TranslatableBody>
                         </AutoSummary>
                     </CollapsibleBody>
-                    <MessageFooter message={message} rerouted={props.rerouted} />
+                    {!props.disableFooterAndLink && <MessageFooter message={message} rerouted={props.rerouted} />}
                 </MessageTranslationProvider>
             </RenderedBodyProvider>
         </MessageLayout>
