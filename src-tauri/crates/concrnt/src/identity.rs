@@ -1,6 +1,6 @@
 use bip32::{DerivationPath, XPrv};
-use bip39::{Language, Mnemonic};
-use secp256k1::{PublicKey, Secp256k1, SecretKey};
+use bip39::{Language, Mnemonic, WordCount};
+use secp256k1::{PublicKey, SecretKey};
 
 use crate::ids::compute_ccid;
 use crate::mnemonic::{mnemonic_en2ja, mnemonic_ja2en, normalize_nfkd};
@@ -18,7 +18,7 @@ pub struct Identity {
 }
 
 pub fn generate_identity() -> Result<Identity> {
-    let mnemonic = Mnemonic::generate_in(Language::English, 12)
+    let mnemonic = Mnemonic::generate_in(Language::English, WordCount::Words12)
         .map_err(|_| "failed to generate mnemonic".to_string())?;
     let mnemonic_en = normalize_nfkd(&mnemonic.to_string());
     let mnemonic_ja = mnemonic_en2ja(&mnemonic_en)
@@ -63,20 +63,19 @@ pub fn load_identity(mnemonic: &str) -> Result<Identity> {
 }
 
 pub fn derive_keypair(mnemonic_en: &str) -> Result<(String, String)> {
-    let mnemonic = Mnemonic::parse_in(Language::English, &normalize_nfkd(mnemonic_en))
+    let mnemonic = Mnemonic::parse_in(Language::English, normalize_nfkd(mnemonic_en))
         .map_err(|_| "invalid mnemonic format".to_string())?;
     let seed = mnemonic.to_seed("");
     let path: DerivationPath = HD_PATH
         .parse()
         .map_err(|_| "invalid HD path format".to_string())?;
-    let xprv = XPrv::derive_from_path(seed, &path)
+    let xprv = XPrv::derive_from_path(&seed, &path)
         .map_err(|_| "failed to derive xprv from seed and path".to_string())?;
-    let private_key_bytes = xprv.private_key().to_bytes();
+    let private_key_bytes: [u8; 32] = xprv.private_key().to_bytes().into();
 
-    let secp = Secp256k1::new();
-    let secret_key = SecretKey::from_slice(&private_key_bytes)
+    let secret_key = SecretKey::from_secret_bytes(private_key_bytes)
         .map_err(|_| "invalid private key bytes for secp256k1".to_string())?;
-    let public_key = PublicKey::from_secret_key(&secp, &secret_key);
+    let public_key = PublicKey::from_secret_key(&secret_key);
 
     let private_key = hex::encode(private_key_bytes);
     let public_key = hex::encode(public_key.serialize_uncompressed());

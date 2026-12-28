@@ -12,7 +12,7 @@ use std::{
 };
 
 use base64::prelude::*;
-use secp256k1::{ecdsa::Signature, Message, PublicKey, Secp256k1};
+use secp256k1::{ecdsa, ecdsa::Signature, Message, PublicKey};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use tauri::{
@@ -123,9 +123,9 @@ async fn fetch_index(channel: Channel) -> Result<Vec<Release>, Error> {
     // openssl は high-S の署名も出すが、libsecp256k1 は low-S しか通さない
     signature.normalize_s();
     // secp256k1 の SubjectPublicKeyInfo は先頭 23 バイトが固定のヘッダで、残りが鍵の点
-    Secp256k1::verification_only().verify_ecdsa(
-        &Message::from_digest(Sha256::digest(&manifest).into()),
+    ecdsa::verify(
         &signature,
+        Message::from_digest(Sha256::digest(&manifest).into()),
         &PublicKey::from_slice(&public_key[23..])?,
     )?;
     let index: Index = serde_json::from_slice(&manifest)?;
@@ -173,7 +173,7 @@ async fn stage<R: Runtime>(app: &AppHandle<R>) -> Result<(), Error> {
     let bundle = fetch(format!("{BASE_URL}/{NATIVE}/{target}.zip")).await;
     *DOWNLOADING.lock().unwrap() = None;
     let bundle = bundle?;
-    if format!("{:x}", Sha256::digest(&bundle)) != release.sha256 {
+    if hex::encode(Sha256::digest(&bundle)) != release.sha256 {
         return Err("bundle hash mismatch".into());
     }
     let bundle_path = root.join(format!("{target}.zip"));
