@@ -23,10 +23,10 @@
     "@cosmjs/crypto": "^0.39.0",
     "@cosmjs/encoding": "^0.39.0",
     "elliptic": "^6.6.1",
-    "ethers": "^6.17.0",
+    "ethers": "^6.18.0",
     "js-sha3": "^0.16.0",
     "uri-template": "^2.0.0",
     "uuid": "^14.0.3",
-    "ws": "^8.23.3"
+    "ws": "^8.23.4"
   }
 }
