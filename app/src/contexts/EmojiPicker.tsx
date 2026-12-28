@@ -4,8 +4,8 @@ import Fuzzysort from 'fuzzysort'
 import { motion } from 'motion/react'
 import { CssVar } from '../types/Theme'
 import { usePersistent } from '../hooks/usePersistent'
-import { MdAccessTime, MdCached, MdSearch, MdClose } from 'react-icons/md'
-import { CCImage, HorizontalLayout, IconButton, OverlaySurface } from '@concrnt/ui'
+import { MdAccessTime, MdSearch, MdClose } from 'react-icons/md'
+import { CCImage, HorizontalLayout, IconButton, OverlaySurface, RefreshButton } from '@concrnt/ui'
 import { useClient } from './Client'
 import { useKeyboard } from './Keyboard'
 import { useMediaProxy } from './MediaProxy'
@@ -825,14 +825,13 @@ export const EmojiPickerProvider = (props: Props) => {
                             >
                                 {title}
                                 {query.length === 0 && effectiveActiveTab > 0 && (
-                                    <IconButton
-                                        onClick={() =>
+                                    <RefreshButton
+                                        key={emojiPackages[effectiveActiveTab - 1].packageURL}
+                                        onRefresh={() =>
                                             updateEmojiPackage(emojiPackages[effectiveActiveTab - 1].packageURL)
                                         }
                                         style={{ width: '18px', height: '18px', padding: 0 }}
-                                    >
-                                        <MdCached size={16} />
-                                    </IconButton>
+                                    />
                                 )}
                             </div>
                             {rows.length === 0 ? (
