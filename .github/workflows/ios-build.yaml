@@ -157,6 +157,11 @@ jobs:
         if: inputs.unsigned
         run: pnpm tauri ios build --ci --target aarch64-sim
 
+      # swift-rs の出力先にできる Swift のコンパイルキャッシュを target ごとキャッシュに入れると、復元でランナーのディスクが埋まる
+      - name: Drop Swift compilation cache
+        if: always()
+        run: find src-tauri/target -name CompilationCache.noindex -prune -exec rm -rf {} +
+
       # ----------------------
       # artifact
       # ----------------------
