@@ -15,6 +15,20 @@ updates:
         applies-to: version-updates
         update-types: [minor, patch]
 
+  # plugins/tauri-plugin-ota は src-tauri からの path 依存なので、src-tauri の Cargo.lock と一緒に上がる
+  - package-ecosystem: cargo
+    directory: /src-tauri
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Tokyo
+    open-pull-requests-limit: 10
+    groups:
+      cargo-minor-patch:
+        applies-to: version-updates
+        update-types: [minor, patch]
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

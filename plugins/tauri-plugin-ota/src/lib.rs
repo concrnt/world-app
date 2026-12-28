@@ -290,7 +290,7 @@ fn load(path: &Path) -> Result<BTreeMap<String, Vec<u8>>, Error> {
         }
         let mut bytes = Vec::new();
         entry.read_to_end(&mut bytes)?;
-        assets.insert(format!("/{}", entry.name()), bytes);
+        assets.insert(format!("/{}", entry.name()?), bytes);
     }
     Ok(assets)
 }

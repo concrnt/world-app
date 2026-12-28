@@ -14,7 +14,7 @@ serde_json = "1"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
 secp256k1 = "0.29"
 sha2 = "0.10"
-zip = { version = "2", default-features = false, features = ["deflate"] }
+zip = { version = "9.10", default-features = false, features = ["deflate"] }
 
 [build-dependencies]
 tauri-plugin = { version = "2.5.2", features = ["build"] }
