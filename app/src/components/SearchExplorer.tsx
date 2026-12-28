@@ -592,7 +592,7 @@ const PostResults = (props: ResultsProps) => {
 
     if (result === null) {
         return (
-            <Text variant="caption" style={{ color: 'var(--error, #f44336)' }}>
+            <Text variant="caption" style={{ color: CssVar.uiError }}>
                 {t('searchServiceUnavailable')}
             </Text>
         )
@@ -639,7 +639,7 @@ const CommunityResults = (props: ResultsProps) => {
 
     if (result === null) {
         return (
-            <Text variant="caption" style={{ color: 'var(--error, #f44336)' }}>
+            <Text variant="caption" style={{ color: CssVar.uiError }}>
                 {t('searchServiceUnavailable')}
             </Text>
         )
@@ -675,7 +675,7 @@ const UserResults = (props: ResultsProps) => {
 
     if (result === null) {
         return (
-            <Text variant="caption" style={{ color: 'var(--error, #f44336)' }}>
+            <Text variant="caption" style={{ color: CssVar.uiError }}>
                 {t('searchServiceUnavailable')}
             </Text>
         )

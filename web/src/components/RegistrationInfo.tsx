@@ -140,7 +140,7 @@ export const RegistrationInfo = () => {
             {loading ? (
                 <Text variant="caption">{t('loading')}</Text>
             ) : fetchFailed ? (
-                <Text style={{ color: '#ff7676' }}>{t('fetchError')}</Text>
+                <Text style={{ color: CssVar.uiError }}>{t('fetchError')}</Text>
             ) : notRegistered ? (
                 <Text variant="caption">{t('notRegistered')}</Text>
             ) : schema === undefined ? (
@@ -175,7 +175,7 @@ export const RegistrationInfo = () => {
                     <Button disabled={saveState === 'saving'} onClick={save}>
                         {saveState === 'saved' ? t('saved') : t('save')}
                     </Button>
-                    {saveState === 'failed' && <Text style={{ color: '#ff7676' }}>{t('saveError')}</Text>}
+                    {saveState === 'failed' && <Text style={{ color: CssVar.uiError }}>{t('saveError')}</Text>}
                 </>
             )}
 
@@ -192,12 +192,12 @@ export const RegistrationInfo = () => {
                         paddingTop: CssVar.space(2)
                     }}
                 >
-                    <Text variant="h3" style={{ color: '#ff7676' }}>
+                    <Text variant="h3" style={{ color: CssVar.uiError }}>
                         {t('dangerZone.title')}
                     </Text>
                     <Button
                         variant="text"
-                        style={{ color: '#ff7676' }}
+                        style={{ color: CssVar.uiError }}
                         onClick={() => {
                             setDeleteModalOpen(true)
                         }}
@@ -219,7 +219,7 @@ export const RegistrationInfo = () => {
                     {archiveState === 'done' ? t('dangerZone.downloaded') : t('dangerZone.downloadArchive')}
                 </Button>
                 {archiveState === 'failed' && (
-                    <Text style={{ color: '#ff5b5b' }}>{t('dangerZone.downloadFailed')}</Text>
+                    <Text style={{ color: CssVar.uiError }}>{t('dangerZone.downloadFailed')}</Text>
                 )}
                 <div
                     style={{
@@ -237,11 +237,17 @@ export const RegistrationInfo = () => {
                     >
                         {t('dangerZone.cancel')}
                     </Button>
-                    <Button disabled={deleteState === 'deleting'} style={{ color: '#ff7676' }} onClick={deleteAccount}>
+                    <Button
+                        disabled={deleteState === 'deleting'}
+                        style={{ color: CssVar.uiError }}
+                        onClick={deleteAccount}
+                    >
                         {t('dangerZone.delete')}
                     </Button>
                 </div>
-                {deleteState === 'failed' && <Text style={{ color: '#ff5b5b' }}>{t('dangerZone.deleteFailed')}</Text>}
+                {deleteState === 'failed' && (
+                    <Text style={{ color: CssVar.uiError }}>{t('dangerZone.deleteFailed')}</Text>
+                )}
             </Modal>
         </div>
     )

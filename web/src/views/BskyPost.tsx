@@ -145,7 +145,7 @@ export const BskyPost = (props: Props) => {
                 }}
             >
                 <Text style={{ opacity: 0.7 }}>{t('notImported')}</Text>
-                {importError && <Text style={{ color: '#ff5b5b' }}>{importError}</Text>}
+                {importError && <Text style={{ color: CssVar.uiError }}>{importError}</Text>}
                 {canImport && (
                     <Button
                         busyChildren={t('importing')}

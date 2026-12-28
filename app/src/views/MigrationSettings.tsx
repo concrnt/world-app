@@ -310,7 +310,9 @@ export const MigrationSettingsView = () => {
                                 gap: CssVar.space(0.5)
                             }}
                         >
-                            <Text style={{ color: '#ff5b5b' }}>{t('step4.failures', { count: failures.length })}</Text>
+                            <Text style={{ color: CssVar.uiError }}>
+                                {t('step4.failures', { count: failures.length })}
+                            </Text>
                             {failures.slice(0, 20).map((failure, i) => (
                                 <Text key={i} variant="caption" style={{ opacity: 0.7, wordBreak: 'break-all' }}>
                                     {failure.error}
@@ -318,7 +320,7 @@ export const MigrationSettingsView = () => {
                             ))}
                         </div>
                     )}
-                    {cleanupFailed && <Text style={{ color: '#ff5b5b' }}>{t('step4.cleanupError')}</Text>}
+                    {cleanupFailed && <Text style={{ color: CssVar.uiError }}>{t('step4.cleanupError')}</Text>}
                     <Button disabled={busy} onClick={() => finalize(false)}>
                         {t('step4.exec')}
                     </Button>
@@ -391,7 +393,9 @@ export const MigrationSettingsView = () => {
                                     <>
                                         {s.content}
                                         {error && (
-                                            <Text style={{ color: '#ff5b5b', wordBreak: 'break-all' }}>{error}</Text>
+                                            <Text style={{ color: CssVar.uiError, wordBreak: 'break-all' }}>
+                                                {error}
+                                            </Text>
                                         )}
                                     </>
                                 )}

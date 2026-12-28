@@ -85,6 +85,10 @@ body {
 
   --ui-text: #ffffff;
   --ui-background: #0476d9;
+  --ui-error: #ff7676;
+  --ui-info: #2196f3;
+  --ui-success: #4caf50;
+  --ui-warning: #ff9800;
 
   --backdrop-text: #ffffff;
   --backdrop-background: #023059;

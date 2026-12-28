@@ -404,22 +404,22 @@ export const MessageActions = (props: Props) => {
                         ? [
                               <ListItem
                                   key="delete"
-                                  startIcon={<MdDelete size={24} color="#ff7676" />}
+                                  startIcon={<MdDelete size={24} color={CssVar.uiError} />}
                                   onClick={() => {
                                       setMenuOpen(false)
                                       setDeleteConfirmOpen(true)
                                   }}
                               >
-                                  <Text style={{ color: '#ff7676' }}>{t('delete')}</Text>
+                                  <Text style={{ color: CssVar.uiError }}>{t('delete')}</Text>
                               </ListItem>
                           ]
                         : [
                               <ListItem
                                   key="abuse"
-                                  startIcon={<MdFlag size={24} color="#ff7676" />}
+                                  startIcon={<MdFlag size={24} color={CssVar.uiError} />}
                                   onClick={() => setReportOpen(true)}
                               >
-                                  <Text style={{ color: '#ff7676' }}>{t('report')}</Text>
+                                  <Text style={{ color: CssVar.uiError }}>{t('report')}</Text>
                               </ListItem>
                           ]),
                     ...(developerMode

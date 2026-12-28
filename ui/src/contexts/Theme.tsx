@@ -49,6 +49,11 @@ export const ThemeProvider = (props: Props) => {
         document.documentElement.style.setProperty('--content-background', theme.content.background)
         document.documentElement.style.setProperty('--ui-text', theme.ui.text)
         document.documentElement.style.setProperty('--ui-background', theme.ui.background)
+        for (const key of ['error', 'info', 'success', 'warning'] as const) {
+            const color = theme.ui[key]
+            if (color) document.documentElement.style.setProperty(`--ui-${key}`, color)
+            else document.documentElement.style.removeProperty(`--ui-${key}`)
+        }
         document.documentElement.style.setProperty('--backdrop-text', theme.backdrop.text)
         document.documentElement.style.setProperty('--backdrop-background', theme.backdrop.background)
         document.documentElement.style.setProperty('--divider', theme.divider)

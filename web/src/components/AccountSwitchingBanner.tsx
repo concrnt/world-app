@@ -1,4 +1,4 @@
-import { Button, Text } from '@concrnt/ui'
+import { Button, CssVar, Text } from '@concrnt/ui'
 import { useTranslation } from 'react-i18next'
 import { useClient, useClientSetupProgress } from '../contexts/Client'
 
@@ -16,7 +16,7 @@ export const AccountSwitchingBanner = () => {
             style={{
                 width: '100%',
                 boxSizing: 'border-box',
-                backgroundColor: switchError ? '#d32f2f' : '#1565c0',
+                backgroundColor: switchError ? CssVar.uiError : CssVar.uiInfo,
                 color: '#ffffff',
                 padding: '6px 8px',
                 textAlign: 'center',

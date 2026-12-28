@@ -46,7 +46,7 @@ export const AccountListItem = (props: Props) => {
                             props.onDelete?.()
                         }}
                     >
-                        <MdDeleteOutline size={20} color="#ff7676" />
+                        <MdDeleteOutline size={20} color={CssVar.uiError} />
                     </IconButton>
                 ) : undefined
             }

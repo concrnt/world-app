@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 export const MNEMONIC_WORD_COUNT = 12
 
-const DANGER_COLOR = '#ff5b5b'
+const DANGER_COLOR = CssVar.uiError
 
 // 欄に入れる語形。全角英数は半角へ寄せ、かなは結合済みのまま保つ(単語帳との照合は別途NFKDで行う)
 const normalizeWord = (word: string): string => word.normalize('NFKC').trim().toLowerCase()

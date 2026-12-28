@@ -171,9 +171,16 @@ export const AuthButton = (props: {
             style={{
                 width: '100%',
                 minHeight: 48,
-                color: props.danger ? '#ff5b5b' : props.variant === 'outlined' ? CssVar.uiText : CssVar.uiBackground,
+                color: props.danger
+                    ? CssVar.uiError
+                    : props.variant === 'outlined'
+                      ? CssVar.uiText
+                      : CssVar.uiBackground,
                 backgroundColor: props.variant === 'outlined' ? 'transparent' : CssVar.uiText,
-                border: props.variant === 'outlined' ? `1px solid ${props.danger ? '#ff5b5b' : CssVar.uiText}` : 'none',
+                border:
+                    props.variant === 'outlined'
+                        ? `1px solid ${props.danger ? CssVar.uiError : CssVar.uiText}`
+                        : 'none',
                 fontSize: '1rem',
                 fontWeight: 700
             }}
@@ -195,7 +202,7 @@ export const AuthTextButton = (props: {
             style={{
                 width: '100%',
                 minHeight: 44,
-                color: props.danger ? '#ff7676' : CssVar.uiText,
+                color: props.danger ? CssVar.uiError : CssVar.uiText,
                 fontSize: '1rem'
             }}
         >

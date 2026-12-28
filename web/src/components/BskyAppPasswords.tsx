@@ -132,7 +132,7 @@ export const BskyAppPasswords = (props: Props) => {
                     {t('issue')}
                 </Button>
             </div>
-            {error && <Text style={{ color: '#ff5b5b' }}>{error}</Text>}
+            {error && <Text style={{ color: CssVar.uiError }}>{error}</Text>}
             {issued && (
                 <>
                     <Text>{t('issued', { name: issued.name })}</Text>

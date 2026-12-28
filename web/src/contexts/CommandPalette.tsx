@@ -469,7 +469,7 @@ export const CommandPaletteProvider = (props: Props) => {
                                                     {row === 'concrnt' && error && (
                                                         <Text
                                                             variant="caption"
-                                                            style={{ color: 'red', wordBreak: 'break-all' }}
+                                                            style={{ color: CssVar.uiError, wordBreak: 'break-all' }}
                                                         >
                                                             {error}
                                                         </Text>

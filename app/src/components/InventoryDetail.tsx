@@ -46,7 +46,7 @@ export const InventoryDetail = (props: Props) => {
     }, [client, props.uri])
 
     if (error) {
-        return <Text style={{ color: 'red' }}>{t('loadFailed', { error })}</Text>
+        return <Text style={{ color: CssVar.uiError }}>{t('loadFailed', { error })}</Text>
     }
     if (notFound) {
         return <Text variant="caption">{t('noDocument')}</Text>

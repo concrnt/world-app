@@ -7,6 +7,10 @@ export interface Theme {
     ui: {
         text: string
         background: string
+        error?: string
+        info?: string
+        success?: string
+        warning?: string
     }
     backdrop: {
         text: string
@@ -26,6 +30,10 @@ export const CssVar = {
     contentBackground: 'var(--content-background)',
     uiText: 'var(--ui-text)',
     uiBackground: 'var(--ui-background)',
+    uiError: 'var(--ui-error)',
+    uiInfo: 'var(--ui-info)',
+    uiSuccess: 'var(--ui-success)',
+    uiWarning: 'var(--ui-warning)',
     backdropText: 'var(--backdrop-text)',
     backdropBackground: 'var(--backdrop-background)',
     divider: 'var(--divider)',

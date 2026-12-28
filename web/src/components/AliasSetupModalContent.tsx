@@ -152,13 +152,13 @@ export const AliasSetupModalContent = (props: Props) => {
                     )}
 
                     {!canSignMaster && (
-                        <Text variant="caption" style={{ color: '#ff7676' }}>
+                        <Text variant="caption" style={{ color: CssVar.uiError }}>
                             {t('masterKeyRequired')}
                         </Text>
                     )}
 
                     {error && (
-                        <Text variant="caption" style={{ color: '#ff7676' }}>
+                        <Text variant="caption" style={{ color: CssVar.uiError }}>
                             {error}
                         </Text>
                     )}

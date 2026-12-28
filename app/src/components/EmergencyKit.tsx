@@ -16,6 +16,7 @@ import { version } from '~build/package'
 // Theme CSS variables are referenced with Themes.blue values as fallbacks.
 const uiText = 'var(--ui-text, #ffffff)'
 const uiBackground = 'var(--ui-background, #0476d9)'
+const uiError = 'var(--ui-error, #ff7676)'
 
 const messageSeed = Math.random()
 
@@ -32,9 +33,9 @@ const KitButton = (props: {
             style={{
                 width: '100%',
                 minHeight: props.big ? 56 : 48,
-                color: props.danger ? '#ff5b5b' : props.variant === 'outlined' ? uiText : uiBackground,
+                color: props.danger ? uiError : props.variant === 'outlined' ? uiText : uiBackground,
                 backgroundColor: props.variant === 'outlined' ? 'transparent' : uiText,
-                border: props.variant === 'outlined' ? `1px solid ${props.danger ? '#ff5b5b' : uiText}` : 'none',
+                border: props.variant === 'outlined' ? `1px solid ${props.danger ? uiError : uiText}` : 'none',
                 borderRadius: 'calc(var(--round, 4px) * 2)',
                 fontSize: props.big ? '1.125rem' : '1rem',
                 fontWeight: 700,

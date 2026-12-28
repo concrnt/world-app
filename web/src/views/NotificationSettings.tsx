@@ -124,12 +124,12 @@ export const NotificationSettingsView = () => {
                 <Text variant="caption">{t('singleDeviceNote')}</Text>
 
                 {permissionDenied && (
-                    <Text variant="caption" style={{ color: 'var(--error, #f44336)' }}>
+                    <Text variant="caption" style={{ color: CssVar.uiError }}>
                         {t('permissionDeniedWeb')}
                     </Text>
                 )}
                 {error && (
-                    <Text variant="caption" style={{ color: 'var(--error, #f44336)' }}>
+                    <Text variant="caption" style={{ color: CssVar.uiError }}>
                         {error}
                     </Text>
                 )}

@@ -98,7 +98,7 @@ export const SubkeyList = () => {
                     </Button>
                 )}
             </div>
-            {error && <Text style={{ color: '#ff7676' }}>{error}</Text>}
+            {error && <Text style={{ color: CssVar.uiError }}>{error}</Text>}
             {entries === null ? (
                 <Text variant="caption">{t('loading')}</Text>
             ) : entries.length === 0 ? (
@@ -371,7 +371,7 @@ const NewSubkeyModalContent = (props: { client: Client; onClose: () => void; onC
                 </Text>
             </div>
 
-            {error && <Text style={{ color: '#ff7676', margin: 0 }}>{error}</Text>}
+            {error && <Text style={{ color: CssVar.uiError, margin: 0 }}>{error}</Text>}
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: CssVar.space(1) }}>
                 {done ? (
