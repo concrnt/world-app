@@ -213,7 +213,10 @@
             "urlCopied": "Copied URL",
             "loadFailed": "Failed to load",
             "brokenEntry": "Broken entry",
-            "fetchedAt": "Fetched at: {{date}}",
+            "fetchedAt": "Fetched:",
+            "update": "Update",
+            "copyURL": "Copy URL",
+            "remove": "Remove",
             "addPackage": "Add",
             "addPackageTitle": "Add Emoji Package"
         },

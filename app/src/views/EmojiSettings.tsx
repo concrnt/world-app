@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CCImage, Button, Divider, IconButton, Text, TextField, View } from '@concrnt/ui'
+import { CCImage, Button, Divider, IconButton, ListItem, Select, Text, TextField, View } from '@concrnt/ui'
 import { Header } from '../ui/Header'
 import { Drawer } from '../ui/Drawer'
+import { TimeDiff } from '../components/TimeDiff'
 import { EmojiPackImporter } from '../components/EmojiPackImporter'
 import { CssVar } from '../types/Theme'
 import { type EmojiPackage, type RawEmojiPackage, useEmojiPicker } from '../contexts/EmojiPicker'
 import type { ListEntry } from '@concrnt/worldlib'
-import { MdAddCircle, MdCached, MdContentCopy, MdDeleteForever } from 'react-icons/md'
+import { MdAddCircle, MdMoreHoriz } from 'react-icons/md'
 
 export const EmojiSettingsView = () => {
     const { t } = useTranslation('', { keyPrefix: 'views.emojiSettings' })
@@ -191,6 +192,8 @@ const EmojiPackageCard = ({ entry, pkg, onStatus }: EmojiPackageCardProps) => {
     const { t } = useTranslation('', { keyPrefix: 'views.emojiSettings' })
     const picker = useEmojiPicker()
 
+    const [menuOpen, setMenuOpen] = useState(false)
+
     const href = typeof entry.value?.href === 'string' ? entry.value.href : undefined
 
     return (
@@ -225,41 +228,59 @@ const EmojiPackageCard = ({ entry, pkg, onStatus }: EmojiPackageCardProps) => {
                 />
             )}
             <div style={{ flex: 1, minWidth: 0 }}>
-                <Text variant="h4">{pkg?.name ?? (href ? t('loadFailed') : t('brokenEntry'))}</Text>
-                <Text style={{ overflowWrap: 'anywhere', opacity: 0.65 }}>
-                    {pkg?.fetchedAt
-                        ? t('fetchedAt', { date: new Date(pkg.fetchedAt).toLocaleString() })
-                        : (href ?? entry.key)}
+                <Text variant="h4" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {pkg?.name ?? (href ? t('loadFailed') : t('brokenEntry'))}
                 </Text>
+                {pkg?.fetchedAt ? (
+                    <div style={{ display: 'flex', gap: CssVar.space(1) }}>
+                        <Text variant="caption">{t('fetchedAt')}</Text>
+                        <TimeDiff date={new Date(pkg.fetchedAt)} />
+                    </div>
+                ) : (
+                    <Text style={{ overflowWrap: 'anywhere', opacity: 0.65 }}>{href ?? entry.key}</Text>
+                )}
             </div>
-            <div style={{ display: 'flex', gap: CssVar.space(0.5), flexShrink: 0 }}>
-                {href && (
-                    <IconButton
+            <IconButton onClick={() => setMenuOpen(true)} style={{ flexShrink: 0 }}>
+                <MdMoreHoriz size={20} />
+            </IconButton>
+            <Select
+                open={menuOpen}
+                onClose={() => setMenuOpen(false)}
+                options={[
+                    href && (
+                        <ListItem
+                            key="update"
+                            onClick={async () => {
+                                setMenuOpen(false)
+                                await picker.updateEmojiPackage(href)
+                                onStatus(t('updated'))
+                            }}
+                        >
+                            <Text>{t('update')}</Text>
+                        </ListItem>
+                    ),
+                    <ListItem
+                        key="copyURL"
                         onClick={async () => {
-                            await picker.updateEmojiPackage(href)
-                            onStatus(t('updated'))
+                            setMenuOpen(false)
+                            await navigator.clipboard?.writeText(href ?? entry.key)
+                            onStatus(t('urlCopied'))
                         }}
                     >
-                        <MdCached size={20} />
-                    </IconButton>
-                )}
-                <IconButton
-                    onClick={async () => {
-                        await navigator.clipboard?.writeText(href ?? entry.key)
-                        onStatus(t('urlCopied'))
-                    }}
-                >
-                    <MdContentCopy size={20} />
-                </IconButton>
-                <IconButton
-                    onClick={async () => {
-                        await picker.removeEmojiPackage(entry.key)
-                        onStatus(t('removed'))
-                    }}
-                >
-                    <MdDeleteForever size={20} />
-                </IconButton>
-            </div>
+                        <Text>{t('copyURL')}</Text>
+                    </ListItem>,
+                    <ListItem
+                        key="remove"
+                        onClick={async () => {
+                            setMenuOpen(false)
+                            await picker.removeEmojiPackage(entry.key)
+                            onStatus(t('removed'))
+                        }}
+                    >
+                        <Text>{t('remove')}</Text>
+                    </ListItem>
+                ].filter(Boolean)}
+            />
         </div>
     )
 }
