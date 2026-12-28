@@ -6,7 +6,7 @@ import { CssVar } from '../types/Theme'
 import { usePersistent } from '../hooks/usePersistent'
 import { MdAccessTime, MdSearch, MdClose } from 'react-icons/md'
 import { useNavigate } from 'react-router-dom'
-import { Button, CCImage, HorizontalLayout, IconButton, Popover, OverlaySurface } from '@concrnt/ui'
+import { Button, CCImage, HorizontalLayout, IconButton, Popover, OverlaySurface, RefreshButton } from '@concrnt/ui'
 import { useClient } from './Client'
 import { EMOJI_PACKAGE_SCHEMA, ensureEmojiPackageList } from '../utils/emojiPackages'
 import type { List, ListEntry } from '@concrnt/worldlib'
@@ -833,10 +833,22 @@ export const EmojiPickerProvider = (props: Props) => {
                                     fontSize: '13px',
                                     lineHeight: '18px',
                                     fontWeight: 700,
-                                    opacity: 0.6
+                                    opacity: 0.6,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: CssVar.space(1)
                                 }}
                             >
                                 {title}
+                                {query.length === 0 && effectiveActiveTab > 0 && (
+                                    <RefreshButton
+                                        key={emojiPackages[effectiveActiveTab - 1].packageURL}
+                                        onRefresh={() =>
+                                            updateEmojiPackage(emojiPackages[effectiveActiveTab - 1].packageURL)
+                                        }
+                                        style={{ width: '18px', height: '18px', padding: 0 }}
+                                    />
+                                )}
                             </div>
                             {rows.length === 0 ? (
                                 <div
@@ -1140,10 +1152,22 @@ export const EmojiPickerProvider = (props: Props) => {
                                         fontSize: '13px',
                                         lineHeight: '18px',
                                         fontWeight: 700,
-                                        opacity: 0.6
+                                        opacity: 0.6,
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: CssVar.space(1)
                                     }}
                                 >
                                     {title}
+                                    {query.length === 0 && effectiveActiveTab > 0 && (
+                                        <RefreshButton
+                                            key={emojiPackages[effectiveActiveTab - 1].packageURL}
+                                            onRefresh={() =>
+                                                updateEmojiPackage(emojiPackages[effectiveActiveTab - 1].packageURL)
+                                            }
+                                            style={{ width: '18px', height: '18px', padding: 0 }}
+                                        />
+                                    )}
                                 </div>
                                 {rows.length === 0 ? (
                                     <div

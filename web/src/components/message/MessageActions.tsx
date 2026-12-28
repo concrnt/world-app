@@ -27,6 +27,8 @@ import { useIsMobile } from '../../hooks/useIsMobile'
 import { CssVar } from '../../types/Theme'
 import { useMessageTranslation } from '../../contexts/MessageTranslation'
 import { MdOpenInNew } from 'react-icons/md'
+import { MdContentCopy, MdDelete, MdFlag, MdCode, MdLink, MdPlaylistRemove, MdShare, MdTranslate } from 'react-icons/md'
+import { usePreference } from '../../contexts/Preference'
 
 interface Props {
     message: Message<any>
@@ -58,9 +60,11 @@ export const MessageActions = (props: Props) => {
     const [menuOpen, setMenuOpen] = useState(false)
     const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
     const [unpublishCandidates, setUnpublishCandidates] = useState<Array<{ uri: string; name: string }>>([])
+    const [unpublishSelectOpen, setUnpublishSelectOpen] = useState(false)
     const [unpublishTarget, setUnpublishTarget] = useState<{ uri: string; name: string } | null>(null)
     const [reportOpen, setReportOpen] = useState(false)
     const [inspectorOpen, setInspectorOpen] = useState(false)
+    const [developerMode] = usePreference('developerMode')
     const emojiPicker = useEmojiPicker()
     const qt = useQueryTimelineContext()
     const menuAnchor = useAnchor()
@@ -303,6 +307,7 @@ export const MessageActions = (props: Props) => {
                     isMobile && typeof navigator.share === 'function' ? (
                         <ListItem
                             key="share"
+                            startIcon={<MdShare size={24} />}
                             onClick={() => {
                                 navigator
                                     .share({
@@ -319,6 +324,7 @@ export const MessageActions = (props: Props) => {
                     ) : (
                         <ListItem
                             key="copyLink"
+                            startIcon={<MdLink size={24} />}
                             onClick={() => {
                                 void navigator.clipboard?.writeText(shareURL)
                                 setLinkCopied(true)
@@ -332,7 +338,8 @@ export const MessageActions = (props: Props) => {
                         </ListItem>
                     ),
                     <ListItem
-                        key="copySource"
+                        key="copyText"
+                        startIcon={<MdContentCopy size={24} />}
                         onClick={() => {
                             if (props.message.value.body) {
                                 void navigator.clipboard?.writeText(props.message.value.body)
@@ -344,12 +351,13 @@ export const MessageActions = (props: Props) => {
                             }, 800)
                         }}
                     >
-                        <Text>{sourceCopied ? t('linkCopied') : t('copySource')}</Text>
+                        <Text>{sourceCopied ? t('linkCopied') : t('copyText')}</Text>
                     </ListItem>,
                     ...(messageTranslation?.mode === 'native'
                         ? [
                               <ListItem
                                   key="translate"
+                                  startIcon={<MdTranslate size={24} />}
                                   onClick={() => {
                                       if (messageTranslation.translated) messageTranslation.undo()
                                       else messageTranslation.translate()
@@ -365,6 +373,7 @@ export const MessageActions = (props: Props) => {
                               // ListItem(ButtonBase)の内側にリンクを置くとクリックが届かないので、項目自体で外部ブラウザを開く
                               <ListItem
                                   key="translateExternal"
+                                  startIcon={<MdTranslate size={24} />}
                                   onClick={() => {
                                       window.open(messageTranslation.externalUrl(), '_blank', 'noopener,noreferrer')
                                       setMenuOpen(false)
@@ -377,43 +386,74 @@ export const MessageActions = (props: Props) => {
                               </ListItem>
                           ]
                         : []),
+                    ...(unpublishCandidates.length > 0
+                        ? [
+                              <ListItem
+                                  key="unpublish"
+                                  startIcon={<MdPlaylistRemove size={24} />}
+                                  onClick={() => {
+                                      setMenuOpen(false)
+                                      setUnpublishSelectOpen(true)
+                                  }}
+                              >
+                                  <Text>{t('unpublishMenu')}</Text>
+                              </ListItem>
+                          ]
+                        : []),
                     ...(props.message.author === client.ccid
                         ? [
                               <ListItem
                                   key="delete"
+                                  startIcon={<MdDelete size={24} color={CssVar.uiError} />}
                                   onClick={() => {
                                       setMenuOpen(false)
                                       setDeleteConfirmOpen(true)
                                   }}
                               >
-                                  <Text>{t('deletePost')}</Text>
+                                  <Text style={{ color: CssVar.uiError }}>{t('delete')}</Text>
                               </ListItem>
                           ]
-                        : []),
-                    ...unpublishCandidates.map((candidate) => (
-                        <ListItem
-                            key={'unpublish:' + candidate.uri}
-                            onClick={() => {
-                                setMenuOpen(false)
-                                setUnpublishTarget(candidate)
-                            }}
-                        >
-                            <Text>{t('unpublishFrom', { name: candidate.name })}</Text>
-                        </ListItem>
-                    )),
-                    <ListItem key="abuse" onClick={() => setReportOpen(true)}>
-                        {t('report')}
-                    </ListItem>,
+                        : [
+                              <ListItem
+                                  key="abuse"
+                                  startIcon={<MdFlag size={24} color={CssVar.uiError} />}
+                                  onClick={() => setReportOpen(true)}
+                              >
+                                  <Text style={{ color: CssVar.uiError }}>{t('report')}</Text>
+                              </ListItem>
+                          ]),
+                    ...(developerMode
+                        ? [
+                              <ListItem
+                                  key="inspect"
+                                  startIcon={<MdCode size={24} />}
+                                  onClick={() => {
+                                      setInspectorOpen(true)
+                                      setMenuOpen(false)
+                                  }}
+                              >
+                                  <Text>{t('inspector')}</Text>
+                              </ListItem>
+                          ]
+                        : [])
+                ]}
+            />
+            <Select
+                open={unpublishSelectOpen}
+                onClose={() => setUnpublishSelectOpen(false)}
+                title={t('confirmUnpublish')}
+                anchor={menuAnchor}
+                options={unpublishCandidates.map((candidate) => (
                     <ListItem
-                        key="inspect"
+                        key={candidate.uri}
                         onClick={() => {
-                            setInspectorOpen(true)
-                            setMenuOpen(false)
+                            setUnpublishSelectOpen(false)
+                            setUnpublishTarget(candidate)
                         }}
                     >
-                        <Text>{t('inspector')}</Text>
+                        <Text>{candidate.name}</Text>
                     </ListItem>
-                ]}
+                ))}
             />
             <Confirm
                 open={deleteConfirmOpen}

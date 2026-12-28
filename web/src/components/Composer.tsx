@@ -31,6 +31,8 @@ import {
     MdDeleteOutline,
     MdFlag,
     MdUndo,
+    MdMoreHoriz,
+    MdLinkOff,
     MdTextFields,
     MdPermMedia,
     MdReply,
@@ -40,6 +42,7 @@ import {
 } from 'react-icons/md'
 import { FaMarkdown } from 'react-icons/fa'
 import { uploadImage } from '../utils/uploadImage'
+import { cleanUrls } from '../utils/cleanUrls'
 import { computeBlurhash } from '../utils/computeBlurhash'
 import { useHaptics } from '../contexts/Haptics'
 import { MdSend } from 'react-icons/md'
@@ -152,6 +155,8 @@ export const Composer = (props: Props) => {
 
     // Composerは複数同時にマウントされ得るため、アンカー名をインスタンスごとに一意にする
     const modeSelectAnchor = useAnchor()
+    const moreMenuAnchor = useAnchor()
+    const [moreMenuOpen, setMoreMenuOpen] = useState(false)
     const emojiPickerAnchor = useAnchor()
     const flagAnchor = useAnchor()
 
@@ -986,19 +991,38 @@ export const Composer = (props: Props) => {
                             <MdDeleteOutline size={24} />
                         </IconButton>
                     )}
-                    {/* Undoボタン（キャッシュがあるときのみ） */}
-                    {props.mode !== 'reroute' && undoCache && (
-                        <IconButton
-                            onClick={() => {
-                                setDraft(undoCache.draft)
-                                setEmojiDict(undoCache.emojiDict)
-                                setMediaDrafts(undoCache.mediaDrafts)
-                                setUndoCache(null)
-                            }}
-                        >
-                            <MdUndo size={24} />
+                    {props.mode !== 'reroute' && (
+                        <IconButton onClick={() => setMoreMenuOpen(true)} style={{ anchorName: moreMenuAnchor }}>
+                            <MdMoreHoriz size={24} />
                         </IconButton>
                     )}
+                    <Popover open={moreMenuOpen} onClose={() => setMoreMenuOpen(false)} anchor={moreMenuAnchor}>
+                        <List dense disablePadding style={{ minWidth: '200px' }}>
+                            <ListItem
+                                icon={<MdUndo size={24} />}
+                                disabled={!undoCache}
+                                onClick={() => {
+                                    if (!undoCache) return
+                                    setDraft(undoCache.draft)
+                                    setEmojiDict(undoCache.emojiDict)
+                                    setMediaDrafts(undoCache.mediaDrafts)
+                                    setUndoCache(null)
+                                    setMoreMenuOpen(false)
+                                }}
+                            >
+                                {t('undoDelete')}
+                            </ListItem>
+                            <ListItem
+                                icon={<MdLinkOff size={24} />}
+                                onClick={() => {
+                                    setDraft(cleanUrls(draft))
+                                    setMoreMenuOpen(false)
+                                }}
+                            >
+                                {t('cleanUrls')}
+                            </ListItem>
+                        </List>
+                    </Popover>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     {!homeStatus.online && (

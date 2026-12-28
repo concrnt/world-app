@@ -1,4 +1,4 @@
-import { Codeblock, Text } from '@concrnt/ui'
+import { Codeblock, Hint, Text } from '@concrnt/ui'
 import type { SignedDocument } from '@concrnt/client'
 import { ValidateSignature } from '@concrnt/client'
 import { type Message } from '@concrnt/worldlib'
@@ -87,7 +87,7 @@ export const MessageInspector = (props: Props) => {
                 {props.message.uri}
             </Text>
 
-            {error && <Text style={{ color: 'red' }}>{t('loadFailed', { error })}</Text>}
+            {error && <Hint variant="error">{t('loadFailed', { error })}</Hint>}
             {!signedDocument && !error && <Text>Loading...</Text>}
 
             {signedDocument && signatureInfo && (
@@ -96,9 +96,13 @@ export const MessageInspector = (props: Props) => {
                     <div>
                         <Text variant="h5">{t('signatureVerification')}</Text>
                         {signatureInfo.valid ? (
-                            <Text style={{ color: 'green' }}>✓ Signature valid</Text>
+                            <Hint variant="success">Signature valid</Hint>
                         ) : (
-                            <Text style={{ color: 'red' }}>✗ Signature invalid</Text>
+                            <Hint variant="error" title="Signature invalid" style={{ wordBreak: 'break-all' }}>
+                                {signatureInfo.error
+                                    ? t('verificationError', { error: signatureInfo.error })
+                                    : t('keyMismatch')}
+                            </Hint>
                         )}
                         <Text variant="caption" style={{ wordBreak: 'break-all' }}>
                             type: {signedDocument.proof.type}
@@ -107,16 +111,6 @@ export const MessageInspector = (props: Props) => {
                             {t('verificationKey', { type: signatureInfo.isSubkey ? 'subkey' : 'master' })}:{' '}
                             {signatureInfo.expectedKeyID}
                         </Text>
-                        {signatureInfo.error && (
-                            <Text variant="caption" style={{ color: 'red', wordBreak: 'break-all' }}>
-                                {t('verificationError', { error: signatureInfo.error })}
-                            </Text>
-                        )}
-                        {!signatureInfo.valid && !signatureInfo.error && (
-                            <Text variant="caption" style={{ color: 'red' }}>
-                                {t('keyMismatch')}
-                            </Text>
-                        )}
                     </div>
 
                     {/* Document */}
@@ -135,9 +129,7 @@ export const MessageInspector = (props: Props) => {
                     <div>
                         <Text variant="h5">Associations{associations ? ` (${associations.length})` : ''}</Text>
                         {associationsError && (
-                            <Text style={{ color: 'red' }}>
-                                {t('associationsLoadFailed', { error: associationsError })}
-                            </Text>
+                            <Hint variant="error">{t('associationsLoadFailed', { error: associationsError })}</Hint>
                         )}
                         {!associations && !associationsError && <Text>Loading...</Text>}
                         {associations && (

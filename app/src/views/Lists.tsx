@@ -630,7 +630,9 @@ const ListCreator = ({
             </fieldset>
             {error && (
                 <div role="alert" aria-live="assertive">
-                    <Text style={{ color: '#ff5b5b' }}>{error === 'create' ? t('createFailed') : t('pinFailed')}</Text>
+                    <Text style={{ color: CssVar.uiError }}>
+                        {error === 'create' ? t('createFailed') : t('pinFailed')}
+                    </Text>
                 </div>
             )}
         </div>

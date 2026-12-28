@@ -1,4 +1,4 @@
-import { Codeblock, Text } from '@concrnt/ui'
+import { Codeblock, Hint, Text } from '@concrnt/ui'
 import type { SignedDocument } from '@concrnt/client'
 import { semantics, type User } from '@concrnt/worldlib'
 import { useEffect, useState } from 'react'
@@ -61,7 +61,7 @@ export const ProfileInspector = (props: Props) => {
                 <Text variant="caption" style={{ wordBreak: 'break-all' }}>
                     {uri}
                 </Text>
-                {error && <Text style={{ color: 'red' }}>{t('loadFailed', { error })}</Text>}
+                {error && <Hint variant="error">{t('loadFailed', { error })}</Hint>}
                 {!signedDocument && !error && <Text>Loading...</Text>}
                 {signedDocument && (
                     <Codeblock language="json">

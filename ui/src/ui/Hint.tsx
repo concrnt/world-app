@@ -15,10 +15,10 @@ interface Props {
 }
 
 const colors: Record<Variant, string> = {
-    info: '#2196f3',
-    success: '#4caf50',
-    warning: '#ff9800',
-    error: '#ff5b5b'
+    info: CssVar.uiInfo,
+    success: CssVar.uiSuccess,
+    warning: CssVar.uiWarning,
+    error: CssVar.uiError
 }
 
 const iconProps = {

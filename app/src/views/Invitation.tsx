@@ -79,7 +79,9 @@ export const InvitationView = (props: Props) => {
             </div>
             <AuthActions fixedBottom>
                 {acceptError && (
-                    <Text style={{ color: '#ff5b5b', textAlign: 'center', wordBreak: 'break-all' }}>{acceptError}</Text>
+                    <Text style={{ color: CssVar.uiError, textAlign: 'center', wordBreak: 'break-all' }}>
+                        {acceptError}
+                    </Text>
                 )}
                 <AuthButton
                     disabled={accepting}

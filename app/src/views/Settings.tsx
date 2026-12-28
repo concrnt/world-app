@@ -117,7 +117,7 @@ export const SettingsView = () => {
 
                 <Button
                     variant="text"
-                    style={{ color: '#ff7676', fontSize: '0.9rem', alignSelf: 'flex-start' }}
+                    style={{ color: CssVar.uiError, fontSize: '0.9rem', alignSelf: 'flex-start' }}
                     onClick={() => setLogoutConfirmOpen(true)}
                 >
                     {t('logout')}

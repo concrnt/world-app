@@ -284,10 +284,8 @@ export const QRSetup = () => {
                     >
                         <Text variant="h4">{t('usePasskeyTitle')}</Text>
                         <Text>{t('usePasskeyDescription')}</Text>
-                        {!passkeyAvailable && (
-                            <Text style={{ color: 'var(--error, #f44336)' }}>{t('passkeyUnavailable')}</Text>
-                        )}
-                        {passkeyError && <Text style={{ color: 'var(--error, #f44336)' }}>{passkeyError}</Text>}
+                        {!passkeyAvailable && <Text style={{ color: CssVar.uiError }}>{t('passkeyUnavailable')}</Text>}
+                        {passkeyError && <Text style={{ color: CssVar.uiError }}>{passkeyError}</Text>}
                         <div
                             style={{
                                 display: 'flex',

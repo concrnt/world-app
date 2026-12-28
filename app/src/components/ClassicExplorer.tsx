@@ -215,8 +215,8 @@ const ServerChipBody = (props: {
                             width: 18,
                             height: 18,
                             borderRadius: '50%',
-                            backgroundColor: 'rgba(220, 38, 38, 0.18)',
-                            border: '1px solid rgba(220, 38, 38, 0.55)'
+                            backgroundColor: `rgb(from ${CssVar.uiError} r g b / 0.18)`,
+                            border: `1px solid rgb(from ${CssVar.uiError} r g b / 0.55)`
                         }}
                     />
                 ) : server ? (

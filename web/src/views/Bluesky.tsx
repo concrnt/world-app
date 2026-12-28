@@ -267,7 +267,7 @@ export const Bluesky = () => {
                             placeholder="alice.example.com"
                             onChange={(e) => setHandleDraft(e.target.value)}
                         />
-                        {setupError && <Text style={{ color: '#ff5b5b' }}>{setupError}</Text>}
+                        {setupError && <Text style={{ color: CssVar.uiError }}>{setupError}</Text>}
                         <Button
                             disabled={!handleOk}
                             onClick={() => {
@@ -324,7 +324,7 @@ export const Bluesky = () => {
                             value={info.entity.did}
                         />
                         <Text>{t('verifyNote')}</Text>
-                        {verifyError && <Text style={{ color: '#ff5b5b' }}>{verifyError}</Text>}
+                        {verifyError && <Text style={{ color: CssVar.uiError }}>{verifyError}</Text>}
                         <Button
                             disabled={verifying}
                             onClick={() => {
@@ -372,7 +372,7 @@ export const Bluesky = () => {
                         <Text variant="caption">{info.entity.did}</Text>
                         {inboxPolicyBroken && (
                             <div style={{ display: 'flex', alignItems: 'center', gap: CssVar.space(1) }}>
-                                <Text variant="caption" style={{ color: 'red' }}>
+                                <Text variant="caption" style={{ color: CssVar.uiError }}>
                                     {t('inboxPolicyBroken')}
                                 </Text>
                                 <Button variant="text" busyChildren={t('repairing')} onClick={repairInboxPolicy}>
@@ -381,7 +381,7 @@ export const Bluesky = () => {
                             </div>
                         )}
                         {repairError && (
-                            <Text variant="caption" style={{ color: 'red' }}>
+                            <Text variant="caption" style={{ color: CssVar.uiError }}>
                                 {t('repairFailed')}
                             </Text>
                         )}
@@ -423,7 +423,7 @@ export const Bluesky = () => {
                                         <Text>{t('changeHandleNote')}</Text>
                                     </>
                                 )}
-                                {changeError && <Text style={{ color: '#ff5b5b' }}>{changeError}</Text>}
+                                {changeError && <Text style={{ color: CssVar.uiError }}>{changeError}</Text>}
                                 <Button
                                     disabled={!handleOk || handle === info.entity.handle || changeBusy}
                                     onClick={() => {
@@ -507,7 +507,9 @@ export const Bluesky = () => {
                         <Divider />
                         <Text>{t('announceDesc')}</Text>
                         {announceResult === 'done' && <Text variant="caption">{t('announceDone')}</Text>}
-                        {announceResult === 'failed' && <Text style={{ color: '#ff5b5b' }}>{t('announceFailed')}</Text>}
+                        {announceResult === 'failed' && (
+                            <Text style={{ color: CssVar.uiError }}>{t('announceFailed')}</Text>
+                        )}
                         <Button
                             disabled={announcing}
                             onClick={() => {

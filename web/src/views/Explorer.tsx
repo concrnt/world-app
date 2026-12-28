@@ -313,7 +313,7 @@ const CommunityCreator = ({
                 ) : listLoadError ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: CssVar.space(1) }}>
                         <div role="alert">
-                            <Text style={{ color: '#ff5b5b' }}>{listLoadError}</Text>
+                            <Text style={{ color: CssVar.uiError }}>{listLoadError}</Text>
                         </div>
                         <Button variant="text" onClick={() => setListReloadKey((value) => value + 1)}>
                             {t('retryLists')}
@@ -331,7 +331,7 @@ const CommunityCreator = ({
             </div>
             {error && (
                 <div role="alert">
-                    <Text style={{ color: '#ff5b5b' }}>{error}</Text>
+                    <Text style={{ color: CssVar.uiError }}>{error}</Text>
                 </div>
             )}
         </div>

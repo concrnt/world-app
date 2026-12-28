@@ -392,7 +392,7 @@ export const Activitypub = () => {
                         </Drawer>
                         {!inboxListed && (
                             <div style={{ display: 'flex', alignItems: 'center', gap: CssVar.space(1) }}>
-                                <Text variant="caption" style={{ color: 'red' }}>
+                                <Text variant="caption" style={{ color: CssVar.uiError }}>
                                     {t('inboxNotListed')}
                                 </Text>
                                 <Button variant="text" onClick={() => setSubscriptionOpen(true)}>
@@ -402,7 +402,7 @@ export const Activitypub = () => {
                         )}
                         {inboxPolicyBroken && (
                             <div style={{ display: 'flex', alignItems: 'center', gap: CssVar.space(1) }}>
-                                <Text variant="caption" style={{ color: 'red' }}>
+                                <Text variant="caption" style={{ color: CssVar.uiError }}>
                                     {t('inboxPolicyBroken')}
                                 </Text>
                                 <Button variant="text" busyChildren={t('repairing')} onClick={repairInboxPolicy}>
@@ -411,7 +411,7 @@ export const Activitypub = () => {
                             </div>
                         )}
                         {repairError && (
-                            <Text variant="caption" style={{ color: 'red' }}>
+                            <Text variant="caption" style={{ color: CssVar.uiError }}>
                                 {t('repairFailed')}
                             </Text>
                         )}
@@ -470,7 +470,7 @@ export const Activitypub = () => {
                                     onChange={(e) => setAliasDraft(e.target.value)}
                                 />
                                 {aliasError && (
-                                    <Text variant="caption" style={{ color: 'red' }}>
+                                    <Text variant="caption" style={{ color: CssVar.uiError }}>
                                         {t('aliasNotFound')}
                                     </Text>
                                 )}
@@ -492,7 +492,7 @@ export const Activitypub = () => {
                                             onChange={(e) => setMoveDraft(e.target.value)}
                                         />
                                         {moveError && (
-                                            <Text variant="caption" style={{ color: 'red' }}>
+                                            <Text variant="caption" style={{ color: CssVar.uiError }}>
                                                 {t('moveFailed', { handle: `@${settings.id}@${client.server.domain}` })}
                                             </Text>
                                         )}

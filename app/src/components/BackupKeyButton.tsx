@@ -1,5 +1,5 @@
 import { invoke } from '@tauri-apps/api/core'
-import { Button, Text } from '@concrnt/ui'
+import { Button, CssVar, Text } from '@concrnt/ui'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useClient } from '../contexts/Client'
@@ -45,7 +45,7 @@ export const BackupKeyButton = (props: { onClick?: () => void; ccid?: string }) 
                 {backingUp ? t('backingUp') : t('backupMasterkey')}
             </Button>
             {error && (
-                <Text style={{ color: '#ff5b5b', wordBreak: 'break-all', whiteSpace: 'pre-line' }}>
+                <Text style={{ color: CssVar.uiError, wordBreak: 'break-all', whiteSpace: 'pre-line' }}>
                     {t('backupFailed')}
                     {'\n'}
                     {error}

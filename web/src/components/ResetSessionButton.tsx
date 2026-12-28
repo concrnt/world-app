@@ -1,4 +1,4 @@
-import { Button, Modal, Text } from '@concrnt/ui'
+import { Button, CssVar, Modal, Text } from '@concrnt/ui'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LoadIdentity } from '@concrnt/client'
@@ -111,7 +111,7 @@ export const ResetSessionButton = (props: Props) => {
                 style={{
                     width: '100%',
                     minHeight: 44,
-                    color: '#ff7676',
+                    color: CssVar.uiError,
                     fontSize: '1rem'
                 }}
             >

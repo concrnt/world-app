@@ -105,7 +105,7 @@ export const SubkeyInvalidDrawer = ({ client, onRecovered, onLogout }: Props) =>
                 <Text style={{ opacity: 0.8 }}>
                     {canSignMaster ? t('reactivateHintBrowser') : t('reloginHintBrowser')}
                 </Text>
-                {error && <Text style={{ color: '#ff7676' }}>{error}</Text>}
+                {error && <Text style={{ color: CssVar.uiError }}>{error}</Text>}
                 <div
                     style={{
                         marginTop: 'auto',

@@ -27,6 +27,8 @@ import { PostView } from '../../views/Post'
 import { shareText } from '../../lib/share'
 import { useMessageTranslation } from '../../contexts/MessageTranslation'
 import { MdOpenInNew } from 'react-icons/md'
+import { MdContentCopy, MdDelete, MdFlag, MdCode, MdPlaylistRemove, MdShare, MdTranslate } from 'react-icons/md'
+import { usePreference } from '../../contexts/Preference'
 import { openUrl } from '@tauri-apps/plugin-opener'
 import { CssVar } from '../../types/Theme'
 
@@ -60,9 +62,11 @@ export const MessageActions = (props: Props) => {
     const [menuOpen, setMenuOpen] = useState(false)
     const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
     const [unpublishCandidates, setUnpublishCandidates] = useState<Array<{ uri: string; name: string }>>([])
+    const [unpublishSelectOpen, setUnpublishSelectOpen] = useState(false)
     const [unpublishTarget, setUnpublishTarget] = useState<{ uri: string; name: string } | null>(null)
     const [reportOpen, setReportOpen] = useState(false)
     const [inspectorOpen, setInspectorOpen] = useState(false)
+    const [developerMode] = usePreference('developerMode')
     const emojiPicker = useEmojiPicker()
     const qt = useQueryTimelineContext()
     const { push } = useStack()
@@ -286,6 +290,7 @@ export const MessageActions = (props: Props) => {
                 options={[
                     <ListItem
                         key="share"
+                        startIcon={<MdShare size={24} />}
                         onClick={() => {
                             shareText(shareURL, props.message.value.body ?? '').catch(() => {})
                             setMenuOpen(false)
@@ -294,7 +299,8 @@ export const MessageActions = (props: Props) => {
                         <Text>{t('share')}</Text>
                     </ListItem>,
                     <ListItem
-                        key="copySource"
+                        key="copyText"
+                        startIcon={<MdContentCopy size={24} />}
                         onClick={() => {
                             if (props.message.value.body) {
                                 void navigator.clipboard?.writeText(props.message.value.body)
@@ -303,12 +309,13 @@ export const MessageActions = (props: Props) => {
                             setMenuOpen(false)
                         }}
                     >
-                        <Text>{t('copySource')}</Text>
+                        <Text>{t('copyText')}</Text>
                     </ListItem>,
                     ...(messageTranslation?.mode === 'native'
                         ? [
                               <ListItem
                                   key="translate"
+                                  startIcon={<MdTranslate size={24} />}
                                   onClick={() => {
                                       if (messageTranslation.translated) messageTranslation.undo()
                                       else messageTranslation.translate()
@@ -324,6 +331,7 @@ export const MessageActions = (props: Props) => {
                               // ListItem(ButtonBase)の内側にリンクを置くとクリックが届かないので、項目自体で外部ブラウザを開く
                               <ListItem
                                   key="translateExternal"
+                                  startIcon={<MdTranslate size={24} />}
                                   onClick={() => {
                                       openUrl(messageTranslation.externalUrl()).catch(() => {})
                                       setMenuOpen(false)
@@ -336,43 +344,73 @@ export const MessageActions = (props: Props) => {
                               </ListItem>
                           ]
                         : []),
+                    ...(unpublishCandidates.length > 0
+                        ? [
+                              <ListItem
+                                  key="unpublish"
+                                  startIcon={<MdPlaylistRemove size={24} />}
+                                  onClick={() => {
+                                      setMenuOpen(false)
+                                      setUnpublishSelectOpen(true)
+                                  }}
+                              >
+                                  <Text>{t('unpublishMenu')}</Text>
+                              </ListItem>
+                          ]
+                        : []),
                     ...(props.message.author === client.ccid
                         ? [
                               <ListItem
                                   key="delete"
+                                  startIcon={<MdDelete size={24} color={CssVar.uiError} />}
                                   onClick={() => {
                                       setMenuOpen(false)
                                       setDeleteConfirmOpen(true)
                                   }}
                               >
-                                  <Text>{t('deletePost')}</Text>
+                                  <Text style={{ color: CssVar.uiError }}>{t('delete')}</Text>
                               </ListItem>
                           ]
-                        : []),
-                    ...unpublishCandidates.map((candidate) => (
-                        <ListItem
-                            key={'unpublish:' + candidate.uri}
-                            onClick={() => {
-                                setMenuOpen(false)
-                                setUnpublishTarget(candidate)
-                            }}
-                        >
-                            <Text>{t('unpublishFrom', { name: candidate.name })}</Text>
-                        </ListItem>
-                    )),
-                    <ListItem key="abuse" onClick={() => setReportOpen(true)}>
-                        {t('report')}
-                    </ListItem>,
+                        : [
+                              <ListItem
+                                  key="abuse"
+                                  startIcon={<MdFlag size={24} color={CssVar.uiError} />}
+                                  onClick={() => setReportOpen(true)}
+                              >
+                                  <Text style={{ color: CssVar.uiError }}>{t('report')}</Text>
+                              </ListItem>
+                          ]),
+                    ...(developerMode
+                        ? [
+                              <ListItem
+                                  key="inspect"
+                                  startIcon={<MdCode size={24} />}
+                                  onClick={() => {
+                                      setInspectorOpen(true)
+                                      setMenuOpen(false)
+                                  }}
+                              >
+                                  <Text>{t('inspector')}</Text>
+                              </ListItem>
+                          ]
+                        : [])
+                ]}
+            />
+            <Select
+                open={unpublishSelectOpen}
+                onClose={() => setUnpublishSelectOpen(false)}
+                title={t('confirmUnpublish')}
+                options={unpublishCandidates.map((candidate) => (
                     <ListItem
-                        key="inspect"
+                        key={candidate.uri}
                         onClick={() => {
-                            setInspectorOpen(true)
-                            setMenuOpen(false)
+                            setUnpublishSelectOpen(false)
+                            setUnpublishTarget(candidate)
                         }}
                     >
-                        <Text>{t('inspector')}</Text>
+                        <Text>{candidate.name}</Text>
                     </ListItem>
-                ]}
+                ))}
             />
             <Confirm
                 open={deleteConfirmOpen}

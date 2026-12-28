@@ -5,7 +5,7 @@ import { motion } from 'motion/react'
 import { CssVar } from '../types/Theme'
 import { usePersistent } from '../hooks/usePersistent'
 import { MdAccessTime, MdSearch, MdClose } from 'react-icons/md'
-import { CCImage, HorizontalLayout, IconButton, OverlaySurface } from '@concrnt/ui'
+import { CCImage, HorizontalLayout, IconButton, OverlaySurface, RefreshButton } from '@concrnt/ui'
 import { useClient } from './Client'
 import { useKeyboard } from './Keyboard'
 import { useMediaProxy } from './MediaProxy'
@@ -817,10 +817,22 @@ export const EmojiPickerProvider = (props: Props) => {
                                     fontSize: '13px',
                                     lineHeight: '18px',
                                     fontWeight: 700,
-                                    opacity: 0.6
+                                    opacity: 0.6,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: CssVar.space(1)
                                 }}
                             >
                                 {title}
+                                {query.length === 0 && effectiveActiveTab > 0 && (
+                                    <RefreshButton
+                                        key={emojiPackages[effectiveActiveTab - 1].packageURL}
+                                        onRefresh={() =>
+                                            updateEmojiPackage(emojiPackages[effectiveActiveTab - 1].packageURL)
+                                        }
+                                        style={{ width: '18px', height: '18px', padding: 0 }}
+                                    />
+                                )}
                             </div>
                             {rows.length === 0 ? (
                                 <div

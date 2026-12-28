@@ -416,7 +416,10 @@ export const CommandPalette = (props: Props) => {
                                                     : t('query')}
                                         </Text>
                                         {row === 'concrnt' && error && (
-                                            <Text variant="caption" style={{ color: 'red', wordBreak: 'break-all' }}>
+                                            <Text
+                                                variant="caption"
+                                                style={{ color: CssVar.uiError, wordBreak: 'break-all' }}
+                                            >
                                                 {error}
                                             </Text>
                                         )}

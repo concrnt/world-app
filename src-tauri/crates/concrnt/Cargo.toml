@@ -4,13 +4,13 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-bech32 = "0.11"
-bip32 = "0.5"
-bip39 = { version = "2", features = ["rand", "all-languages"] }
+bech32 = "0.12"
+bip32 = { version = "0.6", features = ["alloc"] }
+bip39 = { version = "3", features = ["rand", "all-languages"] }
 hex = "0.4"
-ripemd = "0.1"
-secp256k1 = { version = "0.29", features = ["recovery"] }
+ripemd = "0.2"
+secp256k1 = { version = "0.33", features = ["recovery"] }
 serde = { version = "1", features = ["derive"] }
-sha2 = "0.10"
-sha3 = "0.10"
+sha2 = "0.11"
+sha3 = "0.12"
 unicode-normalization = "0.1"

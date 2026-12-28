@@ -542,7 +542,7 @@ export const AccountSetup = (props: Props) => {
                         {finalizeError && (
                             <Text
                                 style={{
-                                    color: '#ff5b5b',
+                                    color: CssVar.uiError,
                                     textAlign: 'center',
                                     wordBreak: 'break-all',
                                     whiteSpace: 'pre-line'

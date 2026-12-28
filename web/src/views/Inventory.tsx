@@ -171,7 +171,7 @@ const InventoryChildren = (props: { uri: string; onSelect: (uri: string) => void
     }
 
     if (error) {
-        return <Text style={{ color: 'red' }}>{t('loadFailed', { error })}</Text>
+        return <Text style={{ color: CssVar.uiError }}>{t('loadFailed', { error })}</Text>
     }
 
     return (

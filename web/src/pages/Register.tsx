@@ -185,7 +185,9 @@ export const Inner = (props: {
 
             <div style={authStyles.section}>
                 {!hasValidRequest && (
-                    <Text style={{ ...authStyles.status, color: '#ff7c7c', opacity: 1 }}>{t('invalidRequest')}</Text>
+                    <Text style={{ ...authStyles.status, color: CssVar.uiError, opacity: 1 }}>
+                        {t('invalidRequest')}
+                    </Text>
                 )}
             </div>
 
