@@ -646,6 +646,8 @@
             "cannotPostOffline": "オフラインのため投稿できません",
             "resetDestination": "投稿先をデフォルトに戻す",
             "dropToUpload": "ドロップしてアップロード",
+            "undoDelete": "削除を戻す",
+            "cleanUrls": "URLをきれいにする",
             "mediaEditTitle": "メディアのプレビューと設定",
             "flagTitle": "フラグ設定(任意)",
             "flagNone": "なし",
