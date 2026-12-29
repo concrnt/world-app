@@ -35,12 +35,14 @@ export const setupDefaultTimelines = async (client: Client): Promise<void> => {
             entries: [
                 {
                     url: 'https://policy.concrnt.world/t/restrict-readers.json',
+                    key: './*',
                     params: {
                         entities: [ccid]
                     }
                 },
                 {
-                    url: 'https://policy.concrnt.world/t/write-public.json'
+                    url: 'https://policy.concrnt.world/t/write-public.json',
+                    key: './*'
                 }
             ]
         }),

@@ -222,6 +222,7 @@ export const migrateLegacyProfilePolicies = async (client: Client): Promise<void
                 entries: [
                     {
                         url: restrictReadersPolicy,
+                        key: './*',
                         params: { entities },
                         defaults: { 'record:read': 'no' }
                     }
@@ -248,13 +249,14 @@ export const migrateLegacyProfilePolicies = async (client: Client): Promise<void
             const reader: unknown = entry.params?.reader
             entries.push({
                 url: restrictReadersPolicy,
+                key: './*',
                 params: {
                     entities: (Array.isArray(reader) ? reader : []).filter((e): e is string => typeof e === 'string')
                 }
             })
         }
         if (entry.params?.isWritePublic === true) {
-            entries.push({ url: writePublicPolicy })
+            entries.push({ url: writePublicPolicy, key: './*' })
         }
         const newDoc: Document<any> = {
             kind: 'record',

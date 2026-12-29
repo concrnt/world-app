@@ -136,6 +136,7 @@ export const ProfileEditor = (props: Props) => {
                                 entries: [
                                     {
                                         url: 'https://policy.concrnt.world/t/restrict-readers.json',
+                                        key: './*',
                                         params: {
                                             entities: members
                                         },

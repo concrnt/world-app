@@ -136,7 +136,9 @@ export const Activitypub = () => {
                         schema: Schemas.empty,
                         value: {},
                         createdAt: new Date(),
-                        policy: { entries: [{ url: allowEditors, params: { entities: [res.serviceAccountId] } }] }
+                        policy: {
+                            entries: [{ url: allowEditors, key: './*', params: { entities: [res.serviceAccountId] } }]
+                        }
                     })
                 })
 
@@ -149,6 +151,7 @@ export const Activitypub = () => {
                     entries: [
                         {
                             url: allowWriters,
+                            key: './*',
                             params: {
                                 entities: [res.serviceAccountId]
                             }
@@ -249,7 +252,7 @@ export const Activitypub = () => {
             // allow-writers系entryは全て除去して正規形1本に置換(誤IDに書き込み権を残さない)。
             // restrict-readers等の他entryは温存
             const entries = (doc?.policy?.entries ?? []).filter((e: PolicyEntry) => e.url !== allowWriters)
-            entries.push({ url: allowWriters, params: { entities: [info.serviceAccountId] } })
+            entries.push({ url: allowWriters, key: './*', params: { entities: [info.serviceAccountId] } })
             const value =
                 (doc?.schema === Schemas.apInboxTimeline || doc?.schema === Schemas.communityTimeline) &&
                 doc.value?.name

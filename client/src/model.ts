@@ -41,6 +41,7 @@ export interface Policy {
 
 export interface PolicyEntry {
     url: string
+    key?: string
     params?: any
     defaults?: Record<string, string>
 }
